@@ -1761,6 +1761,28 @@ async function spoils(w,l,ko){
 }
 
 // ===== マスの効果 =====
+// 何もないマス（道・橋）のちょっとしたできごと
+const giveItem=(p,k)=>{if(p.items.length<6){p.items.push(k);return `「${ITEMS[k].n}」をもらった！`}const g=Math.round(ITEMS[k].p/2);p.gold+=g;return `持ち物がいっぱいなので${g}Gに換えた。`};
+const PATH_EV=[
+  async(p,n)=>{const g=ri(20,60)+S.day*3;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#F59E0B');await note(p,'落とし物のお財布',`道ばたにお財布が！ 中の${g}Gをありがたくいただいた。`)},
+  async(p,n)=>{const h=Math.min(p.maxHp-p.hp,Math.round(p.maxHp*.25));p.hp+=h;floatText(n.x,n.y-5,'ポカポカ','#10B981');await note(p,'ひなたぼっこ',h?`ぽかぽか陽気でひと眠り。HPが${h}回復した。`:'ぽかぽか陽気でひと眠り。いい夢を見た。')},
+  async(p,n)=>{const h=Math.min(p.hp-1,Math.round(p.maxHp*.1));p.hp-=h;shake();await note(p,'ズボッ！落とし穴',`誰かが掘った落とし穴にハマった！ HPが${h}へった。`,'bad')},
+  async(p,n)=>{p.pray=true;floatText(n.x,n.y-5,'次+1','#c084fc');await note(p,'道ばたの石像',`ニコニコ顔の石像にお祈りした。次のルーレットが+1されるよ。`)},
+  async(p,n)=>{const k=pick(['heal','imo','shoe','mop','bomb']);await note(p,'迷子の子ネコ',`迷子の子ネコをおうちに届けたら、お礼に${giveItem(p,k)}`)},
+  async(p,n)=>{const k=pick(['full','sock','glue','tag','laugh','scroll']),pr=Math.round(ITEMS[k].p*.5);
+    let buy=false;if(p.human){if(p.gold>=pr&&p.items.length<6)buy=await ask('旅の行商人にばったり',`<p>「ひみつの安売りだよ！」<br>「${ITEMS[k].n}」（${ITEMS[k].d}）が <b>${pr}G</b>（半額）！</p>`,[{t:`買う（${pr}G）`,v:true,main:true},{t:'いらない',v:false}]);else await ask('旅の行商人にばったり',`<p>「${ITEMS[k].n}」を半額で売ってくれるらしい…けど、${p.items.length>=6?'持ち物がいっぱい':'お金が足りない'}。</p>`,[{t:'ざんねん',v:1}])}
+    else buy=p.gold>=pr*2&&p.items.length<5;
+    if(buy){p.gold-=pr;p.items.push(k);log(`${p.name}は行商人から${ITEMS[k].n}を${pr}Gで買った`);if(!p.human){toast(`${p.name}が行商人から${ITEMS[k].n}を買った`);await sleep(600)}}},
+  async(p,n)=>{await note(p,'草むらがガサガサ…','ちっちゃな魔物が飛び出した！');await fightMonster(p,monster(Math.max(1,p.lv-2+(REG[n.reg]?.lv||0))),{title:'草むらから魔物！'})},
+  async(p,n)=>{const r=S.players.filter(o=>o!==p&&!o.ko);if(!r.length)return PATH_EV[0](p,n);const o=pick(r);const g=Math.min(o.gold,ri(10,40));o.gold-=g;p.gold+=g;await note(p,'うわさ話で大もうけ',`${o.name}のうわさ話を新聞社に売って、${o.name}から${g}Gの口止め料をもらった！`)},
+  async(p,n)=>{const k=pick(['at','df','mg','sp']);p[k]++;await note(p,'道ばたの修行',`通りすがりの仙人にちょっとだけ修行をつけてもらった。${STN[k]}が1上がった！`)},
+  async(p,n)=>{const all=S.players.filter(o=>!o.ko);all.forEach(o=>o.hp=Math.min(o.maxHp,o.hp+Math.round(o.maxHp*.15)));await note(p,'空に大きな虹',`きれいな虹にみんなニッコリ。全員のHPが少し回復した。`)},
+];
+const BRIDGE_EV=[
+  async(p,n)=>{const r=R();if(r<.5){const g=ri(30,80)+S.day*2;p.gold+=g;await note(p,'橋の上で釣り','大物のサカナが釣れた！ 魚屋さんに'+g+'Gで売れた。')}else{const h=Math.min(p.maxHp-p.hp,Math.round(p.maxHp*.3));p.hp+=h;await note(p,'橋の上で釣り',`釣ったサカナを焼いて食べた。HPが${h}回復！`)}},
+  async(p,n)=>{const g=Math.min(p.gold,ri(10,30));p.gold-=g;await note(p,'橋の通行料',`橋の番をしているカッパに通行料${g}Gを払った…`,'bad')},
+  async(p,n)=>{const k=pick(['wing','elixir','neko','jelly']);await note(p,'川を流れる宝箱',`ドンブラコと流れてきた宝箱をキャッチ！ ${giveItem(p,k)}`)},
+];
 const EVENTS=[
   async p=>{const g=ri(80,200)+S.day*6;p.gold+=g;await note(p,'ラッキー！',`道ばたで${g}Gを拾った！`)},
   async p=>{const g=Math.round(p.gold*.25);p.gold-=g;await note(p,'ああっ…',`財布を落として${g}G失った…`,'bad')},
@@ -1834,7 +1856,7 @@ async function land(p){
       const L=Math.max(1,Math.round(p.lv+S.day/10+ri(-1,1)+REG[n.reg].lv));
       await fightMonster(p,monster(L));break;
     }
-    case 'path':log(`${p.name}は${n.bridge?'橋':'道'}でひと休み`);if(!p.human)await sleep(300);break;
+    case 'path':if(R()<.35){const ev=n.bridge?pick(BRIDGE_EV):pick(PATH_EV);await ev(p,n);break}log(`${p.name}は${n.bridge?'橋':'道'}でひと休み`);if(!p.human)await sleep(300);break;
     case 'cbattle':{
       const L=Math.max(1,Math.round(p.lv+S.day/10+REG.cave.lv+(CAVE_LV[n.cave]||0)+ri(0,2))),m=monster(L);m.gold=Math.round(m.gold*1.7);m.exp=Math.round(m.exp*1.5);
       await fightMonster(p,m,{title:`${CAVE_N[n.cave]}の魔物 ${m.name}（Lv${m.lv}）！`});break;
@@ -2391,7 +2413,7 @@ async function rollDice(p){
     await pr;
   }
   const vals=Array.from({length:k},()=>glue?ri(1,2):ri(1,6));let v=vals.reduce((a,b)=>a+b,0);
-  const mods=[];if(p.imo){v+=2;mods.push('焼きイモ+2')}if(p.laugh){v-=2;mods.push('笑いすぎ-2')}if(p.sock){v=1;mods.push('クサイ靴下で1')}v=Math.max(1,v);p.imo=p.laugh=p.sock=false;if(mods.length)toast(`${p.name}：${mods.join('・')}`);
+  const mods=[];if(p.imo){v+=2;mods.push('焼きイモ+2')}if(p.laugh){v-=2;mods.push('笑いすぎ-2')}if(p.pray){v+=1;mods.push('お祈り+1')}if(p.sock){v=1;mods.push('クサイ靴下で1')}v=Math.max(1,v);p.imo=p.laugh=p.sock=p.pray=false;if(mods.length)toast(`${p.name}：${mods.join('・')}`);
   vals.forEach((x,i)=>setTimeout(()=>dieStop(i,x),i*140));
   await sleep(650+(k-1)*140);
   const lab=$('msg').lastElementChild;if(lab)lab.innerHTML=`<div class="who">${esc(p.name)}</div><span class="dsum">${v}</span> マス進める！`;
@@ -2818,7 +2840,7 @@ drawBg();
 window.claude?.hot?.snapshot?.(()=>S&&!S.over?S:{});
 const boot=d=>{if(d&&d.players&&!d.over){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}if(!TEST)title()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP};
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV};
 }
 </script>
 </body>
