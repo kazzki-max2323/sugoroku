@@ -166,6 +166,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .pc .av{width:40px;height:40px}
   .pc .nm{font-size:15px}
   .pc .more{display:block}
+  /* 画面の高さが低くても4人分が収まるように、高さに合わせて縮める */
+  #ps{display:flex;flex-direction:column;justify-content:flex-start;gap:min(10px,1.3dvh);min-height:0;padding-top:8px}
+  .pc{flex:0 1 auto;min-height:0;overflow:clip;overflow-clip-margin:12px;padding:min(8px,.9dvh) 10px}
+  .pc .av{width:clamp(26px,4.8dvh,40px);height:clamp(26px,4.8dvh,40px)}
+  .pc .nm{font-size:clamp(12px,1.85dvh,15px)}
+  .pc .lv,.pc .g,.pc .more{font-size:clamp(11px,1.6dvh,13px);line-height:1.28}
   #side{border:3px solid var(--ink);border-radius:18px;padding:12px;min-height:0}
   #info{display:block;font-size:13px;color:var(--mute);border-bottom:2px dashed #cbbf9f;padding-bottom:6px}
   #info b{color:var(--ink)}
