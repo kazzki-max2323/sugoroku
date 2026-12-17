@@ -421,6 +421,8 @@ svg .chr *,svg .mon *{vector-effect:none}
 #plane{position:absolute;left:50%;top:56%;width:1000px;height:1400px;transform-origin:0 0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.8,.3,1)}
 #plane.follow{transition:transform .18s linear}
 #board{position:absolute;left:0;top:0;width:1000px;height:1400px}
+#board .waves,#board .surf,#board .cloud,#board .twk{animation:none!important}
+#mapW.drag #plane *{animation:none!important}
 #spr,#tok3{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .s3{position:absolute;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(calc(-1*var(--tilt))) scale(var(--s,1));pointer-events:none}
 .s3>svg{width:100%;height:100%;display:block;overflow:visible}
@@ -445,7 +447,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 #btns.pick button{min-height:36px;font-size:12px;padding:2px 4px;box-shadow:0 2px 0 var(--ink)}
 #camB{position:absolute;right:6px;bottom:6px;z-index:2;min-height:38px;padding:2px 12px;font-size:13px;background:var(--cream)}
 #camB.on{background:var(--amber)}
-#mapW{touch-action:none;cursor:grab;user-select:none}#mapW.drag{cursor:grabbing}#mapW.drag #plane{transition:none!important}
+#mapW{touch-action:none;cursor:grab;user-select:none}#mapW.drag{cursor:grabbing}#mapW.drag:not(.zooming) #plane{transition:none!important}#mapW.zooming #plane{transition:transform .15s ease-out!important}
 /* ===== 立体風バトル ===== */
 #bt::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,#fff3 0,transparent 45%),radial-gradient(ellipse at 50% 55%,transparent 55%,#0007 100%);z-index:1}
 #floor{position:absolute;left:-50%;right:-50%;bottom:0;height:46%;perspective:500px;perspective-origin:50% 0;overflow:hidden;z-index:0}
@@ -1742,7 +1744,7 @@ async function title(){
 function camBtn(){const b=$('camB');b.classList.toggle('on',camMode==='all'||camMode==='free');b.textContent=camMode==='free'?'現在地':'全体'}
 $('camB').onclick=()=>{if(camMode==='all'||camMode==='free'){camMode=null;placeTokens()}else camAll();camBtn()};
 /* drag to pan, wheel / pinch to zoom */
-let dragSt=null,dragMoved=false;const ptrs=new Map();
+let dragSt=null,dragMoved=false,panQ=[0,0],panRaf=0,zoomT=0;const ptrs=new Map();
 function camPan(dx,dy){if(!camLast)return;const t=camMode==='all'?28:50,k=SC*camZ;
   const x=Math.max(0,Math.min(MW,camLast[0]-dx/k)),y=Math.max(0,Math.min(MH,camLast[1]-dy/(k*Math.cos(t*Math.PI/180))));
   if(camMode!=='all')camMode='free';cam(x,y,camZ);camBtn()}
@@ -1755,11 +1757,11 @@ mw.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!dragSt)return;
   if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(dragSt.pinch){camZoomBy(d/dragSt.pinch);dragSt.pinch=d;dragMoved=true}return}
   if(!dragMoved&&Math.hypot(e.clientX-dragSt.x,e.clientY-dragSt.y)<7)return;
   if(!dragMoved){dragMoved=true;mw.classList.add('drag');try{mw.setPointerCapture(e.pointerId)}catch(_){}}
-  camPan(e.clientX-o.x,e.clientY-o.y)});
+  panQ[0]+=e.clientX-o.x;panQ[1]+=e.clientY-o.y;if(!panRaf)panRaf=requestAnimationFrame(()=>{panRaf=0;const [dx,dy]=panQ;panQ=[0,0];camPan(dx,dy)})});
 const ptrEnd=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){dragSt=null;mw.classList.remove('drag')}else if(ptrs.size===1){const [a]=[...ptrs.values()];dragSt={x:a.x,y:a.y}}};
 mw.addEventListener('pointerup',ptrEnd);mw.addEventListener('pointercancel',ptrEnd);
 mw.addEventListener('click',e=>{if(dragMoved){e.stopPropagation();e.preventDefault();dragMoved=false}},true);
-mw.addEventListener('wheel',e=>{e.preventDefault();camZoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
+mw.addEventListener('wheel',e=>{e.preventDefault();mw.classList.add('drag','zooming');clearTimeout(zoomT);zoomT=setTimeout(()=>mw.classList.remove('drag','zooming'),250);camZoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
 addEventListener('resize',()=>{if(camMode==='all')camAll();else if(camLast)cam(camLast[0],camLast[1],camMode==='free'?camZ:undefined)});
 $('fastB').onclick=()=>{fast=!fast;$('fastB').classList.toggle('on',fast);$('fastB').setAttribute('aria-pressed',fast)};
 $('logB').onclick=()=>{if(!S)return;const open=$('modal').classList.contains('show');if(open)return;ask('これまでの出来事',S.log.slice(0,25).map(x=>`<p>${esc(x)}</p>`).join('')||'<p>まだ何もない</p>',[{t:'閉じる',v:1}])};
