@@ -503,6 +503,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 #plane{position:absolute;left:50%;top:56%;width:1000px;height:1400px;transform-origin:0 0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.8,.3,1)}
 #plane.follow{transition:transform .18s linear}
 #board{position:absolute;left:0;top:0;width:1000px;height:1400px}
+#bgC{position:absolute;left:0;top:0;pointer-events:none}
 #decoL *{animation:none!important}
 #decoL .up{transform:scaleY(var(--k,1.556))}
 #board .waves,#board .surf,#board .cloud,#board .twk{animation:none!important}
@@ -561,6 +562,7 @@ svg .chr *,svg .mon *{vector-effect:none}
     <div id="hudL"><div class="badge" id="dayB">準備中</div><button class="badge" id="qB" style="display:none"></button></div>
     <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
     <div id="stage"><div id="plane">
+    <canvas id="bgC"></canvas>
     <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
       <defs><linearGradient id="pillarG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE082" stop-opacity=".95"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
       <g id="bgL"></g><g id="nodeL"></g><g id="decoL"></g><g id="cloudL"></g><g id="tokL"></g><g id="fxL"></g>
@@ -1073,7 +1075,7 @@ const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2
 let DECOR=[];
 function seedR(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function drawBg(){
-  const bd=$('board');bd.setAttribute('viewBox',`0 0 ${MW} ${MH}`);bd.setAttribute('width',MW*SC);bd.setAttribute('height',MH*SC);bd.style.width=MW*SC+'px';bd.style.height=MH*SC+'px';$('plane').style.width=MW*SC+'px';$('plane').style.height=MH*SC+'px';
+  const bd=$('board');bd.setAttribute('viewBox',`0 0 ${MW} ${MH}`);bd.setAttribute('width',MW*SC);bd.setAttribute('height',MH*SC);bd.style.width=MW*SC+'px';bd.style.height=MH*SC+'px';$('plane').style.width=MW*SC+'px';{const c=$('bgC');c.style.width=MW*SC+'px';c.style.height=MH*SC+'px'}$('plane').style.height=MH*SC+'px';
   let h=`<defs><pattern id="wv" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M1 4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".5" fill="none" opacity=".75"/><path d="M9 7.4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none" opacity=".5"/></pattern>
   <pattern id="grs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 3.4l.4-1 .4 1M4 5.6l.3-.8.3.8" stroke="#0002" stroke-width=".3" fill="none"/></pattern></defs>`;
   h+=`<rect x="-200" y="-200" width="${MW+400}" height="${MH+400}" fill="#3b82c4"/><rect class="waves" x="-200" y="-200" width="${MW+420}" height="${MH+420}" fill="url(#wv)"/>`;
@@ -1134,6 +1136,20 @@ function buildStatic(){
   }
   for(const n of NODES)if(n.reg==='cave'){dp(n.x-6,n.y-5,[-3,-4,6,6.6],stalag(),{s:.9})}
   staticSpr=h||' ';D.sort((u,v)=>u[0]-v[0]);$('decoL').innerHTML=D.map(d=>d[1]).join('');
+  bakeBg();
+}
+// 地形と飾りを1枚のcanvasに焼き付ける（スマホのGPUメモリ節約：巨大SVGを毎回ラスタライズさせない）
+function bakeBg(){
+  if(TEST)return;
+  const P=matchMedia('(pointer:coarse)').matches?7:10,k=(1/Math.cos(50*Math.PI/180)).toFixed(3);
+  const bg=$('bgL'),dc=$('decoL');
+  const texts=[...bg.querySelectorAll('text')];
+  const inner=bg.innerHTML.replace(/<text[\s\S]*?<\/text>/g,'')+dc.innerHTML.replace(/class="up"/g,`transform="scale(1 ${k})"`);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MW} ${MH}" width="${MW*P}" height="${MH*P}">${inner}</svg>`;
+  const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),img=new Image();
+  img.onload=()=>{try{const c=$('bgC');c.width=MW*P;c.height=MH*P;c.getContext('2d').drawImage(img,0,0);
+    bg.innerHTML='';texts.forEach(t=>bg.appendChild(t));dc.innerHTML='';document.body.classList.add('baked')}catch(e){}URL.revokeObjectURL(u)};
+  img.onerror=()=>URL.revokeObjectURL(u);img.src=u;
 }
 const bgOf=n=>n.t==='boss'?4:REG[n.reg].bg;
 
