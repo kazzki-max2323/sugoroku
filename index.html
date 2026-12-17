@@ -20,6 +20,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== 新システム ===== */
+#bBtns .skipB{grid-column:1/-1;background:#fff;font-size:13px;opacity:.9}
+.cpuShop{display:flex;gap:10px;align-items:center}
+.cpuShopPic{position:relative;width:96px;height:96px;flex:none}.cpuShopPic .sign{width:72px;height:70px;position:absolute;left:0;top:0}
+.cpuShopPic .who2{position:absolute;right:-6px;bottom:-4px;width:62px;height:62px;animation:shopIn .5s cubic-bezier(.3,1.5,.5,1)}.cpuShopPic .who2 svg{width:100%;height:100%}
+@keyframes shopIn{0%{transform:translateX(40px);opacity:0}100%{transform:none;opacity:1}}
+.cpuShop .kq b{font-size:15px}
 .rare{font-style:normal;color:#F59E0B;-webkit-text-stroke:.6px #3A2628;margin-right:3px}
 .tierB{display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:0 6px;font-size:12px;font-weight:900;background:#fff;margin-bottom:2px}
 .tierB.t1{background:#e0f2fe}.tierB.t2{background:#fef3c7}.tierB.t3{background:#fde68a;box-shadow:0 0 8px #F59E0B}
@@ -1443,15 +1449,20 @@ async function playHit(r,aC,dC,att,def,side){
   fx(tf,'hurt');dmgPop(tS,r.dmg,r.counter||r.crit);
   if(r.counter||r.crit||r.dmg>=tgt.maxHp*.3)shake($('bt'));
 }
+let bSkip=false;
 async function battle(A,B,o={}){
-  const show=!TEST&&(A.human||B.human||o.pvp);
+  let show=!TEST&&(A.human||B.human||o.pvp||!fast);
+  const watch=show&&!A.human&&!B.human;bSkip=false;
   if(show)await openBattle(A,B,o);
+  const skipChk=()=>{if(watch&&show&&(bSkip||fast)){$('bt').className='';show=false}};
+  if(watch){$('bBtns').innerHTML='<button class="skipB">観戦中… タップでとばす ⏩</button>';$('bBtns').firstChild.onclick=()=>{bSkip=true;$('bBtns').innerHTML=''};$('bt').classList.add('watch')}
   let att,def;
   if(A.sp>B.sp||(A.sp===B.sp&&R()<.5)){att=A;def=B}else{att=B;def=A}
   const cnt=new Map([[A,0],[B,0]]),dealt=new Map([[A,0],[B,0]]),limit=o.pvp?3:30;
   const side=c=>c===A?'A':'B';
   if(show){bMsg(`素早さで <b>${esc(att.name)}</b> の先攻！`+(o.pvp?'<br>お互い3回ずつ攻撃するよ。':''));await sleep(1000)}
   while(cnt.get(A)<limit||cnt.get(B)<limit){
+    skipChk();
     if(show){
       $('rl'+side(att)).textContent='攻撃側';$('rl'+side(att)).className='role atk';
       $('rl'+side(def)).textContent='防御側';$('rl'+side(def)).className='role';
@@ -1495,6 +1506,7 @@ async function battle(A,B,o={}){
     if(r.again&&cnt.get(att)<limit)continue;
     if(cnt.get(def)<limit||cnt.get(att)>=limit)[att,def]=[def,att];
   }
+  skipChk();
   let winner=null,loser=null,ko=false;
   if(A.hp<=0||B.hp<=0){ko=true;winner=A.hp>0?A:B;loser=winner===A?B:A}
   else if(o.pvp&&dealt.get(A)!==dealt.get(B)){winner=dealt.get(A)>dealt.get(B)?A:B;loser=winner===A?B:A}
@@ -1963,7 +1975,7 @@ async function robShop(p,kind,t=0){
   const n=NODES[p.node];
   log(`${p.name}が${SHOP_N[kind]}をおそった！`);
   let ok=R()<robChance(p,it);
-  if(p.human&&!TEST){mCls='robT';openModal('こっそり…',`<div class="robH sneak">${charSvg(p.cls,p.col,'idle',p.dark>0)}<p id="robM">そろり…そろり…</p></div>`);sfx('tick');await sleep(900);$('robM').textContent=ok?'スッ…！ 手に入れた！':'「コラーーッ！！」';sfx(ok?'coin':'bad');await sleep(800);closeModal()}
+  if(!TEST&&(p.human||!fast)){mCls='robT';openModal(p.human?'こっそり…':`${p.name}がこっそり…`,`<div class="robH sneak">${charSvg(p.cls,p.col,'idle',p.dark>0)}<p id="robM">そろり…そろり…</p></div>`);sfx('tick');await sleep(900);$('robM').textContent=ok?'スッ…！ 手に入れた！':'「コラーーッ！！」';sfx(ok?'coin':'bad');await sleep(800);closeModal()}
   if(!ok){
     flash('#E11D48');shake();
     if(!p.human){toast(`${p.name}：店主に見つかった！`);await sleep(500)}
@@ -2009,6 +2021,15 @@ function shopGoods(p,kind,t){
   return g;
 }
 const rare=it=>it.eq?it.i>=3:it.am?['star','drag'].includes(it.am):it.dm==='holy'||it.k==='meteor';
+async function cpuShopShow(p,kind,t,nm,lines){
+  if(TEST||fast){toast(`${p.name}：${lines[0]}`);await sleep(TEST?0:400);return}
+  mCls='shopT shop'+kind;
+  openModal(nm,`<div class="cpuShop"><div class="cpuShopPic">${shopSign(kind,t)}<span class="who2">${charSvg(p.cls,p.col,lines[0].includes('買')?'win':'idle',p.dark>0)}</span></div><div class="kq"><small>${esc(p.name)}の買い物</small>${lines.map(l=>`<b>${esc(l)}</b>`).join('')}<span>所持金 ${p.gold}G</span></div></div>`);
+  $('mBtns').innerHTML='<button class="main">OK</button>';
+  sfx(lines[0].includes('買')?'coin':'click');
+  await Promise.race([sleep(2200),new Promise(r=>$('mBtns').firstChild.onclick=r)]);
+  closeModal();
+}
 async function shop2(p){
   const N=NODES[p.node],kind=N.shopK||'W',t=N.tier||0,nm=TIER_N[t]+SHOP_N[kind];
   if(p.wanted>0&&!(p.dark>0)){
@@ -2032,10 +2053,14 @@ async function shop2(p){
       if(a&&(isMag(p.cls)||R()<.5)){p.gold-=pr(p,a.c,'M');p.am=a.am;bought=a.n}
       else{const d=goods.filter(g=>g.dm&&pr(p,g.c,'M')<=p.gold-80).pop();if(d&&(!p.dm||Object.keys(DMAG).indexOf(d.dm)>Object.keys(DMAG).indexOf(p.dm))){p.gold-=pr(p,d.c,'M');p.dm=d.dm;bought=d.n}}
     }
-    if(bought){log(`${p.name}は${nm}で${bought}を買った`);toast(`${p.name}が${bought}を購入！`);await sleep(700)}
-    if(p.gold<60&&p.items.length>=3){const i=p.items.findIndex(k=>k!=='heal'&&k!=='full');if(i>=0){const k=p.items.splice(i,1)[0];p.gold+=Math.round(ITEMS[k].p/2);log(`${p.name}は${ITEMS[k].n}を売った`)}}
-    if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>ITEMS[k].fm)):pick(its.filter(k=>['heal','full','shoe','bomb','elixir'].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`)}}
-    render();return;
+    const lines=[];
+    if(bought){log(`${p.name}は${nm}で${bought}を買った`);lines.push(`「${bought}」を買った！`)}
+    if(p.gold<60&&p.items.length>=3){const i=p.items.findIndex(k=>k!=='heal'&&k!=='full');if(i>=0){const k=p.items.splice(i,1)[0];const g=Math.round(ITEMS[k].p/2);p.gold+=g;log(`${p.name}は${ITEMS[k].n}を売った`);lines.push(`「${ITEMS[k].n}」を${g}Gで売った`)}}
+    if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>ITEMS[k].fm)):pick(its.filter(k=>['heal','full','shoe','bomb','elixir'].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}
+    render();
+    if(!lines.length)lines.push(pick(['ながめただけで帰った…','お金が足りなかった…','「また来るよ」']));
+    await cpuShopShow(p,kind,t,nm,lines);
+    return;
   }
   while(true){
     const opts=[];
