@@ -20,6 +20,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== 新システム ===== */
+#mBtns button.sellB{background:#dcfce7}#mBtns button.robB{background:#fee2e2}
+.robH{display:flex;gap:8px;align-items:center}.robH p{margin:0}.robH svg{width:80px;height:80px;flex:none;animation:idle 1s ease-in-out infinite;transform-origin:50% 100%}
+.robH.sneak{justify-content:center;flex-direction:column}.robH.sneak svg{width:110px;height:110px;animation:sneak .5s ease-in-out infinite alternate}
+@keyframes sneak{from{transform:translateX(-14px) rotate(-4deg)}to{transform:translateX(14px) rotate(4deg)}}
+#robM{font-size:20px;font-weight:900;text-align:center}
+.robT{background:#1e293b!important;color:#fff}
+.pc .tag.wt{background:#b91c1c}
 .qpin{width:110px;height:150px;z-index:3;--s:var(--qz,1)}
 #btns button.qT{background:#fff1c1;border-color:#E11D48}
 .qpin .qb{position:absolute;inset:0;animation:qbob 1.4s ease-in-out infinite;transform-origin:50% 100%}
@@ -680,9 +687,9 @@ const HL=new Map();let pickRes=null;
 
 function newPlayer(id,name,cls,human){
   const c=CLASSES[cls];
-  return {id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1},skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{}};
+  return {id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1},skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};
 }
-function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{}};for(const k in d)if(p[k]===undefined)p[k]=d[k];return p}
+function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};for(const k in d)if(p[k]===undefined)p[k]=d[k];return p}
 const eqv=(p,s)=>p.eq[s]>=0?EQUIP[s].l[p.eq[s]][1]:0;
 const DK=p=>p.dark>0?1.5:1,CU=p=>p.curse>0?.7:1;
 const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S'))*DK(p)),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
@@ -786,6 +793,7 @@ function monArt(t,col,big){
     case 6: return W(`<g class="mb"><g class="tail"><path d="M44 50q14 2 14-10-2 4-6 4 2-6-2-10-1 6-6 8" fill="${col}"/><g class="flame"><path d="M54 38q-6-8 0-16 2 6 6 4-2 8-6 12z" fill="#FFE082"/><path d="M55 34q-2-4 0-7 1 3 3 3-1 3-3 4z" fill="#ff7043" stroke="none"/></g></g><path d="M8 46q2-14 18-16t22 10q2 12-12 14H14q-6 0-6-8z" fill="${col}"/><path d="M14 50q10 4 24 0" stroke="#FFE082" stroke-width="3" fill="none"/><path d="M28 30l2-6 3 6 3-5 2 7" fill="${dk}"/>${eyes(14,22,38,3.6,'#FFE082')}<path d="M8 46q6 2 10 0" fill="none"/><path d="M16 56v3h4v-3M34 56v3h4v-3" fill="${dk}"/></g>`);
     case 7: return W(`<g class="mb"><path d="M18 58q2-20 14-24t14 24z" fill="${col}"/><path d="M22 58q4-10 10-12t10 12" fill="#fff8" stroke="none"/><path d="M32 34v24" stroke="${dk}" fill="none"/><path d="M20 22q-2 18 4 24l16 0q6-6 4-24" fill="#e0f7ff"/><circle cx="32" cy="24" r="10" fill="#dff3ff"/>${eyes(28,36,25,2.6,'#7dd3fc')}<path d="M29 30q3 1.6 6 0" fill="none"/><path d="M22 16l3-8 3 6 4-9 4 9 3-6 3 8z" fill="#bfe9ff"/><circle cx="32" cy="9" r="1.6" fill="#7dd3fc"/><g class="orbit"><path d="M8 30l3-5 3 5-3 5z" fill="#bfe9ff"/><path d="M52 40l3-5 3 5-3 5z" fill="#bfe9ff"/><path d="M50 14l2-3.4 2 3.4-2 3.4z" fill="#fff"/></g><path d="M14 44q6 4 8-6" fill="none" stroke="#dff3ff" stroke-width="3"/></g>`);
     case 8: return W(`<g class="mb"><ellipse class="aura" cx="32" cy="36" rx="26" ry="26" fill="#a855f7" opacity=".22" stroke="none"/><path d="M20 58l2-14h20l2 14z" fill="${dk}"/><path d="M16 30q16-6 32 0l-4 18H20z" fill="${col}"/><path d="M12 28q2-6 8-4l-2 12-6-2zM52 28q-2-6-8-4l2 12 6-2z" fill="${col}"/><path d="M22 34l10 8 10-8" fill="none" stroke="${lt}"/><path d="M22 20q0-12 10-12t10 12l-2 8H24z" fill="${col}"/><path d="M24 20h16v3H24z" fill="${INK}"/><g class="glow"><circle cx="28" cy="21.6" r="1.4" fill="#ff1744" stroke="none"/><circle cx="36" cy="21.6" r="1.4" fill="#ff1744" stroke="none"/></g><path d="M32 8l-2-6h4z" fill="#E11D48"/><path d="M48 18v40" stroke-width="4"/><path d="M48 18v40" stroke="#9e9e9e" stroke-width="2"/><path d="M42 16q6-8 12 0l-6 4z" fill="#bdbdbd"/></g>`);
+    case 10: return W(`<g class="mb"><path d="M20 58l1-8h22l1 8z" fill="#5b4636"/><path d="M14 36q0-8 8-8h20q8 0 8 8l-2 16H16z" fill="${col}"/><path d="M22 30h20l2 24H20z" fill="#fff"/><path d="M22 30l4 6h12l4-6" fill="none"/><rect x="28" y="42" width="8" height="5" rx="1.4" fill="#F59E0B" stroke-width="1.2"/><g class="ear"><path d="M50 36q8-2 10-10l4 2q-2 10-12 12z" fill="${SK}"/><rect x="54" y="6" width="6" height="26" rx="3" fill="#c47c3a" transform="rotate(20 57 19)"/><path d="M55 12l5 2M53 20l5 2" stroke="#7a4a22" stroke-width="1" fill="none"/></g><path d="M14 38q-6 4-4 12l5 1" fill="${SK}"/><g class="hd"><circle cx="32" cy="18" r="11" fill="${SK}"/><path d="M21 15q2-9 11-9t11 9q-6-3-11-3t-11 3z" fill="#5b4636"/><path d="M24 15l5 2M40 15l-5 2" stroke-width="2.2"/><circle cx="27.4" cy="19" r="1.6" fill="${INK}" stroke="none"/><circle cx="36.6" cy="19" r="1.6" fill="${INK}" stroke="none"/><path d="M24 25q4-3 8 0 4-3 8 0-4 3-8 1-4 2-8-1z" fill="#5b4636"/><path d="M29 28.6q3-1.4 6 0" fill="none" stroke-width="1.4"/><path d="M42 9l3-3M45 12l3-2" stroke="#E11D48" stroke-width="1.6"/></g></g>`);
     default: return W(`<g class="mb"><g class="wing wl"><path d="M30 30q-16-22-28-14 6 2 6 8 6-4 8 4 6-4 10 6z" fill="${dk}"/></g><g class="wing wr"><path d="M38 30q14-24 24-14-6 2-6 8-6-4-8 4-6-4-8 6z" fill="${dk}"/></g><path d="M40 54q16 2 18-10-4 4-8 2" fill="${col}"/><ellipse cx="36" cy="44" rx="16" ry="13" fill="${col}"/><path d="M28 50q8 6 18 0" stroke="#FFE082" stroke-width="3.6" fill="none"/><g class="neck"><path d="M30 38q-6-10 0-18" stroke="${col}" stroke-width="10" fill="none"/><path d="M8 20q0-8 10-10h12q6 2 4 10l-4 6H14q-6 0-6-6z" fill="${col}"/><path d="M8 22h10" fill="none"/><path d="M12 20l1.4 3 1.4-3" fill="#fff" stroke-width="1"/><circle cx="24" cy="15" r="2.8" fill="#FFE082"/><circle cx="23.4" cy="15.4" r="1.2" fill="${INK}" stroke="none"/><path d="M26 10l6-8-1 9M20 10l2-7 3 6" fill="#f4efe1"/><path d="M22 4l2-3 2 3 2-3 2 3v3h-8z" fill="#F59E0B" stroke-width="1.2"/><g class="smoke"><circle cx="6" cy="16" r="2" fill="#fff8" stroke="none"/><circle cx="3" cy="12" r="1.4" fill="#fff6" stroke="none"/></g></g><path d="M26 54v4h5v-4M40 54v4h5v-4" fill="${dk}"/></g>`);
   }
 }
@@ -1171,7 +1179,7 @@ function renderPlayers(){
       <div class="hp${r<.35?' low':''}"><i style="width:${Math.round(r*100)}%"></i></div>
       <div class="g">${p.gold}G</div>
       <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${p.sp}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
-      ${p.human?'<span class="you">YOU</span>':''}${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:p.dark>0?`<span class="tag dk">大魔王${p.dark}</span>`:p.curse>0?`<span class="tag cu">呪い${p.curse}</span>`:p.glue?'<span class="tag gl">ネバネバ</span>':''}`;
+      ${p.human?'<span class="you">YOU</span>':''}${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:p.dark>0?`<span class="tag dk">大魔王${p.dark}</span>`:p.wanted>0?`<span class="tag wt">お尋ね者</span>`:p.curse>0?`<span class="tag cu">呪い${p.curse}</span>`:p.glue?'<span class="tag gl">ネバネバ</span>':''}`;
     if(prevG[p.id]!==undefined&&prevG[p.id]!==p.gold){
       const d=p.gold-prevG[p.id],s=document.createElement('span');
       s.className='gfx '+(d>0?'plus':'minus');s.textContent=(d>0?'+':'')+d+'G';el.appendChild(s);coinFly(p,d);
@@ -1187,7 +1195,7 @@ function showDetail(id){
   const tw=townsOf(p);const twH=tw.length?tw.map(t=>`<span>${esc(t.n)} ${t.val}G</span>`).join(''):'<small>まだ無い</small>';
   const st=[['攻撃',p.at,AT(p)],['防御',p.df,DF(p)],['魔力',p.mg,MG(p)],['素早さ',p.sp,p.sp]].map(([l,b,v])=>`<div><small>${l}</small>${v}${v>b?`<em> +${v-b}</em>`:''}</div>`).join('');
   const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)).indexOf(p)+1;
-  const state=[p.ko?`ダウン中（あと${p.skip}回休み）`:p.skip>0?`お休み（あと${p.skip}回）`:'',p.dark>0?`ムカムカ大魔王（あと${p.dark}日）`:'',p.curse>0?`呪い（あと${p.curse}ターン）`:'',p.glue?'ネバネバ':'',p.shoe?'俊足の靴':''].filter(x=>x).join('・')||'元気';
+  const state=[p.ko?`ダウン中（あと${p.skip}回休み）`:p.skip>0?`お休み（あと${p.skip}回）`:'',p.dark>0?`ムカムカ大魔王（あと${p.dark}日）`:'',p.wanted>0?`お尋ね者（あと${p.wanted}日・懸賞金${bounty(p)}G）`:'',p.curse>0?`呪い（あと${p.curse}ターン）`:'',p.glue?'ネバネバ':'',p.shoe?'俊足の靴':''].filter(x=>x).join('・')||'元気';
   $('pdBox').innerHTML=`<div class="pdH" style="background:${p.col}"><div class="pic">${charSvg(p.cls,p.col,p.ko?'ko':'idle',p.dark>0)}</div><div><h3>${esc(p.name)}</h3><div class="sub">${p.cls} ${jobStars(p,p.cls)} ・ Lv${p.lv}${p.human?' ・ あなた':' ・ CPU'}${p.name!==p.orig?`<br>本当の名前：${esc(p.orig)}`:''}</div></div></div>
   <button class="pdX">×</button>
   <div class="pdB">
@@ -1534,6 +1542,7 @@ async function pvp(a,b){
   if(res.ko){l.hp=0;l.ko=true;l.skip=2;l.node=0;log(`${l.name}はダウンして城へ運ばれた`)}
   render();
   await jobWin(w);
+  if(l.wanted>0){const g=Math.min(l.gold,bounty(l));l.gold-=g;w.gold+=g;l.wanted=0;render();await note(w,'お尋ね者をつかまえた！',`${l.name}の懸賞金${g}Gをゲット！`)}
   if(l.dark>0){const g=400+S.day*12;w.gold+=g;render();confetti(w.node);await note(w,'大魔王をこらしめた！',`懸賞金${g}Gをゲット！`);await darkEnd(l,`${w.name}に負けた`)}
   await qHook(w,'duel',l.id);
 }
@@ -1619,6 +1628,7 @@ async function land(p){
         if(fix){p.name=p.orig;log(`${p.name}は名前を元に戻した`)}
         render();if(!p.human)await note(p,'王様の城',m);
       }else await note(p,'王様の城',m);
+      if(p.wanted>0){const g=Math.round(p.gold*.3);p.gold-=g;p.wanted=0;render();await note(p,'王様のおしかり',`「店を襲うとは何事じゃ！」 罰金${g}Gを払って、お尋ね者を許してもらった。`,'bad')}
       if(p.human){const any=Object.keys(CLASSES).some(c=>canJob(p,c)&&(CLASSES[c].adv||jlv(p,p.cls)>=1));if(any&&await ask('王様の城',`<div class="king">${kingSvg()}<div class="kq"><small>王様より</small><b>転職していくか？</b><span>今は${esc(p.cls)} ${jobStars(p,p.cls)}</span></div></div>`,[{t:'転職の間へ',v:1},{t:'また今度',v:0,main:true}]))await jobOffice(p)}
       else{const c=cpuJob(p);if(c)await doJob(p,c)}
       break;
@@ -1899,10 +1909,73 @@ async function jobWin(p){
 // --- お店 ---
 const disc=(p,kind)=>(p.cls==='行商人'?.9:1)*(kind==='M'&&p.cls==='お天気博士'?.8:1);
 const pr=(p,base,kind)=>Math.round(base*disc(p,kind));
+function shopGoods(p,kind){
+  const basicIt=kind==='W'?['heal','full','shoe','wing']:kind==='S'?['heal','full','shoe','wing','sleep','glove']:['heal',...FMAG];
+  const g=[];
+  if(kind!=='M')for(const s of (kind==='W'?['W','M']:['S']))EQUIP[s].l.forEach(([n,v,c],i)=>{if(i>p.eq[s])g.push({n,c,eq:s,i,d:`${EQUIP[s].n} ${STN[EQUIP[s].k].slice(0,1)}+${v}`})});
+  else{for(const [k,m] of Object.entries(AMAG))if(p.am!==k)g.push({n:m.n,c:m.p,am:k,d:'攻撃魔法'});for(const [k,m] of Object.entries(DMAG))if(p.dm!==k)g.push({n:m.n,c:m.p,dm:k,d:'防御魔法'})}
+  for(const k of basicIt)g.push({n:ITEMS[k].n,c:ITEMS[k].p,k,d:ITEMS[k].d});
+  return g;
+}
+const robChance=(p,it)=>clamp(.38+p.sp*.025+(p.cls==='盗賊'?.2:p.cls==='影の怪盗'?.3:0)-it.c/3000,.12,.9);
+function giveGood(p,it){
+  if(it.eq)p.eq[it.eq]=it.i;else if(it.am)p.am=it.am;else if(it.dm)p.dm=it.dm;else if(p.items.length<6)p.items.push(it.k);
+}
+function shopKeeper(p){const m=monster(p.lv+4+Math.floor(S.day/10),'');m.name='ムキムキ店主';m.tier=10;m.col='#fb923c';m.hp=m.maxHp=Math.round(m.maxHp*1.2);m.exp=Math.round(m.exp*.6);m.gold=0;return m}
+async function robShop(p,kind){
+  const goods=shopGoods(p,kind).filter(it=>it.k?p.items.length<6:true);
+  if(!goods.length)return;
+  let it;
+  if(p.human){
+    it=await ask('店をおそう！',`<div class="robH">${monSvg({tier:10,col:'#fb923c'})}<p>どれを盗む？<br><small>高い物ほど見つかりやすい。見つかったら<b>ムキムキ店主</b>とバトル！ 成功しても<b>お尋ね者</b>になって、1週間どの店も使えず、倒されると懸賞金を取られる。</small></p></div>`,goods.map(g=>({t:`${g.n}（${g.c}G）`,v:g,s:`成功率 ${Math.round(robChance(p,g)*100)}% ・ ${g.d}`})).concat([{t:'やっぱりやめる',v:null,main:true}]));
+    if(!it)return;
+  }else it=goods.filter(g=>!g.k).sort((a,b)=>b.c-a.c)[0]||pick(goods);
+  const n=NODES[p.node];
+  log(`${p.name}が${SHOP_N[kind]}をおそった！`);
+  let ok=R()<robChance(p,it);
+  if(p.human&&!TEST){mCls='robT';openModal('こっそり…',`<div class="robH sneak">${charSvg(p.cls,p.col,'idle',p.dark>0)}<p id="robM">そろり…そろり…</p></div>`);sfx('tick');await sleep(900);$('robM').textContent=ok?'スッ…！ 手に入れた！':'「コラーーッ！！」';sfx(ok?'coin':'bad');await sleep(800);closeModal()}
+  if(!ok){
+    flash('#E11D48');shake();
+    if(!p.human){toast(`${p.name}：店主に見つかった！`);await sleep(500)}
+    const r=await fightMonster(p,shopKeeper(p),{canFlee:false,title:'ムキムキ店主が怒った！'});
+    if(r!=='win'){log(`${p.name}は店主にこらしめられた`);return}
+    ok=true;
+  }
+  giveGood(p,it);p.wanted=7;dust(n.x,n.y);floatText(n.x,n.y-8,'お尋ね者！','#E11D48');render();
+  await note(p,'盗んだ！',`「${it.n}」（${it.c}G）を盗んだ！ でも${p.name}は<b>お尋ね者</b>になった…（7日間・懸賞金${bounty(p)}G）`,'bad');
+}
+const bounty=p=>250+p.lv*30+S.day*8;
+async function sellGoods(p){
+  while(true){
+    const opts=[];
+    p.items.forEach((k,i)=>opts.push({t:`${ITEMS[k].n}　→ ${Math.round(ITEMS[k].p/2)}G`,v:{k,i},s:'アイテム'}));
+    for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`})}
+    if(p.am)opts.push({t:`${AMAG[p.am].n}　→ ${Math.round(AMAG[p.am].p/2)}G`,v:{am:1},s:'攻撃魔法（売ると使えなくなる）'});
+    if(p.dm)opts.push({t:`${DMAG[p.dm].n}　→ ${Math.round(DMAG[p.dm].p/2)}G`,v:{dm:1},s:'防御魔法（売ると使えなくなる）'});
+    opts.push({t:'売るのをやめる',v:null,main:true});
+    const v=await ask('持ち物を売る',`<p>所持金 <b>${p.gold}G</b><br><small>買った値段の半分で買い取るよ。</small></p>`,opts);
+    if(!v)return;
+    let g=0,nm='';
+    if(v.k){g=Math.round(ITEMS[v.k].p/2);nm=ITEMS[v.k].n;p.items.splice(v.i,1)}
+    else if(v.eq){const l=EQUIP[v.eq].l[p.eq[v.eq]];g=Math.round(l[2]/2);nm=l[0];p.eq[v.eq]=-1}
+    else if(v.am){g=Math.round(AMAG[p.am].p/2);nm=AMAG[p.am].n;p.am=null}
+    else if(v.dm){g=Math.round(DMAG[p.dm].p/2);nm=DMAG[p.dm].n;p.dm=null}
+    p.gold+=g;log(`${p.name}は${nm}を${g}Gで売った`);render();
+  }
+}
 async function shop2(p){
   const kind=NODES[p.node].shopK||'W',nm=SHOP_N[kind];
   const basicIt=kind==='W'?['heal','full','shoe','wing']:kind==='S'?['heal','full','shoe','wing','sleep','glove']:['heal',...FMAG];
+  if(p.wanted>0&&!(p.dark>0)){
+    let c;
+    if(p.human)c=await ask(nm,`<div class="robH">${monSvg({tier:10,col:'#fb923c'})}<p>店主「お尋ね者には何も売らん！ 帰れ帰れ！」<br><small>お尋ね者はあと${p.wanted}日。王様の城で罰金を払えば許してもらえる。</small></p>`,[{t:'もう一回おそう',v:'rob'},{t:'持ち物を売りつける',v:'sell'},{t:'立ち去る',v:null,main:true}]);
+    else c=(p.cls==='盗賊'||p.cls==='影の怪盗')&&p.hp>p.maxHp*.6&&R()<.4?'rob':null;
+    if(c==='rob')await robShop(p,kind);
+    if(c==='sell')await sellGoods(p);
+    return;
+  }
   if(!p.human){
+    if(!p.wanted&&p.hp>p.maxHp*.6&&R()<((p.cls==='盗賊'||p.cls==='影の怪盗')?.3:p.dark>0?.35:.06)){await robShop(p,kind);return}
     let bought=null;
     if(kind!=='M'){
       for(const s of (kind==='W'?(isMag(p.cls)?['M','W']:['W','M']):['S'])){
@@ -1916,6 +1989,7 @@ async function shop2(p){
       else{const dk=Object.keys(DMAG).filter(k=>k!==p.dm&&pr(p,DMAG[k].p,'M')<=p.gold-80);if(dk.length&&!p.dm){const k=pick(dk);p.gold-=pr(p,DMAG[k].p,'M');p.dm=k;bought=DMAG[k].n}}
     }
     if(bought){log(`${p.name}は${nm}で${bought}を買った`);toast(`${p.name}が${bought}を購入！`);await sleep(700)}
+    if(p.gold<60&&p.items.length>=3){const i=p.items.findIndex(k=>k!=='heal'&&k!=='full');if(i>=0){const k=p.items.splice(i,1)[0];p.gold+=Math.round(ITEMS[k].p/2);log(`${p.name}は${ITEMS[k].n}を売った`)}}
     if(p.gold>220&&p.items.length<5){const k=kind==='M'?pick(FMAG):pick(['heal','heal','shoe','full'].filter(x=>basicIt.includes(x)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`)}}
     render();return;
   }
@@ -1931,11 +2005,14 @@ async function shop2(p){
       for(const [k,m] of Object.entries(DMAG))opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#7dd3fc"></i>${esc(m.n)}　${pr(p,m.p,kind)}G</span>`,v:{dm:k,c:pr(p,m.p,kind)},s:'防御魔法：'+m.d+(p.dm===k?'（使用中）':''),dis:p.dm===k||p.gold<pr(p,m.p,kind)});
     }
     for(const k of basicIt){const it=ITEMS[k],c=pr(p,it.p,kind);opts.push({t:`${it.fm?'【フィールド魔法】':''}${it.n}　${c}G`,v:{k,c},s:it.d,dis:p.gold<c||p.items.length>=6})}
+    opts.unshift({t:'持ち物を売る',v:{act:'sell'},s:'アイテム・装備・魔法を半額で買い取り',cls:'sellB'},{t:'店をおそう（商品を盗む）',v:{act:'rob'},s:'成功すれば タダ！ 失敗したら店主とバトル',cls:'robB'});
     opts.push({t:'店を出る',v:null,main:true});
     const eqTxt=kind==='M'?`攻撃魔法：${p.am?AMAG[p.am].n:'なし'} ／ 防御魔法：${p.dm?DMAG[p.dm].n:'なし'}`:Object.entries(EQUIP).map(([s,E])=>`${E.n}：${p.eq[s]>=0?E.l[p.eq[s]][0]:'なし'}`).join(' ／ ');
     mCls='shopT shop'+kind;
     const v=await ask(nm,`<div class="shopH">${shopSign(kind)}<p>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${disc(p,kind)<1?` ・ <b style="color:#E11D48">${Math.round((1-disc(p,kind))*100)}%引き</b>`:''}<br><small>${eqTxt}${kind==='M'?'<br>攻撃魔法は戦闘の「魔法」、防御魔法は「魔法防御」で自動で使うよ。':''}</small></p></div>`,opts);
     if(!v)break;
+    if(v.act==='sell'){await sellGoods(p);continue}
+    if(v.act==='rob'){await robShop(p,kind);break}
     if(v.k){p.gold-=v.c;p.items.push(v.k);log(`${p.name}は${ITEMS[v.k].n}を買った`)}
     else if(v.am){p.gold-=v.c;p.am=v.am;log(`${p.name}は${AMAG[v.am].n}を覚えた`);sfx('magic')}
     else if(v.dm){p.gold-=v.c;p.dm=v.dm;log(`${p.name}は${DMAG[v.dm].n}を覚えた`);sfx('mshield')}
@@ -2088,7 +2165,7 @@ function cpuPick(p,paths){
       case 'town':{const t=S.towns[n.town],g=power(monster(guardLv(t)));
         if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=p.gold>400?14:2;else s+=pw>g*.9&&hr>.6?48+t.val/40:5;break}
     }
-    for(const o of S.players)if(o!==p&&o.node===id&&!o.ko&&pw>pPower(o)*1.05&&hr>.5)s+=25+assets(o)/200+(o.dark>0?40:0);
+    for(const o of S.players)if(o!==p&&o.node===id&&!o.ko&&pw>pPower(o)*1.05&&hr>.5)s+=25+assets(o)/200+(o.dark>0?40:0)+(o.wanted>0?30:0);
     for(const o of S.players)if(o!==p&&o.node===id&&o.dark>0&&pw<pPower(o))s-=40;
     if(S.cursed&&S.cursed[id]>=S.day&&!(p.dark>0))s-=35;
     const q=S.quest;if(q&&!q.done){if(q.t==='stamp'&&q.nodes.includes(id)&&!(q.v[p.id]||[]).includes(id))s+=35;if(q.t==='town'&&n.t==='town'&&n.town===q.town&&t_ok(p,n))s+=30;if(q.t==='hunt'&&n.t==='battle'&&n.reg===q.reg&&hr>.5)s+=18}
@@ -2150,6 +2227,7 @@ async function endDay(){
     log(`週末の税収！ ${lines.join(' / ')||'町を持つ人はいない'}`);render();
     if(S.players.some(p=>p.human))await rankDialog(`第${S.day/7}週 終了！`,`<p>町の税収：${esc(lines.join(' ／ ')||'まだ誰も町を持っていない')}</p>${S.quest&&!S.quest.done?`<p><small>今週の王様の依頼は、誰も達成できなかった…</small></p>`:''}`,'次の週へ');
   }
+  for(const p of S.players)if(p.wanted>0){p.wanted--;if(!p.wanted)log(`${p.name}のお尋ね者がとけた`)}
   for(const p of S.players)if(p.dark>0){p.dark--;if(!p.dark)await darkEnd(p,'1週間がたった')}
   if(S.day%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0)){
     const rank=[...S.players].sort((a,b)=>assets(a)-assets(b)),low=rank[0],top=rank[rank.length-1];
