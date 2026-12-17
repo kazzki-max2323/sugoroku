@@ -2637,6 +2637,87 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b
 function sndUI(){const b=$('sndB');b.innerHTML=sfxOn?'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3A2628"/><path d="M16 8.5q2.5 3.5 0 7M18.5 6q4.5 6 0 12" stroke="#3A2628" stroke-width="2" fill="none" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3A2628"/><path d="M16 9l5 6M21 9l-5 6" stroke="#E11D48" stroke-width="2.4" stroke-linecap="round"/></svg>';b.setAttribute('aria-label',sfxOn?'効果音オン':'効果音オフ');b.setAttribute('aria-pressed',sfxOn)}
 $('sndB').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('dotabata-sfx',sfxOn?'on':'off')}catch(e){}sndUI();if(sfxOn){acx();sfx('coin')}};
 sndUI();
+/* ===== 絵のクオリティアップ（ステッカー風の太フチ・セル影・大きな瞳・バトル演出） ===== */
+{
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  defs.setAttribute('width','0');defs.setAttribute('height','0');defs.setAttribute('aria-hidden','true');defs.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  defs.innerHTML=`<defs>
+    <linearGradient id="cel" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".58" stop-color="#3A1E3A" stop-opacity="0"/><stop offset=".6" stop-color="#3A1E3A" stop-opacity=".2"/><stop offset="1" stop-color="#3A1E3A" stop-opacity=".3"/></linearGradient>
+    <radialGradient id="irisG" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#b07a52"/><stop offset=".55" stop-color="#6b3f2a"/><stop offset="1" stop-color="#3A2628"/></radialGradient>
+  </defs>`;
+  document.body.appendChild(defs);
+}
+const PRIM=/<(path|circle|ellipse|rect|polygon)\b([^>]*?)\/>/g;
+const skipFill=f=>!f||f==='none'||/^url\(/.test(f)||/^#(fff|ffffff|3A2628|000)$/i.test(f)||/^#[0-9a-f]{4}$|^#[0-9a-f]{8}$/i.test(f)||f===INK;
+// 1) パーツごとのセル影＋左上ハイライト（各パーツの直後に重ねるので奥のパーツの影は透けない）
+function celShade(s){
+  return s.replace(PRIM,(m,tag,attrs)=>{
+    const fm=attrs.match(/\sfill="([^"]*)"/);if(!fm||skipFill(fm[1])||/\sopacity="/.test(attrs)||/class="[^"]*(cshadow|daura|eyes)/.test(attrs))return m;
+    const a=attrs.replace(/\s(fill|stroke|stroke-width|stroke-dasharray)="[^"]*"/g,'');
+    return m+`<${tag}${a} fill="url(#cel)" stroke="none" pointer-events="none"/>`;
+  });
+}
+// 2) ステッカー風の太い外フチ（同じ形を太い線で背面に描く）
+function outlineOf(s,w){
+  let o=s.replace(/<text\b[\s\S]*?<\/text>/g,'').replace(/<g class="(spk|twk|sp)\b[^"]*"[^>]*>(?:(?!<g\b)[\s\S])*?<\/g>/g,'').replace(PRIM,(m,tag,attrs)=>{
+    if(/\sopacity="/.test(attrs)||/class="[^"]*(cshadow|daura)/.test(attrs))return '';
+    const fm=attrs.match(/\sfill="([^"]*)"/);if(fm&&/^#[0-9a-f]{4}$|^#[0-9a-f]{8}$/i.test(fm[1]))return '';
+    const none=(fm&&fm[1]==='none')||(!fm&&tag==='path'&&!/z\s*"/i.test(attrs.match(/\sd="[^"]*"/)?.[0]||''));
+    const sc=(attrs.match(/\sstroke="([^"]*)"/)||[])[1];if(none&&sc&&sc!==INK&&sc!=='none')return '';
+    const sw=+((attrs.match(/\sstroke-width="([\d.]+)"/)||[])[1]||0);
+    const a=attrs.replace(/\s(fill|stroke|stroke-width|stroke-dasharray|style)="[^"]*"/g,'');
+    if(/stroke="none"/.test(attrs)&&(!fm||fm[1]==='none'))return '';
+    return `<${tag}${a} fill="${none?'none':INK}" stroke="${INK}" stroke-width="${none?Math.max(sw,1.6)+w*.55:w}"/>`;
+  });
+  return o;
+}
+function polishArt(s,w){
+  // 一番外側の<g ...>の中身を取り出して、背面に太フチ・各パーツにセル影
+  const i=s.indexOf('>')+1,j=s.lastIndexOf('</g>');if(i<=0||j<i)return s;
+  const head=s.slice(0,i),inner=s.slice(i,j);
+  return head+`<g class="olin" stroke-linejoin="round" stroke-linecap="round">${outlineOf(inner,w)}</g>`+celShade(inner)+'</g>';
+}
+// 3) 大きな瞳（3層：濃い外側・茶色の虹彩・ハイライト2つ）、勝利時は「^ ^」目
+const _face=face;
+face=(cx,cy,mood,o={})=>{
+  if(mood==='ko'||mood==='hurt')return _face(cx,cy,mood,o);
+  const e=o.eyeGap||5.2,ey=cy+(o.ey||1);
+  const blush=`<ellipse cx="${cx-e-2.8}" cy="${ey+3.6}" rx="2.3" ry="1.2" fill="#ff8a80" opacity=".6" stroke="none"/><ellipse cx="${cx+e+2.8}" cy="${ey+3.6}" rx="2.3" ry="1.2" fill="#ff8a80" opacity=".6" stroke="none"/>`;
+  if(mood==='win'){
+    const arc=x=>`<path d="M${x-2.4} ${ey+.6}q2.4-3.6 4.8 0" fill="none" stroke-width="1.7"/>`;
+    return `<g class="eyes">${arc(cx-e)}${arc(cx+e)}</g>${blush}<path d="M${cx-3.4} ${ey+4}q3.4 5 6.8 0z" fill="#c0392b" stroke-width="1.3"/><path d="M${cx-1.6} ${ey+6.2}q1.6-1 3.2 0" fill="#ff8a80" stroke="none"/>`;
+  }
+  const eye=(x,s)=>`<ellipse cx="${x}" cy="${ey}" rx="2.5" ry="3.3" fill="${INK}" stroke="none"/><ellipse cx="${x}" cy="${ey+.9}" rx="1.7" ry="2" fill="url(#irisG)" stroke="none"/><circle cx="${x+s*.8}" cy="${ey-1.3}" r="1.05" fill="#fff" stroke="none"/><circle cx="${x-s*.9}" cy="${ey+1.5}" r=".45" fill="#fff" stroke="none"/>`;
+  return `<g class="eyes">${eye(cx-e,1)}${eye(cx+e,1)}</g>${blush}<path d="M${cx-2.6} ${ey+4.8}q2.6 2.4 5.2 0" fill="none" stroke-width="1.4"/>`;
+};
+const _charArt=charArt;charArt=(cls,col,mood,dark)=>polishArt(_charArt(cls,col,mood,dark),4);
+const _monArt=monArt;monArt=(t,col,big)=>polishArt(_monArt(t,col,big),4.6);
+// 4) バトル：環境パーティクル・命中フラッシュ・カットインの集中線
+const PART={0:['leaf','#8bc34a'],1:['spore','#b39ddb'],2:['ember','#ffab40'],3:['snow','#ffffff'],4:['ember','#c084fc'],5:['conf','#FFE082']};
+const _openBattle=openBattle;openBattle=async(A,B,o)=>{
+  const kind=o.pvp?5:o.bg!==undefined?o.bg:BG_OF[B.tier||0];
+  const r=_openBattle(A,B,o);
+  document.querySelectorAll('#bt .amb').forEach(e=>e.remove());const bb=$('floor');if(bb&&!TEST){const [k,c]=PART[kind]||PART[0];const L=document.createElement('div');L.className='amb amb-'+k;
+    L.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+R()*6)%100}%;--d:${(6+R()*6).toFixed(1)}s;--dl:-${(R()*8).toFixed(1)}s;--x:${(R()*60-30).toFixed(0)}px;--s:${(.6+R()*.8).toFixed(2)};background:${c}"></i>`).join('');bb.after(L)}
+  return r;
+};
+const _dmgPop2=dmgPop;dmgPop=(side,n,huge)=>{const f=$('fg'+side);if(f&&!TEST&&f.animate)f.animate([{filter:'brightness(2.6) saturate(.4)'},{filter:'none'}],{duration:180,easing:'ease-out'});return _dmgPop2(side,n,huge)};
+
+{const st=document.createElement('style');st.textContent=`
+.olin{pointer-events:none}
+.amb{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.amb i{position:absolute;top:-4%;width:9px;height:9px;border-radius:50%;opacity:.85;transform:scale(var(--s));animation:ambFall var(--d) linear infinite;animation-delay:var(--dl);will-change:transform}
+.amb-leaf i{width:9px;height:5px;border-radius:9px 1px 9px 1px;border:1.5px solid #3A2628}
+.amb-snow i{box-shadow:0 0 4px #fff}
+.amb-conf i{width:6px;height:9px;border-radius:1px}
+.amb-ember i,.amb-spore i{top:auto;bottom:-4%;box-shadow:0 0 6px currentColor,0 0 10px #fff8;animation-name:ambRise}
+.amb-spore i{opacity:.55}
+@keyframes ambFall{from{transform:translate(0,0) rotate(0) scale(var(--s))}to{transform:translate(var(--x),105vh) rotate(540deg) scale(var(--s))}}
+@keyframes ambRise{0%{transform:translate(0,0) scale(var(--s));opacity:0}15%{opacity:.9}to{transform:translate(var(--x),-90vh) scale(calc(var(--s)*.4));opacity:0}}
+#bt .orb,#bt .spk{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffe08299)}
+#cut::before{content:"";position:absolute;inset:-60px 0;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff2 0 2deg,transparent 2deg 9deg);mask:linear-gradient(90deg,#000,transparent 40%,transparent 60%,#000)}
+`;document.head.appendChild(st)}
+
 addEventListener('resize',()=>{if(camMode==='all')camAll();else if(camLast)cam(camLast[0],camLast[1],camMode==='free'?camZ:undefined)});
 $('fastB').onclick=()=>{fast=!fast;$('fastB').classList.toggle('on',fast);$('fastB').setAttribute('aria-pressed',fast)};
 $('qB').onclick=()=>{if(!S||!S.quest||$('modal').classList.contains('show'))return;const q=S.quest;mCls='kingT';ask('王様の依頼',`<div class="king">${kingSvg()}<div class="kq"><small>第${q.week}週の依頼</small><b>${esc(qText(q))}</b><span>${q.done?`${esc(q.by)}が達成した！`:`ほうび <b>${q.rew}G</b>`}${q.t==='hunt'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${q.cnt[p.id]||0}/${q.need}`).join('・')}</small>`:''}${q.t==='stamp'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${(q.v[p.id]||[]).length}/2`).join('・')}</small>`:''}${q.t==='rich'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${p.gold-(q.base[p.id]??p.gold)>=0?'+':''}${p.gold-(q.base[p.id]??p.gold)}G`).join('・')}</small>`:''}</span></div></div>${qNodes(q).length?'<p><small>マップの赤い旗「依頼」が目的地だよ。</small></p>':''}`,[{t:'マップで場所を見る',v:'map',dis:!qNodes(q).length},{t:'閉じる',v:1,main:true}]).then(v=>{if(v==='map'){camFit(qNodes(S.quest));camMode='free';camBtn()}})};
