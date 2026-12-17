@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ドタバタ王国すごろく</title>
+<meta name="claude:search" content="CPU3人と遊ぶすごろくRPG。ルーレットで進むマスを選び、モンスターと3すくみのコマンドバトルをして町を占領し、ライバルと戦ってお金や町を奪ったり名前を変えたりする。島のマップに色分けされたマスが並び、カットインやカードめくりの演出がある。ボードゲームRPG、友情破壊ゲーム、パーティーゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1E3A5F;--sea:#2b6cb0;--cream:#F4EFE1;--ink:#231F20;--amber:#F59E0B;--red:#E11D48;--green:#10B981;--mute:#5b5348}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--navy);color:var(--ink);font:14px/1.45 "M PLUS Rounded 1c",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--amber);border:3px solid var(--ink);border-radius:14px;min-height:44px;padding:6px 14px;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.big{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+/* プレイヤーカード */
+#ps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px 6px 4px}
+.pc{background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:4px 6px 5px;position:relative;transition:transform .25s,box-shadow .25s}
+.pc.cur{transform:translateY(-2px);box-shadow:0 0 0 3px var(--amber),0 0 16px #F59E0Baa}
+.pc .top{display:flex;align-items:center;gap:4px}
+.pc .av{width:28px;height:28px;flex:none;border-radius:50%;background:#fff;border:2px solid var(--ink);overflow:hidden}
+.pc .nm{font-weight:800;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .lv{font-size:13px;color:var(--mute);line-height:1.1}
+.hp{height:7px;background:#d9d0bd;border-radius:4px;overflow:hidden;margin:3px 0 1px;border:1px solid var(--ink)}
+.hp i{display:block;height:100%;background:var(--green);transition:width .35s}
+.hp.low i{background:var(--red)}
+.pc .g{font-weight:800;font-size:13px}
+.pc .more{display:none;font-size:13px;color:var(--mute)}
+.pc .tag{position:absolute;top:-8px;right:-4px;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 5px;font-size:12px;font-weight:800}
+.gfx{position:absolute;right:6px;bottom:4px;font-weight:800;font-size:15px;pointer-events:none;animation:gUp 1.2s forwards;text-shadow:0 1px 0 #fff}
+.gfx.minus{color:var(--red);animation-name:gDown}.gfx.plus{color:#0b8a5e}
+@keyframes gUp{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes gDown{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+/* マップ */
+#mapW{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#board{width:100%;height:100%;display:block}
+#board .hit{cursor:pointer}
+.cand{animation:cand .8s ease-in-out infinite}
+@keyframes cand{50%{opacity:.25}}
+.tk{transition:none}
+.float{animation:flt 1.3s forwards}
+@keyframes flt{0%{opacity:0;transform:translateY(2px)}15%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.conf{animation:conf 1.4s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+.rise{animation:rise .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rise{0%{transform:translateY(5px);opacity:0}100%{transform:none;opacity:1}}
+#hudL,#hudR{position:absolute;top:6px;display:flex;gap:6px;z-index:2}
+#hudL{left:6px}#hudR{right:6px}
+.badge{background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px;line-height:1.25;text-align:center}
+.badge b{display:block;font:400 17px/1.1 "Dela Gothic One",sans-serif;color:var(--red)}
+#hudR button{min-height:40px;padding:2px 10px;font-size:13px;background:var(--cream)}
+#hudR button.on{background:var(--amber)}
+#banner{position:absolute;left:0;right:0;top:42%;height:64px;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,transparent,var(--sea) 12%,var(--sea) 88%,transparent);border-block:3px solid #fff;color:#fff;font:400 26px/1 "Dela Gothic One",sans-serif;text-shadow:0 3px 0 var(--ink);transform:translateX(-110%);pointer-events:none;z-index:3}
+#banner svg{width:52px;height:52px;background:#fff;border-radius:50%;border:3px solid var(--ink)}
+#banner.go{animation:ban 1.25s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes ban{0%{transform:translateX(-110%)}25%,75%{transform:translateX(0)}100%{transform:translateX(110%)}}
+/* サイド */
+#side{background:var(--cream);border-top:3px solid var(--ink);border-radius:18px 18px 0 0;padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
+#msg{min-height:48px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+#msg .who{font:400 17px/1.2 "Dela Gothic One",sans-serif}
+#btns{display:flex;gap:8px;flex-wrap:wrap}
+#btns button{flex:1 1 120px}
+#btns button.sub{background:#fff}
+#log,#info{display:none}
+.dice{flex:none;width:58px;height:58px;border-radius:14px;background:var(--ink);color:var(--amber);display:grid;place-items:center;font:400 34px/1 "Dela Gothic One",sans-serif;border:3px solid var(--amber)}
+.dice.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* PC横 */
+@media (min-width:820px) and (min-aspect-ratio:1/1){
+  #app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(210px,280px) minmax(0,calc(100dvh*.72)) minmax(300px,1fr);gap:10px;padding:10px}
+  #ps{grid-template-columns:1fr;align-content:start;gap:10px;padding:0}
+  .pc{padding:8px 10px}
+  .pc.cur{transform:translateX(8px)}
+  .pc .av{width:40px;height:40px}
+  .pc .nm{font-size:15px}
+  .pc .more{display:block}
+  #side{border:3px solid var(--ink);border-radius:18px;padding:12px;min-height:0}
+  #info{display:block;font-size:13px;color:var(--mute);border-bottom:2px dashed #cbbf9f;padding-bottom:6px}
+  #info b{color:var(--ink)}
+  #msg{min-height:90px;font-size:15px}
+  #btns{flex-direction:column}
+  #btns button{flex:none}
+  #log{display:block;flex:1;min-height:0;overflow:auto;font-size:13px;border-top:2px dashed #cbbf9f;padding-top:6px}
+  #log p{margin:0 0 3px}
+  #logB{display:none}
+}
+/* ダイアログ */
+#modal{position:fixed;inset:0;background:#0b1726b8;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+#modal.show{display:flex}
+#mBox{background:var(--cream);border:4px solid var(--ink);border-radius:20px;width:min(100%,460px);max-height:calc(100dvh - 28px);overflow:auto;padding:0 14px 14px;box-shadow:0 6px 0 var(--ink);animation:pin .25s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pin{0%{transform:scale(.85);opacity:0}}
+#mT{margin:0 -14px 10px;padding:10px 14px;background:var(--amber);border-bottom:4px solid var(--ink);font:400 20px/1.2 "Dela Gothic One",sans-serif}
+#mB p{margin:6px 0}
+#mBtns{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#mBtns button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;background:#fff;box-shadow:0 2px 0 var(--ink)}
+#mBtns button small{font-weight:500;color:var(--mute);font-size:13px}
+#mBtns button.main{background:var(--amber);align-items:center}
+#mB input{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:3px solid var(--ink);width:100%;margin-top:4px}
+.rank{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0;font-weight:800}
+.rank .rb{height:14px;background:#e2d7bf;border-radius:7px;overflow:hidden;grid-column:1/-1;border:2px solid var(--ink)}
+.rank .rb i{display:block;height:100%;width:0;transition:width .9s cubic-bezier(.2,.8,.3,1)}
+.rank svg{width:30px;height:30px}
+.lvg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}
+.lvg div{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 2px;font-weight:800}
+.lvg small{display:block;color:var(--mute);font-size:12px}
+.lvg em{display:block;font-style:normal;color:#0b8a5e;animation:pop .5s}
+.lvg em:empty::after{content:'－';color:#bbb}
+.shopRow b{color:#0b8a5e}
+/* バトル */
+#bt{position:fixed;inset:0;z-index:15;display:none;background:linear-gradient(#6cc4ff,#bfe8ff 55%,#7cc66a 55%,#5aa64e);overflow:hidden}
+#bt.show{display:block}
+#bt.shake{animation:shake .4s}
+#bt.inv{filter:invert(1) hue-rotate(180deg)}
+.lb{position:absolute;left:0;right:0;height:0;background:#000;z-index:4;transition:height .3s}
+.lb.t{top:0}.lb.b{bottom:0}
+#bt.intro .lb{height:12vh}
+#cut{position:absolute;left:-10%;right:-10%;top:40%;height:90px;transform:rotate(-7deg) translateX(-120%);background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:5;border-block:5px solid var(--amber);pointer-events:none}
+#cut span{font:400 clamp(34px,9vw,64px)/1 "Dela Gothic One",sans-serif;color:var(--amber);letter-spacing:.04em;text-shadow:3px 3px 0 var(--red)}
+#cut.go{animation:cut .95s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes cut{0%{transform:rotate(-7deg) translateX(-120%)}25%,70%{transform:rotate(-7deg) translateX(0)}100%{transform:rotate(-7deg) translateX(120%)}}
+.bw{position:absolute;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px;max-width:820px;margin:auto}
+.plates{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+.plate{background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:4px 8px;font-weight:800}
+.plate .hp{height:11px}
+.plate small{color:var(--mute);font-weight:700}
+.vsb{font:400 30px/1 "Dela Gothic One",sans-serif;color:#fff;background:var(--red);border:3px solid var(--ink);border-radius:50%;width:58px;height:58px;display:grid;place-items:center;box-shadow:0 3px 0 var(--ink)}
+.arena{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;position:relative}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.role{font-weight:800;font-size:13px;padding:1px 10px;border-radius:10px;border:2px solid var(--ink);background:#fff}
+.role.atk{background:var(--red);color:#fff}
+.fig{width:min(36vw,230px,26dvh);aspect-ratio:1;transition:transform .18s}
+.fig svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 0 #0003)}
+.fig.lr{transform:translateX(45%) scale(1.05)}.fig.ll{transform:translateX(-45%) scale(1.05)}
+.fig.hurt{animation:hurt .45s}
+@keyframes hurt{0%{filter:brightness(4)}15%{transform:translateX(-10px)}30%{transform:translateX(9px);filter:none}45%{transform:translateX(-6px)}60%{transform:translateX(4px)}}
+.cmp{background:#fffffff0;border:3px solid var(--ink);border-radius:12px;padding:4px 6px;font-weight:800;font-size:14px}
+.cmp div{display:grid;grid-template-columns:28px 30px 28px;text-align:center;align-items:center}
+.cmp span{font:400 13px "Dela Gothic One",sans-serif;color:#fff;background:var(--navy);border-radius:6px}
+.cmp .w{color:var(--red)}
+.card{width:min(30vw,128px);height:46px;perspective:400px}
+.card div{width:100%;height:100%;border:3px solid var(--ink);border-radius:10px;background:var(--navy);color:var(--amber);display:grid;place-items:center;font:400 17px/1 "Dela Gothic One",sans-serif}
+.card.hide div{animation:blink .25s infinite alternate}
+@keyframes blink{to{background:#3a5d8f}}
+.card.flip div{animation:flip .4s;background:var(--cream);color:var(--ink)}
+.card.mine div{background:var(--cream);color:var(--ink)}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.card:empty,.card.none{visibility:hidden}
+.dmg{position:absolute;left:50%;top:10%;font:400 44px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:2px var(--red);text-shadow:0 4px 0 var(--ink);pointer-events:none;animation:dmg 1.1s cubic-bezier(.2,.8,.3,1) forwards;z-index:3}
+.dmg.huge{font-size:66px;color:var(--amber)}
+@keyframes dmg{0%{transform:translate(-50%,20px) scale(.4);opacity:0}25%{transform:translate(-50%,-30px) scale(1.15);opacity:1}55%{transform:translate(-50%,-14px) scale(1)}100%{transform:translate(-50%,-40px);opacity:0}}
+#bMsg{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;min-height:56px;font-weight:700;font-size:14px}
+#bMsg b{color:var(--red);font-size:17px}
+#bBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bBtns button{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:6px}
+#bBtns button small{font-weight:500;font-size:12px}
+#bBtns:empty{display:none}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0}
+#flash.go{animation:fl .5s}
+@keyframes fl{0%{opacity:.75}100%{opacity:0}}
+#toast{position:fixed;left:50%;top:10px;transform:translate(-50%,-150%);background:var(--ink);color:#fff;border:3px solid var(--amber);padding:8px 14px;border-radius:12px;font-weight:800;max-width:min(92vw,520px);transition:transform .25s;z-index:25;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+</style>
+
+<div id="app">
+  <section id="ps" aria-label="プレイヤー"></section>
+  <section id="mapW">
+    <div id="hudL"><div class="badge" id="dayB">準備中</div></div>
+    <div id="hudR"><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
+    <svg id="board" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="すごろくのマップ">
+      <defs>
+        <symbol id="i-battle" viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6M1.5 6.5l2 2M8.5 6.5l-2 2" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></symbol>
+        <symbol id="i-item" viewBox="0 0 10 10"><rect x="1.8" y="3.6" width="6.4" height="4.6" rx=".6" fill="#fff"/><path d="M1.8 4.6q3.2-3 6.4 0" fill="#fff"/><rect x="4.4" y="4.6" width="1.2" height="1.4" fill="#14b8a6"/></symbol>
+        <symbol id="i-gold" viewBox="0 0 10 10"><ellipse cx="5" cy="7" rx="3.2" ry="1.4" fill="#fff"/><ellipse cx="5" cy="5.2" rx="3.2" ry="1.4" fill="#fff" stroke="#F59E0B" stroke-width=".5"/><ellipse cx="5" cy="3.4" rx="3.2" ry="1.4" fill="#fff" stroke="#F59E0B" stroke-width=".5"/></symbol>
+        <symbol id="i-event" viewBox="0 0 10 10"><text x="5" y="8.2" font-size="8" text-anchor="middle" fill="#fff" font-weight="800">?</text></symbol>
+        <symbol id="i-shop" viewBox="0 0 10 10"><path d="M1.5 8V4.5L5 1.6l3.5 2.9V8z" fill="#fff"/><rect x="4" y="5.4" width="2" height="2.6" fill="#fb923c"/></symbol>
+        <symbol id="i-spring" viewBox="0 0 10 10"><path d="M1.5 4q1.75-1.6 3.5 0t3.5 0M1.5 6.6q1.75-1.6 3.5 0t3.5 0" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></symbol>
+      </defs>
+      <g id="bgL"></g><g id="nodeL"></g><g id="tokL"></g><g id="fxL"></g>
+    </svg>
+    <div id="banner"></div>
+  </section>
+  <section id="side">
+    <div id="info"></div>
+    <div id="msg"><div class="who">ようこそ！</div></div>
+    <div id="btns"></div>
+    <div id="log"></div>
+  </section>
+</div>
+
+<div id="bt">
+  <div class="lb t"></div><div class="lb b"></div>
+  <div id="cut"><span id="cutT">ENCOUNTER!</span></div>
+  <div class="bw">
+    <div class="plates"><div class="plate" id="plA"></div><div class="vsb">VS</div><div class="plate" id="plB"></div></div>
+    <div class="arena">
+      <div class="side"><div class="role" id="rlA"></div><div class="fig" id="fgA"></div><div class="card none" id="cdA"><div></div></div></div>
+      <div class="cmp" id="cmp"></div>
+      <div class="side"><div class="role" id="rlB"></div><div class="fig" id="fgB"></div><div class="card none" id="cdB"><div></div></div></div>
+    </div>
+    <div id="bMsg"></div>
+    <div id="bBtns"></div>
+  </div>
+</div>
+<div id="modal"><div id="mBox"><h2 id="mT"></h2><div id="mB"></div><div id="mBtns"></div></div></div>
+<div id="flash"></div>
+<div id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TEST=!!globalThis.__TEST;
+let fast=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,TEST?0:ms*(fast?.35:1)));
+const raf=f=>TEST?setTimeout(()=>f(performance.now()+1e6),0):requestAnimationFrame(f);
+
+// ===== マップ =====
+const NODES=[[1,1,'castle'],[3,1,'battle'],[5,1,'town',0],[7,1,'gold'],[9,1,'battle'],[9,3,'item'],[9,5,'town',1],[9,7,'shop'],[9,9,'battle'],[9,11,'event'],[9,13,'town',2],[7,13,'battle'],[5,13,'gold'],[3,13,'town',3],[1,13,'spring'],[1,11,'battle'],[1,9,'event'],[1,7,'town',4],[1,5,'item'],[1,3,'battle'],[5,3,'event'],[5,5,'battle'],[5,7,'town',5],[5,9,'battle'],[5,11,'shop'],[3,7,'town',6],[7,7,'town',7]]
+  .map(([gx,gy,t,town],id)=>({id,x:(gx-1)*10+10,y:(gy-1)*10+10,t,town}));
+const ADJ=NODES.map(()=>[]),EDGES=[];
+const link=(a,b)=>{ADJ[a].push(b);ADJ[b].push(a);EDGES.push([a,b])};
+for(let i=0;i<20;i++)link(i,(i+1)%20);
+[[2,20],[20,21],[21,22],[22,23],[23,24],[24,12],[17,25],[25,22],[22,26],[26,7]].forEach(([a,b])=>link(a,b));
+
+const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'}};
+const TOWN_DEF=[['風見の村',1,120],['森の泉町',2,200],['港町マリナ',3,300],['岩山の砦',2,220],['霧の谷',1,150],['黄金の都',5,600],['星降る丘',3,320],['鉄の都',4,420]];
+
+// ===== データ =====
+const CLASSES={
+  '戦士':{hp:34,at:8,df:5,mg:3,sp:4,d:'攻撃力と体力が高い'},
+  '魔法使い':{hp:28,at:5,df:4,mg:9,sp:4,d:'魔法攻撃が得意'},
+  '盗賊':{hp:30,at:6,df:4,mg:4,sp:8,d:'素早くて逃げ足も速い'}
+};
+const EQUIP={
+  W:{k:'at',n:'武器',l:[['銅の剣',3,100],['鋼の剣',6,300],['炎の剣',10,700],['星の剣',16,1500]]},
+  S:{k:'df',n:'盾',l:[['木の盾',3,100],['鉄の盾',6,300],['光の盾',10,700],['竜の盾',15,1400]]},
+  M:{k:'mg',n:'杖',l:[['見習いの杖',4,150],['賢者の杖',8,450],['星詠みの杖',14,1100]]}
+};
+const ITEMS={
+  heal:{n:'回復薬',p:40,d:'HPを30回復'},
+  full:{n:'特製回復薬',p:120,d:'HPを全回復'},
+  shoe:{n:'俊足の靴',p:80,d:'次のルーレットが2個に'},
+  wing:{n:'帰還の羽',p:60,d:'すぐに城へワープ'},
+  sleep:{n:'眠りの札',p:150,d:'ライバル1人を1回休みに'},
+  glove:{n:'盗みの手袋',p:120,d:'ライバルのアイテムを1つ盗む'}
+};
+const MON=[['ぷるぷるゼリー','#7fd6ff'],['角ウサギ','#f0c79a'],['洞窟コウモリ','#7a6a9e'],['泥ゴーレム','#9b7b5a'],['森の大蛇','#5fae5f'],['骨の騎士','#d8d2c0'],['炎トカゲ','#ff7b4a'],['氷の魔女','#8fd8ff'],['闇の甲冑','#4a4060'],['古の竜','#d14a4a']];
+const SILLY=['へなちょこ勇者','おなかペコペコ','はなみず垂れ','まいご常習犯','ちくわ大明神','ねぼすけ','どろんこ王子','負け犬一号','ポンコツ','くしゃみ大魔王','すっとこどっこい','しょんぼり'];
+const STN={at:'攻撃力',df:'防御力',mg:'魔力',sp:'素早さ'};
+const A_N={atk:'攻撃',str:'強攻撃',mag:'魔法',flee:'逃げる'},D_N={guard:'防御',counter:'カウンター',mguard:'魔法防御'};
+const PCOL=['#2f80ed','#E11D48','#10B981','#a855f7'];
+
+// ===== 状態 =====
+let S=null;
+const HL=new Map();let pickRes=null;
+
+function newPlayer(id,name,cls,human){
+  const c=CLASSES[cls];
+  return {id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1},skip:0,ko:false,shoe:false};
+}
+const eqv=(p,s)=>p.eq[s]>=0?EQUIP[s].l[p.eq[s]][1]:0;
+const AT=p=>p.at+eqv(p,'W'),DF=p=>p.df+eqv(p,'S'),MG=p=>p.mg+eqv(p,'M');
+const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
+const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0);
+const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val,0)+eqWorth(p));
+const power=c=>(c.at+c.df+c.mg*.6+c.maxHp/4);
+const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
+const need=lv=>8+lv*10;
+const spaceName=n=>n.t==='town'?S.towns[n.town].n:n.t==='castle'?'王様の城':TYPES[n.t].n+'マス';
+
+function monster(L,suffix=''){
+  const t=clamp(Math.floor((L-1)/1.4),0,MON.length-1),[n,col]=MON[t],hp=Math.round(10+L*7);
+  return {name:n+suffix,lv:L,tier:t,hp,maxHp:hp,at:Math.round(4+L*2.2),df:Math.round(2+L*1.6),mg:Math.round(3+L*1.8),sp:Math.round(3+L*1.1),col,monster:true,exp:9+L*7,gold:25+L*20};
+}
+const guardLv=t=>t.lv*2+(t.owner!==null?2:0)+Math.floor(S.day/12);
+
+// ===== キャラ・モンスターの絵 =====
+function charInner(cls,col){
+  const acc=cls==='戦士'?`<path d="M6 9.5l.8-5.5 2 2 1.2-3.2 2 2.4 2-2.6 1 3.2 2-2 1 5.7z" fill="#7a4a22" stroke="#231F20" stroke-width=".6"/><rect x="5.8" y="7.6" width="12.4" height="1.8" rx=".4" fill="#E11D48" stroke="#231F20" stroke-width=".5"/>`
+    :cls==='魔法使い'?`<path d="M4.5 8.6h15l-5.5-8-1.5 1.4z" fill="${col}" stroke="#231F20" stroke-width=".7"/><rect x="4" y="7.8" width="16" height="1.8" rx=".9" fill="#F59E0B" stroke="#231F20" stroke-width=".5"/>`
+    :`<path d="M5.4 12q0-9 6.6-9t6.6 9v1.6h-1.6q0-6.2-5-6.2t-5 6.2H5.4z" fill="#3b3f4a" stroke="#231F20" stroke-width=".6"/>`;
+  return `<path d="M5.5 23q0-8 6.5-8t6.5 8z" fill="${col}" stroke="#231F20" stroke-width=".8"/><circle cx="12" cy="11" r="6" fill="#ffd9b3" stroke="#231F20" stroke-width=".8"/><circle cx="9.8" cy="11.4" r=".9" fill="#231F20"/><circle cx="14.2" cy="11.4" r=".9" fill="#231F20"/><path d="M10.6 14q1.4 1 2.8 0" stroke="#231F20" stroke-width=".6" fill="none"/>${acc}`;
+}
+const charSvg=(cls,col)=>`<svg viewBox="0 0 24 24">${charInner(cls,col)}</svg>`;
+function monSvg(m){
+  const c=m.col,t=m.tier||0;
+  const wings=t===2||t>=8?`<path d="M16 34q-14-16-14 4q6-6 14 2M48 34q14-16 14 4q-6-6-14 2" fill="${c}" stroke="#231F20" stroke-width="2"/>`:'';
+  const horns=t>=5?`<path d="M20 20l-6-14 12 9M44 20l6-14-12 9" fill="#f4efe1" stroke="#231F20" stroke-width="2"/>`:'';
+  const crown=t>=9?`<path d="M22 10l4 6 6-8 6 8 4-6v8H22z" fill="#F59E0B" stroke="#231F20" stroke-width="1.6"/>`:'';
+  return `<svg viewBox="0 0 64 64">${wings}${horns}${crown}<ellipse cx="32" cy="39" rx="${17+Math.min(t,9)}" ry="20" fill="${c}" stroke="#231F20" stroke-width="2.5"/><ellipse cx="32" cy="46" rx="10" ry="7" fill="#fff4"/><circle cx="25" cy="34" r="5.5" fill="#fff" stroke="#231F20" stroke-width="1.5"/><circle cx="39" cy="34" r="5.5" fill="#fff" stroke="#231F20" stroke-width="1.5"/><circle cx="26" cy="35" r="2.6" fill="#231F20"/><circle cx="40" cy="35" r="2.6" fill="#231F20"/><path d="M25 46q7 ${t>=5?-3:4} 14 0" stroke="#231F20" stroke-width="2.2" fill="none"/>${t>=5?'<path d="M27 46l2 3 2-3M33 46l2 3 2-3" fill="#fff"/>':''}</svg>`;
+}
+const avatar=c=>c.monster?monSvg(c):charSvg(c.cls,c.col);
+
+// ===== マップ描画 =====
+function drawBg(){
+  let h=`<rect x="-50" y="-50" width="200" height="240" fill="#2b6cb0"/>`;
+  for(let i=0;i<14;i++)h+=`<path d="M${(i*37)%100} ${(i*53)%140}q2-1.2 4 0" stroke="#5b9be0" stroke-width=".5" fill="none"/>`;
+  h+=`<rect x="2.5" y="2.5" width="95" height="135" rx="13" fill="#f3e2ad"/><rect x="4.5" y="4.5" width="91" height="131" rx="11" fill="#7cc66a"/>`;
+  [[20,20],[40,15],[78,22],[30,48],[70,48],[18,90],[82,95],[42,98],[60,118],[25,122],[64,32],[38,80],[64,88],[20,60]].forEach(([x,y],i)=>{
+    h+=i%4===3?`<path d="M${x-3} ${y+2}l3-5 3 5z" fill="#8d8a7e" stroke="#5f5c52" stroke-width=".4"/><path d="M${x-1} ${y-1.4}l1-1.6 1 1.6z" fill="#fff"/>`
+      :`<circle cx="${x}" cy="${y}" r="${2.2+(i%3)*.5}" fill="#4f9e4c"/><circle cx="${x-.7}" cy="${y-.8}" r=".9" fill="#7ccf68"/>`;
+  });
+  for(const [a,b] of EDGES){const A=NODES[a],B=NODES[b];h+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#c9a66b" stroke-width="3.6" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#f7e7b8" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 1.6"/>`}
+  $('bgL').innerHTML=h;
+}
+let justTown=-1;
+function renderNodes(){
+  let h='';
+  for(const n of NODES){
+    const T=TYPES[n.t];
+    if(HL.has(n.id))h+=`<circle class="cand" cx="${n.x}" cy="${n.y}" r="5.6" fill="#F59E0B55" stroke="#F59E0B" stroke-width="1.3"/>`;
+    if(n.t==='castle'){
+      h+=`<g transform="translate(${n.x} ${n.y})"><rect x="-5" y="-3.6" width="10" height="8" rx="1" fill="#f4efe1" stroke="#231F20" stroke-width=".6"/><path d="M-5-3.6v-2.2h2v1.2h1.8v-1.2h2.4v1.2h1.8v-1.2h2v2.2" fill="#f4efe1" stroke="#231F20" stroke-width=".6"/><rect x="-1.2" y=".6" width="2.4" height="3.8" rx="1.2" fill="#7a4a22"/><path d="M-1.8-9l1.8-1.6 1.8 1.6v1.6h-3.6z" fill="#F59E0B" stroke="#231F20" stroke-width=".4"/></g>`;
+    }else if(n.t==='town'){
+      const t=S?S.towns[n.town]:null,own=t&&t.owner!==null?S.players[t.owner].col:null;
+      h+=`<g transform="translate(${n.x} ${n.y})"><rect x="-3.2" y="-.6" width="6.4" height="4" fill="#f4efe1" stroke="#231F20" stroke-width=".55"/><path d="M-4-.4l4-3.6 4 3.6z" fill="#E11D48" stroke="#231F20" stroke-width=".55" stroke-linejoin="round"/><rect x="-.8" y="1" width="1.6" height="2.4" fill="#7a4a22"/>`;
+      h+=own?`<g class="${n.id===justTown?'rise':''}"><line x1="3.4" y1="-.4" x2="3.4" y2="-6.4" stroke="#231F20" stroke-width=".5"/><path d="M3.6-6.4h3.4l-1 1.2 1 1.2H3.6z" fill="${own}" stroke="#231F20" stroke-width=".4"/></g>`
+        :`<circle cx="3.6" cy="-3.6" r="1.7" fill="#7c3aed" stroke="#231F20" stroke-width=".4"/><circle cx="3" cy="-3.8" r=".35" fill="#fff"/><circle cx="4.2" cy="-3.8" r=".35" fill="#fff"/>`;
+      h+=`</g>`;
+      if(t)h+=`<text x="${n.x}" y="${n.y+(n.y>120?-6:7.4)}" font-size="2.9" text-anchor="middle" font-weight="800" fill="#231F20" stroke="#fff" stroke-width=".8" paint-order="stroke">${esc(t.n)}</text>`;
+    }else{
+      h+=`<circle cx="${n.x}" cy="${n.y}" r="3.3" fill="${T.c}" stroke="#231F20" stroke-width=".6"/><circle cx="${n.x}" cy="${n.y}" r="2.7" fill="none" stroke="#fff" stroke-width=".4" opacity=".7"/><use href="#i-${n.t}" x="${n.x-2.3}" y="${n.y-2.3}" width="4.6" height="4.6"/>`;
+    }
+    if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="6.5" fill="#fff" fill-opacity=".01"/>`;
+  }
+  $('nodeL').innerHTML=h;
+}
+// コマ
+const tokPos={};let animating=new Set();
+function initTokens(){
+  $('tokL').innerHTML=S.players.map(p=>`<g class="tk" id="tk${p.id}"><ellipse cx="0" cy="3.4" rx="2.8" ry="1" fill="#0004"/><circle cx="0" cy="-.2" r="3.4" fill="${p.col}" stroke="#fff" stroke-width=".7"/><g transform="translate(-3.3 -3.9) scale(.275)">${charInner(p.cls,p.col)}</g></g>`).join('');
+  for(const p of S.players)delete tokPos[p.id];
+  placeTokens();
+}
+function slotPos(p){
+  const n=NODES[p.node],here=S.players.filter(o=>o.node===p.node),i=here.indexOf(p);
+  if(here.length===1)return {x:n.x,y:n.y-1};
+  const off=[[-2.6,-2.8],[2.6,-2.8],[-2.6,2.2],[2.6,2.2]][i];
+  return {x:n.x+off[0],y:n.y+off[1]};
+}
+function setTok(p,x,y,s=1){
+  tokPos[p.id]={x,y};
+  const e=$('tk'+p.id);if(e)e.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);
+}
+function placeTokens(){
+  if(!S)return;
+  const cur=S.players[S.turn];
+  for(const p of S.players){if(animating.has(p.id))continue;const q=slotPos(p);setTok(p,q.x,q.y,p===cur?1.15:.95);const e=$('tk'+p.id);if(e)e.style.opacity=p.ko?.4:1}
+  const e=$('tk'+cur.id);if(e)e.parentNode.appendChild(e);
+}
+function hop(p,to,ms){
+  return new Promise(res=>{
+    const a=tokPos[p.id]||slotPos(p),n=NODES[to],b={x:n.x,y:n.y-1},t0=performance.now();
+    if(TEST){setTok(p,b.x,b.y);return res()}
+    const d=ms*(fast?.45:1);
+    const f=now=>{
+      const t=Math.min(1,(now-t0)/d),e=t<.5?2*t*t:1-(-2*t+2)**2/2;
+      setTok(p,a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e-Math.sin(t*Math.PI)*4.5,1.15);
+      t<1?raf(f):res();
+    };raf(f);
+  });
+}
+function floatText(x,y,txt,col='#fff'){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','text');
+  g.setAttribute('x',x);g.setAttribute('y',y);g.setAttribute('font-size','4.2');g.setAttribute('text-anchor','middle');g.setAttribute('font-weight','800');
+  g.setAttribute('fill',col);g.setAttribute('stroke','#231F20');g.setAttribute('stroke-width','.8');g.setAttribute('paint-order','stroke');g.setAttribute('class','float');
+  g.textContent=txt;$('fxL').appendChild(g);setTimeout(()=>g.remove(),1400);
+}
+function confetti(nid){
+  const n=NODES[nid],cols=['#F59E0B','#E11D48','#10B981','#2f80ed','#fff','#a855f7'];
+  for(let i=0;i<26;i++){
+    const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x',n.x);r.setAttribute('y',n.y-3);r.setAttribute('width','1.3');r.setAttribute('height','.8');r.setAttribute('fill',cols[i%6]);r.setAttribute('class','conf');
+    r.style.setProperty('--dx',(R()*28-14)+'px');r.style.setProperty('--dy',(R()*22-18)+'px');r.style.animationDelay=R()*.15+'s';
+    $('fxL').appendChild(r);setTimeout(()=>r.remove(),1700);
+  }
+}
+function flash(col='#fff'){const f=$('flash');f.style.background=col;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function shake(el=$('app')){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+// ===== パネル描画 =====
+const prevG={};
+function render(){renderNodes();renderPlayers();renderTop();placeTokens()}
+function renderTop(){
+  if(!S){$('dayB').textContent='準備中';return}
+  const d=Math.min(S.day,S.max),w=Math.ceil(d/7);
+  $('dayB').innerHTML=`第${w}週<b>${d}日目</b>`;
+  const cur=S.players[S.turn],n=NODES[cur.node];
+  $('info').innerHTML=`<b>${d}日目 / 全${S.max}日</b>　週末まであと${7-((d-1)%7)-1}日<br>${esc(cur.name)}がいる場所：<b>${esc(spaceName(n))}</b>`+(n.t==='town'?`（価値${S.towns[n.town].val}G${S.towns[n.town].owner!==null?'・'+esc(S.players[S.towns[n.town].owner].name)+'の町':'・未占領'}）`:'');
+}
+function renderPlayers(){
+  if(!S)return;
+  const cur=S.players[S.turn],box=$('ps');
+  if(box.children.length!==S.players.length)box.innerHTML=S.players.map(p=>`<div class="pc" id="pc${p.id}"></div>`).join('');
+  for(const p of S.players){
+    const el=$('pc'+p.id),r=p.hp/p.maxHp;
+    el.className='pc'+(p===cur?' cur':'');
+    el.innerHTML=`<div class="top"><div class="av">${charSvg(p.cls,p.col)}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}${p.human?' ・あなた':''}</div></div></div>
+      <div class="hp${r<.35?' low':''}"><i style="width:${Math.round(r*100)}%"></i></div>
+      <div class="g">${p.gold}G</div>
+      <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${p.sp}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
+      ${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:''}`;
+    if(prevG[p.id]!==undefined&&prevG[p.id]!==p.gold){
+      const d=p.gold-prevG[p.id],s=document.createElement('span');
+      s.className='gfx '+(d>0?'plus':'minus');s.textContent=(d>0?'+':'')+d+'G';el.appendChild(s);
+      if(d<=-100&&p.human){flash('#E11D48');shake()}
+    }
+    prevG[p.id]=p.gold;
+  }
+}
+function log(m){if(!S)return;S.log.unshift(m);S.log=S.log.slice(0,40);$('log').innerHTML=S.log.map(x=>`<p>${esc(x)}</p>`).join('')}
+let tt=null;
+function toast(m){if($("bt").classList.contains("show"))return;const t=$("toast");t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),TEST?0:1600*(fast?.5:1))}
+async function banner(p){
+  const b=$('banner');b.innerHTML=`${charSvg(p.cls,p.col)}<span>${esc(p.name)}のターン！</span>`;
+  b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+  await sleep(p.human?1150:800);
+}
+
+// ===== ダイアログ =====
+function openModal(title,body){$('mT').textContent=title;$('mB').innerHTML=body;$('mBtns').innerHTML='';$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function choose(opts,box=$('mBtns')){
+  return new Promise(res=>{
+    box.innerHTML=opts.map((o,i)=>`<button data-i="${i}"${o.dis?' disabled':''} class="${opts.length===1||o.main?'main':''} ${o.cls||''}">${o.html||esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.innerHTML='';res(opts[+b.dataset.i].v)});
+    if(!TEST)box.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  });
+}
+async function ask(title,body,opts){openModal(title,body);const v=await choose(opts);closeModal();return v}
+async function note(p,title,msg,kind){
+  log(`${p.name}：${title} ${msg.replace(/<[^>]+>/g,'')}`);render();
+  if(kind==='bad'&&p.human){flash('#7c3aed');shake()}
+  if(p.human)await ask(title,`<p>${msg}</p>`,[{t:'OK',v:1}]);
+  else{toast(`${p.name}：${title}`);setMsg(`<div><div class="who">${esc(p.name)}</div>${esc(title)}　${msg}</div>`);await sleep(1000)}
+}
+function setMsg(html){$('msg').innerHTML=html}
+function actAsk(html,opts){setMsg(html);return choose(opts,$('btns'))}
+
+// ===== バトル =====
+function fighter(p){return {ref:p,name:p.name,hp:p.hp,maxHp:p.maxHp,at:AT(p),df:DF(p),mg:MG(p),sp:p.sp,human:p.human,col:p.col,cls:p.cls,lv:p.lv}}
+function plate(c){return `${esc(c.name)} <small>Lv${c.lv}</small><div class="hp${c.hp/c.maxHp<.35?' low':''}"><i style="width:${c.hp/c.maxHp*100}%"></i></div><small>HP ${c.hp} / ${c.maxHp}</small>`}
+function bUpdate(A,B){$('plA').innerHTML=plate(A);$('plB').innerHTML=plate(B)}
+function bMsg(m){$('bMsg').innerHTML=m}
+async function cutin(txt,col='#F59E0B',ms=900){
+  const c=$('cut');$('cutT').textContent=txt;$('cutT').style.color=col;
+  c.classList.remove('go');void c.offsetWidth;c.classList.add('go');await sleep(ms);
+}
+function setCard(id,txt,mode){const c=$(id);c.className='card '+(mode||'');c.firstElementChild.textContent=txt}
+function dmgPop(side,n,huge){
+  const s=document.createElement('div');s.className='dmg'+(huge?' huge':'');s.textContent=n;
+  $(side==='A'?'fgA':'fgB').parentNode.appendChild(s);setTimeout(()=>s.remove(),1200);
+}
+function fx(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+const phys=(a,d,m)=>Math.max(1,Math.round((a.at*1.6-d.df)*m*(.85+R()*.3)));
+const magic=(a,d,m)=>Math.max(1,Math.round((a.mg*1.8-d.mg*.8)*m*(.85+R()*.3)));
+function resolve(aC,dC,a,d){
+  if(aC==='atk'){
+    if(dC==='guard')return {to:'def',dmg:phys(a,d,.6),text:'しっかり防いだ。'};
+    if(dC==='counter')return {to:'def',dmg:phys(a,d,1.05),text:'カウンターは空振り！'};
+    return {to:'def',dmg:phys(a,d,1),text:'攻撃が当たった！'};
+  }
+  if(aC==='str'){
+    if(dC==='counter')return {to:'att',dmg:phys(d,a,1.25),text:'カウンター成功！ 逆に反撃を食らった！',counter:true};
+    return {to:'def',dmg:phys(a,d,1.6),text:'強攻撃がガードを打ち砕いた！',crit:true};
+  }
+  if(dC==='mguard')return {to:'def',dmg:magic(a,d,.4),text:'魔法を打ち消した。'};
+  return {to:'def',dmg:magic(a,d,1.1),text:'魔法が炸裂！'};
+}
+function wpick(w){let s=0;for(const k in w)s+=w[k];let r=R()*s;for(const k in w){if((r-=w[k])<0)return k}return Object.keys(w)[0]}
+const cpuAtk=a=>wpick({atk:4,str:3,mag:a.mg>a.at?5:2});
+const cpuDef=a=>wpick({guard:4,counter:3,mguard:a.mg>a.at?4:2});
+
+async function openBattle(A,B,o){
+  const bt=$('bt');bt.className='show intro';
+  bUpdate(A,B);
+  $('fgA').innerHTML=avatar(A);$('fgB').innerHTML=avatar(B);
+  $('fgA').firstElementChild.style.transform='scaleX(1)';
+  const rows=[['AT','at'],['DF','df'],['MG','mg'],['SP','sp']];
+  $('cmp').innerHTML=rows.map(([l,k])=>`<div><b class="${A[k]>B[k]?'w':''}">${A[k]}</b><span>${l}</span><b class="${B[k]>A[k]?'w':''}">${B[k]}</b></div>`).join('');
+  setCard('cdA','','none');setCard('cdB','','none');$('rlA').textContent='';$('rlB').textContent='';
+  bMsg(esc(o.title||'バトル！'));$('bBtns').innerHTML='';
+  await cutin(o.pvp?'VS!':'ENCOUNTER!',o.pvp?'#E11D48':'#F59E0B',1000);
+  bt.classList.remove('intro');
+}
+async function battle(A,B,o={}){
+  const show=!TEST&&(A.human||B.human||o.pvp);
+  if(show)await openBattle(A,B,o);
+  let att,def;
+  if(A.sp>B.sp||(A.sp===B.sp&&R()<.5)){att=A;def=B}else{att=B;def=A}
+  const cnt=new Map([[A,0],[B,0]]),dealt=new Map([[A,0],[B,0]]),limit=o.pvp?3:30;
+  const side=c=>c===A?'A':'B';
+  if(show){bMsg(`素早さで <b>${esc(att.name)}</b> の先攻！`+(o.pvp?'<br>お互い3回ずつ攻撃するよ。':''));await sleep(1000)}
+  while(cnt.get(A)<limit||cnt.get(B)<limit){
+    if(show){
+      $('rl'+side(att)).textContent='攻撃側';$('rl'+side(att)).className='role atk';
+      $('rl'+side(def)).textContent='防御側';$('rl'+side(def)).className='role';
+      setCard('cdA','?','hide');setCard('cdB','?','hide');
+    }
+    let aC;
+    if(att.human){
+      bMsg('<b>攻撃のチャンス！</b> どうする？');
+      aC=await choose([{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},{t:'魔法',v:'mag',s:`魔力${att.mg}で攻撃`}].concat(o.canFlee?[{t:'逃げる',v:'flee',s:'素早さ勝負'}]:[]),$('bBtns'));
+      setCard('cd'+side(att),A_N[aC],'mine');
+    }else aC=cpuAtk(att);
+    if(aC==='flee'){
+      if(R()<clamp(.45+(att.sp-def.sp)*.05,.15,.9)){bMsg('うまく逃げ切った！');await sleep(900);$('bt').className='';sync(A);sync(B);return {fled:true}}
+      bMsg('逃げられなかった！');await sleep(900);cnt.set(att,cnt.get(att)+1);[att,def]=[def,att];continue;
+    }
+    let dC;
+    if(def.human){
+      bMsg(`<b>${esc(att.name)}</b> が何か仕掛けてくる…！ どう守る？`);
+      dC=await choose([{t:'防御',v:'guard',s:'普通の攻撃を軽減'},{t:'カウンター',v:'counter',s:'強攻撃をはね返す'},{t:'魔法防御',v:'mguard',s:'魔法を大きく軽減'}],$('bBtns'));
+      setCard('cd'+side(def),D_N[dC],'mine');
+    }else dC=cpuDef(att);
+    const r=resolve(aC,dC,att,def),tgt=r.to==='def'?def:att,src=tgt===att?def:att;
+    tgt.hp=Math.max(0,tgt.hp-r.dmg);dealt.set(src,dealt.get(src)+r.dmg);
+    if(show){
+      bMsg('せーの…');await sleep(450);
+      setCard('cd'+side(att),A_N[aC],'flip');setCard('cd'+side(def),D_N[dC],'flip');
+      await sleep(650);
+      if(r.counter){
+        $('bt').classList.add('inv');await sleep(140);$('bt').classList.remove('inv');
+        await cutin('COUNTER!','#E11D48',750);
+      }else if(r.crit)await cutin('強攻撃!!','#F59E0B',600);
+      const sf=$('fg'+side(src)),tf=$('fg'+side(tgt));
+      sf.classList.add(side(src)==='A'?'lr':'ll');await sleep(170);sf.classList.remove('lr','ll');
+      fx(tf,'hurt');dmgPop(side(tgt),r.dmg,r.counter||r.crit);
+      if(r.counter||r.crit||r.dmg>=tgt.maxHp*.3)shake($('bt'));
+      bUpdate(A,B);
+      bMsg(`${esc(att.name)}の【${A_N[aC]}】 vs ${esc(def.name)}の【${D_N[dC]}】<br>${r.text} ${esc(tgt.name)}に <b>${r.dmg}</b> ダメージ！`);
+      await sleep(1300);
+    }
+    cnt.set(att,cnt.get(att)+1);
+    if(A.hp<=0||B.hp<=0)break;
+    if(cnt.get(def)<limit||cnt.get(att)>=limit)[att,def]=[def,att];
+  }
+  let winner=null,loser=null,ko=false;
+  if(A.hp<=0||B.hp<=0){ko=true;winner=A.hp>0?A:B;loser=winner===A?B:A}
+  else if(o.pvp&&dealt.get(A)!==dealt.get(B)){winner=dealt.get(A)>dealt.get(B)?A:B;loser=winner===A?B:A}
+  if(show){
+    setCard('cdA','','none');setCard('cdB','','none');
+    if(ko)fx($('fg'+side(loser)),'hurt');
+    const hw=winner&&winner.human,hl=loser&&loser.human;
+    await cutin(hw?'WIN!':hl?'LOSE…':winner?'決着！':'DRAW',hl?'#7dd3fc':'#F59E0B',800);
+    bMsg(ko?`${esc(loser.name)}は倒れた！ <b>${esc(winner.name)}</b> の勝ち！`:winner?`時間切れ！ 与えたダメージが多い <b>${esc(winner.name)}</b> の判定勝ち！`:'引き分け！');
+    await sleep(1300);$('bt').className='';
+  }
+  sync(A);sync(B);
+  return {winner,loser,ko};
+}
+function sync(c){if(c.ref)c.ref.hp=c.hp}
+
+async function knockOut(p,why){
+  p.hp=0;p.ko=true;p.skip=2;p.node=0;
+  const lost=Math.round(p.gold*.15);p.gold-=lost;
+  render();
+  await note(p,'ダウン…',`${why}。${lost}Gを落として、城に運ばれた。2回休み。`,'bad');
+}
+async function fightMonster(p,m,o={}){
+  const A=fighter(p);
+  if(!p.human){toast(`${p.name} vs ${m.name}（Lv${m.lv}）`);setMsg(`<div><div class="who">${esc(p.name)}</div>${esc(m.name)}（Lv${m.lv}）と戦っている…</div>`);await sleep(600)}
+  const res=await battle(A,m,{canFlee:o.canFlee!==false,title:o.title||`${m.name}（Lv${m.lv}）が現れた！`});
+  render();
+  if(res.fled){log(`${p.name}は${m.name}から逃げた`);return 'fled'}
+  if(res.winner===A){
+    p.exp+=m.exp;p.gold+=m.gold;render();
+    const n=NODES[p.node];floatText(n.x,n.y-5,`+${m.gold}G`,'#F59E0B');
+    log(`${p.name}が${m.name}を倒した！ +${m.exp}EXP +${m.gold}G`);
+    if(!p.human){toast(`${p.name}が${m.name}を倒した！`);await sleep(600)}
+    await levelCheck(p);return 'win';
+  }
+  await knockOut(p,`${m.name}にやられた`);return 'lose';
+}
+async function levelCheck(p){
+  while(p.exp>=need(p.lv)){
+    const before={hp:p.maxHp,at:p.at,df:p.df,mg:p.mg,sp:p.sp};
+    p.exp-=need(p.lv);p.lv++;p.maxHp+=4;p.hp+=4;p.at++;p.df++;p.mg++;if(p.lv%2)p.sp++;
+    let pts=2;
+    while(pts>0){
+      let k;
+      if(p.human){
+        const cells=[['HP','maxHp','hp'],['攻撃','at'],['防御','df'],['魔力','mg'],['素早さ','sp']].map(([l,k,b])=>{const g=p[k]-before[b||k];return `<div><small>${l}</small>${p[k]}<em>${g?'↑'+g:''}</em></div>`}).join('');
+        k=await ask(`レベルアップ！ Lv${p.lv}`,`<div class="lvg">${cells}</div><p>ボーナスポイントをあと <b>${pts}</b> 振ってね。</p>`,
+          [{t:'最大HP +5',v:'hp'},{t:'攻撃力 +1',v:'at'},{t:'防御力 +1',v:'df'},{t:'魔力 +1',v:'mg'},{t:'素早さ +1',v:'sp'}]);
+      }else k=wpick(p.cls==='戦士'?{at:4,hp:3,df:2}:p.cls==='魔法使い'?{mg:5,hp:2,df:1}:{sp:3,at:3,hp:2});
+      if(k==='hp'){p.maxHp+=5;p.hp+=5}else p[k]++;
+      pts--;
+    }
+    if(p.human){const cells=[['HP','maxHp','hp'],['攻撃','at'],['防御','df'],['魔力','mg'],['素早さ','sp']].map(([l,k,b])=>{const g=p[k]-before[b||k];return `<div><small>${l}</small>${p[k]}<em>${g?'↑'+g:''}</em></div>`}).join('');
+      await ask(`Lv${p.lv} の能力`,`<div class="lvg">${cells}</div>`,[{t:'よし！',v:1}])}
+    log(`${p.name}がLv${p.lv}になった！`);render();
+    const n=NODES[p.node];floatText(n.x,n.y-6,'LEVEL UP!','#10B981');
+    if(!p.human){toast(`${p.name}がLv${p.lv}に！`);await sleep(600)}
+  }
+}
+
+// ===== 対人戦 =====
+async function pvp(a,b){
+  log(`${a.name}が${b.name}に戦いを挑んだ！`);
+  if(b.human)await ask('勝負を挑まれた！',`<p>${esc(a.name)}がケンカを売ってきた！ 逃げられないよ。</p>`,[{t:'受けて立つ',v:1}]);
+  const A=fighter(a),B=fighter(b);
+  const res=await battle(A,B,{pvp:true,title:`${a.name} と ${b.name} の対決！`});
+  render();
+  if(!res.winner){log('引き分け！');return}
+  const w=res.winner.ref,l=res.loser.ref;
+  await spoils(w,l,res.ko);
+  if(res.ko){l.hp=0;l.ko=true;l.skip=2;l.node=0;log(`${l.name}はダウンして城へ運ばれた`)}
+  render();
+}
+async function spoils(w,l,ko){
+  const g=Math.round(l.gold*(ko?.5:.15)),lt=townsOf(l);
+  const opts=[{t:`お金を奪う（${g}G）`,v:'gold'}];
+  if(l.items.length)opts.push({t:'アイテムを1つ奪う',v:'item'});
+  if(ko&&lt.length)opts.push({t:'町を1つ奪う',v:'town'});
+  if(ko)opts.push({t:'名前を変えてやる',v:'name',s:'城に戻るまでこの名前'});
+  let c;
+  if(w.human)c=await ask(ko?'完全勝利！':'判定勝ち！',`<p>${esc(l.name)}から何を奪う？${ko?'':'<br><small>判定勝ちなので、ごほうびは控えめ。</small>'}</p>`,opts);
+  else c=ko&&lt.length&&R()<.7?'town':ko&&l.human&&R()<.4?'name':l.items.length&&R()<.25?'item':'gold';
+  let msg='';
+  if(c==='gold'){l.gold-=g;w.gold+=g;msg=`${g}Gを奪われた`}
+  if(c==='item'){
+    const i=w.human?await ask('どれを奪う？','',l.items.map((k,i)=>({t:ITEMS[k].n,v:i}))):ri(0,l.items.length-1);
+    const k=l.items.splice(i,1)[0];if(w.items.length<6)w.items.push(k);msg=`${ITEMS[k].n}を奪われた`;
+  }
+  if(c==='town'){
+    const t=w.human?await ask('どの町を奪う？','',lt.map(t=>({t:`${t.n}（価値${t.val}G）`,v:t}))):lt.reduce((a,b)=>a.val>b.val?a:b);
+    t.owner=w.id;msg=`${t.n}を奪われた`;justTown=t.node;confetti(t.node);
+  }
+  if(c==='name'){
+    const pool=[...SILLY].sort(()=>R()-.5).slice(0,4);
+    const nn=w.human?await ask('新しい名前をつけてやろう','',pool.map(s=>({t:s,v:s}))):pick(SILLY);
+    msg=`名前を「${nn}」に変えられた`;l.name=nn;
+  }
+  log(`${l.name}は${w.name}に${msg}`);render();justTown=-1;
+  if(l.human){flash('#E11D48');shake();await ask('やられた…',`<p>${esc(w.name)}に${esc(msg)}！</p>`,[{t:'くやしい！',v:1}])}
+  else if(w.human)toast(`${l.name}：${msg}`);
+  else{toast(`${w.name}の勝ち！ ${l.name}は${msg}`);await sleep(900)}
+}
+
+// ===== マスの効果 =====
+const EVENTS=[
+  async p=>{const g=ri(80,200)+S.day*6;p.gold+=g;await note(p,'ラッキー！',`道ばたで${g}Gを拾った！`)},
+  async p=>{const g=Math.round(p.gold*.25);p.gold-=g;await note(p,'ああっ…',`財布を落として${g}G失った…`,'bad')},
+  async p=>{const n=pick(NODES.filter(n=>n.id!==p.node&&n.t!=='town'));p.node=n.id;render();await note(p,'謎のワープ！',`不思議なつむじ風で「${spaceName(n)}」に飛ばされた！`)},
+  async p=>{let g=0;for(const o of S.players)if(o!==p){const x=Math.min(50,Math.floor(p.gold/3));p.gold-=x;o.gold+=x;g=x}await note(p,'太っ腹！',`みんなにごちそうした。ひとり${g}Gずつ支払った。`)},
+  async p=>{const g=Math.min(p.gold,Math.round(assets(p)*.08));p.gold-=g;await note(p,'税の取り立て',`王国の役人に${g}G取られた…`,'bad')},
+  async p=>{p.hp=p.maxHp;const k=pick(['at','df','mg','sp']);p[k]++;await note(p,'天使の祝福',`HP全回復！ ${STN[k]}が1上がった！`)},
+  async p=>{await note(p,'強敵出現！','ただならぬ気配が…！','bad');await fightMonster(p,monster(p.lv+3+Math.floor(S.day/8)),{title:'強敵があらわれた！'})},
+  async p=>{const rich=S.players.reduce((a,b)=>a.gold>b.gold?a:b),poor=S.players.reduce((a,b)=>a.gold<b.gold?a:b);if(rich===poor)return EVENTS[0](p);const g=Math.round(rich.gold*.2);rich.gold-=g;poor.gold+=g;await note(p,'義賊あらわる',`${rich.name}から${g}Gが盗まれ、${poor.name}に配られた！`)},
+  async p=>{const r=S.players.filter(o=>o!==p&&!o.ko);if(!r.length)return EVENTS[0](p);const o=pick(r);o.skip=Math.max(o.skip,1);await note(p,'いたずら妖精',`妖精が${o.name}に眠り粉をかけた！ ${o.name}は1回休み。`)}
+];
+async function land(p){
+  const n=NODES[p.node];
+  const others=S.players.filter(o=>o!==p&&o.node===p.node&&!o.ko);
+  if(others.length){
+    let tgt=null;
+    if(p.human)tgt=await ask('ライバルがいる！',`<p>同じマスにライバルがいる。勝負を挑む？</p>`,others.map(o=>({t:`${o.name}に挑む`,v:o,s:`Lv${o.lv} HP${o.hp}/${o.maxHp} 攻${AT(o)} 防${DF(o)} 魔${MG(o)}`})).concat([{t:'やめておく',v:null}]));
+    else{
+      const c=others.filter(o=>pPower(p)*(.85+R()*.3)>pPower(o)&&p.hp>p.maxHp*.4);
+      if(c.length&&R()<.75)tgt=c.reduce((a,b)=>assets(a)>assets(b)?a:b);
+    }
+    if(tgt){await pvp(p,tgt);return}
+  }
+  switch(n.t){
+    case 'castle':{
+      p.hp=p.maxHp;
+      let m='HPが全回復した！';
+      if(p.name!==p.orig){
+        const fix=p.human?await ask('王様の城',`<p>${m}<br>王様「その名前…変えられてしまったのか？」</p>`,[{t:`「${p.orig}」に戻す`,v:1},{t:'このままでいい',v:0}]):1;
+        if(fix){p.name=p.orig;log(`${p.name}は名前を元に戻した`)}
+        render();if(!p.human)await note(p,'王様の城',m);
+      }else await note(p,'王様の城',m);
+      break;
+    }
+    case 'spring':{const h=Math.round(p.maxHp*.5);p.hp=Math.min(p.maxHp,p.hp+h);floatText(n.x,n.y-5,`+${h}HP`,'#10B981');await note(p,'回復の泉',`HPが${h}回復した！`);break}
+    case 'gold':{const g=ri(40,120)+S.day*5;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#F59E0B');await note(p,'お金マス',`${g}Gを手に入れた！`);break}
+    case 'item':{
+      if(p.items.length>=6){p.gold+=60;await note(p,'宝箱','持ち物がいっぱい…中の60Gだけもらった。');break}
+      const k=wpick({heal:5,full:2,shoe:3,wing:2,sleep:2,glove:2});p.items.push(k);
+      floatText(n.x,n.y-5,ITEMS[k].n,'#fff');
+      await note(p,'宝箱',`「${ITEMS[k].n}」を手に入れた！`);break;
+    }
+    case 'event':await pick(EVENTS)(p);break;
+    case 'battle':{
+      const L=Math.max(1,Math.round(p.lv+S.day/10+ri(-1,1)));
+      await fightMonster(p,monster(L));break;
+    }
+    case 'shop':await shop(p);break;
+    case 'town':await townSpace(p,S.towns[n.town]);break;
+  }
+  render();
+}
+async function townSpace(p,t){
+  if(t.owner===p.id){
+    let v;
+    const opts=[{t:'100Gで投資（価値 +130）',v:100,dis:p.gold<100},{t:'300Gで投資（価値 +420）',v:300,dis:p.gold<300},{t:'何もしない',v:0}];
+    if(p.human)v=await ask(t.n,`<p>あなたの町だ。今の価値は <b>${t.val}G</b>。週末ごとに価値の10%が税収として入るよ。</p>`,opts);
+    else v=p.gold>700?300:p.gold>350?100:0;
+    if(v){p.gold-=v;t.val+=v===100?130:420;floatText(NODES[t.node].x,NODES[t.node].y-6,`価値${t.val}G`,'#F59E0B');await note(p,t.n,`${v}G投資して、町の価値が${t.val}Gになった！`)}
+    return;
+  }
+  const L=guardLv(t),m=monster(L,'（番人）');
+  const rival=t.owner!==null?S.players[t.owner]:null;
+  let go;
+  const desc=rival?`<p>${esc(rival.name)}の町だ！ 守りの番人（Lv${L}）を倒せば奪い取れる。</p>`:`<p>魔物に占領された町だ。番人（Lv${L}）を倒せば自分の町になる！<br>価値 <b>${t.val}G</b></p>`;
+  if(p.human)go=await ask(t.n,desc,[{t:'戦う',v:1,s:`番人 Lv${L} HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},{t:'やめておく',v:0}]);
+  else go=pPower(p)*(.85+R()*.3)>power(m)*.85&&p.hp>p.maxHp*.5;
+  if(!go)return;
+  const r=await fightMonster(p,m,{title:`${t.n}の番人が現れた！`});
+  if(r==='win'){
+    t.owner=p.id;justTown=t.node;render();confetti(t.node);justTown=-1;
+    await note(p,'町を手に入れた！',`${t.n}が${p.name}の町になった！${rival?`（${rival.name}から奪い取った）`:''}`);
+  }
+}
+async function shop(p){
+  if(!p.human){
+    for(const s of (p.cls==='魔法使い'?['M','S','W']:['W','S','M'])){
+      const nx=p.eq[s]+1,l=EQUIP[s].l;
+      if(nx<l.length&&p.gold-l[nx][2]+(p.eq[s]>=0?l[p.eq[s]][2]/2:0)>=80){p.gold-=l[nx][2]-(p.eq[s]>=0?l[p.eq[s]][2]/2:0);p.eq[s]=nx;log(`${p.name}は${l[nx][0]}を買った`);toast(`${p.name}が${l[nx][0]}を購入！`);await sleep(700);break}
+    }
+    if(p.gold>200&&p.items.length<5){const k=pick(['heal','heal','shoe','sleep','full']);if(p.gold>=ITEMS[k].p){p.gold-=ITEMS[k].p;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`)}}
+    render();return;
+  }
+  while(true){
+    const opts=[];
+    for(const [s,E] of Object.entries(EQUIP)){
+      const cur=p.eq[s],refund=cur>=0?E.l[cur][2]/2:0,base=s==='W'?AT(p):s==='S'?DF(p):MG(p),now=eqv(p,s);
+      E.l.forEach(([n,v,pr],i)=>{if(i>cur)opts.push({html:`<span class="shopRow">${esc(n)}　${STN[E.k].slice(0,1)} ${base}⇒<b>${base-now+v}</b>　${pr}G</span>`,v:{s,i},s:refund?`下取りで実質${pr-refund}G`:EQUIP[s].n,dis:p.gold<pr-refund})});
+    }
+    for(const [k,it] of Object.entries(ITEMS))opts.push({t:`${it.n}　${it.p}G`,v:{k},s:it.d,dis:p.gold<it.p||p.items.length>=6});
+    opts.push({t:'店を出る',v:null,main:true});
+    const eqTxt=Object.entries(EQUIP).map(([s,E])=>`${E.n}：${p.eq[s]>=0?E.l[p.eq[s]][0]:'なし'}`).join(' ／ ');
+    const v=await ask('ショップ',`<p>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6<br><small>${eqTxt}</small></p>`,opts);
+    if(!v)break;
+    if(v.k){p.gold-=ITEMS[v.k].p;p.items.push(v.k);log(`${p.name}は${ITEMS[v.k].n}を買った`)}
+    else{const E=EQUIP[v.s],refund=p.eq[v.s]>=0?E.l[p.eq[v.s]][2]/2:0;p.gold-=E.l[v.i][2]-refund;p.eq[v.s]=v.i;log(`${p.name}は${E.l[v.i][0]}を装備した`)}
+    render();
+  }
+}
+
+// ===== アイテム =====
+async function useItem(p,idx,target){
+  const k=p.items[idx];
+  if(k==='heal'||k==='full'){p.items.splice(idx,1);const h=k==='heal'?30:p.maxHp;p.hp=Math.min(p.maxHp,p.hp+h);log(`${p.name}は${ITEMS[k].n}を使った`);render();const n=NODES[p.node];floatText(n.x,n.y-5,'回復！','#10B981');if(!p.human){toast(`${p.name}が${ITEMS[k].n}を使った`);await sleep(600)}return}
+  if(k==='shoe'){p.items.splice(idx,1);p.shoe=true;log(`${p.name}は俊足の靴をはいた`);if(!p.human){toast(`${p.name}が俊足の靴を使った`);await sleep(600)}return}
+  if(k==='wing'){p.items.splice(idx,1);p.node=0;log(`${p.name}は帰還の羽で城へ戻った`);flash('#fff');render();if(!p.human){toast(`${p.name}が城へワープ`);await sleep(600)}return 'warp'}
+  const rivals=S.players.filter(o=>o!==p&&!o.ko&&(k!=='glove'||o.items.length));
+  if(!rivals.length){if(p.human)await ask(ITEMS[k].n,'<p>使える相手がいない…</p>',[{t:'OK',v:1}]);return}
+  const o=target||(p.human?await ask(ITEMS[k].n,`<p>誰に使う？</p>`,rivals.map(o=>({t:o.name,v:o,s:k==='glove'?`持ち物${o.items.length}個`:`資産${assets(o)}G`})).concat([{t:'やめる',v:null}])):pick(rivals));
+  if(!o)return;
+  p.items.splice(idx,1);
+  if(k==='sleep'){o.skip=Math.max(o.skip,1);await note(p,'眠りの札',`${o.name}を眠らせた！ 次のターンは休み。`);if(o.human&&!p.human)await ask('眠らされた！',`<p>${esc(p.name)}の眠りの札で、次のターンは休み…</p>`,[{t:'ぐぬぬ',v:1}])}
+  if(k==='glove'){const s=o.items.splice(ri(0,o.items.length-1),1)[0];p.items.push(s);await note(p,'盗みの手袋',`${o.name}から「${ITEMS[s].n}」を盗んだ！`);if(o.human)await ask('盗まれた！',`<p>${esc(p.name)}に「${ITEMS[s].n}」を盗まれた！</p>`,[{t:'ぐぬぬ',v:1}])}
+  render();
+}
+async function humanField(p){
+  while(true){
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>ルーレットの前にアイテムも使えるよ</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'}]);
+    if(v==='roll')return;
+    const i=await ask('アイテム','<p>どれを使う？</p>',p.items.map((k,i)=>({t:ITEMS[k].n,v:i,s:ITEMS[k].d})).concat([{t:'やめる',v:-1}]));
+    if(i<0)continue;
+    if(await useItem(p,i)==='warp')return 'warp';
+  }
+}
+async function cpuField(p){
+  const has=k=>p.items.indexOf(k);
+  if(p.hp<p.maxHp*.45){
+    if(has('full')>=0)await useItem(p,has('full'));
+    else if(has('heal')>=0)await useItem(p,has('heal'));
+    else if(p.hp<p.maxHp*.3&&has('wing')>=0)return await useItem(p,has('wing'));
+  }
+  const rivals=S.players.filter(o=>o!==p&&!o.ko);
+  const leader=rivals.reduce((a,b)=>assets(a)>assets(b)?a:b,rivals[0]);
+  if(leader&&has('sleep')>=0&&assets(leader)>assets(p)&&R()<.6)await useItem(p,has('sleep'),leader);
+  const rich=rivals.filter(o=>o.items.length>=2);
+  if(rich.length&&has('glove')>=0&&R()<.6)await useItem(p,has('glove'),pick(rich));
+  if(has('shoe')>=0&&R()<.4)await useItem(p,has('shoe'));
+}
+
+// ===== 移動 =====
+function reach(start,n){
+  const out=new Map();
+  const dfs=(node,prev,left,path)=>{
+    if(left===0){if(!out.has(node))out.set(node,path);return}
+    const nx=ADJ[node].filter(x=>x!==prev);
+    for(const x of (nx.length?nx:ADJ[node]))dfs(x,node,left-1,[...path,x]);
+  };
+  dfs(start,null,n,[]);
+  return out;
+}
+async function rollDice(p){
+  const k=p.shoe?2:1;p.shoe=false;
+  const val=()=>{let s=0;for(let i=0;i<k;i++)s+=ri(1,6);return s};
+  const html=v=>`<div class="dice" id="dc">${v}</div><div><div class="who">${esc(p.name)}</div>ルーレット${k>1?'（俊足の靴で2個）':''}</div>`;
+  let iv;
+  if(!p.human){
+    setMsg(html('?'));$('btns').innerHTML='';
+    iv=setInterval(()=>{const d=$('dc');if(d)d.textContent=val()},50);
+    await sleep(650);
+  }else{
+    const pr=actAsk(html('?'),[{t:'ストップ！',v:1,main:true}]);
+    iv=setInterval(()=>{const d=$('dc');if(d)d.textContent=val()},50);
+    await pr;
+  }
+  clearInterval(iv);
+  const v=val();setMsg(html(v));const d=$('dc');if(d)fx(d,'pop');
+  await sleep(500);return v;
+}
+function cpuPick(p,paths){
+  let best=null,bs=-1e9;const pw=pPower(p),hr=p.hp/p.maxHp;
+  for(const [id] of paths){
+    const n=NODES[id];let s=R()*10;
+    switch(n.t){
+      case 'castle':s+=hr<.5?45:p.name!==p.orig?28:2;break;
+      case 'spring':s+=hr<.6?30:3;break;
+      case 'battle':s+=hr>.6?20:1;break;
+      case 'gold':s+=16;break;
+      case 'item':s+=p.items.length<6?17:5;break;
+      case 'event':s+=12;break;
+      case 'shop':s+=canUpgrade(p)?32:3;break;
+      case 'town':{const t=S.towns[n.town],g=power(monster(guardLv(t)));
+        if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=p.gold>400?14:2;else s+=pw>g*.9&&hr>.6?48+t.val/40:5;break}
+    }
+    for(const o of S.players)if(o!==p&&o.node===id&&!o.ko&&pw>pPower(o)*1.05&&hr>.5)s+=25+assets(o)/200;
+    if(s>bs){bs=s;best=id}
+  }
+  return best;
+}
+function canUpgrade(p){return Object.entries(EQUIP).some(([s,E])=>{const nx=p.eq[s]+1;return nx<E.l.length&&p.gold>=E.l[nx][2]})}
+async function pickNode(p,paths){
+  HL.clear();for(const [id,path] of paths)HL.set(id,path);renderNodes();
+  const opts=[...paths.keys()].map(id=>({t:spaceName(NODES[id]),v:id,cls:'sub'}));
+  const v=await new Promise(res=>{
+    pickRes=res;
+    actAsk(`<div><div class="who">止まるマスを選んでね</div>光っているマスをタップ（下のボタンでもOK）</div>`,opts).then(res);
+  });
+  pickRes=null;HL.clear();$('btns').innerHTML='';renderNodes();return v;
+}
+$('board').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t&&pickRes){const id=+t.dataset.id;const r=pickRes;pickRes=null;r(id)}});
+async function moveAlong(p,path){
+  animating.add(p.id);
+  for(const id of path){await hop(p,id,p.human?220:170);p.node=id}
+  animating.delete(p.id);placeTokens();renderTop();
+}
+
+// ===== ターン進行 =====
+async function takeTurn(p){
+  render();
+  await banner(p);
+  if(p.skip>0){
+    p.skip--;
+    const back=p.skip===0&&p.ko;
+    if(back){p.ko=false;p.hp=p.maxHp}
+    log(back?`${p.name}が復活した！`:`${p.name}は休み（あと${p.skip}回）`);render();
+    const m=`<div><div class="who">${esc(p.name)}</div>${p.ko?'ダウン中…':back?'復活した！':'お休み中…'}</div>`;
+    if(p.human&&!back)await actAsk(m,[{t:'次へ',v:1,main:true}]);
+    else{setMsg(m);$('btns').innerHTML='';await sleep(900)}
+    if(!back)return;
+  }
+  let warped;
+  if(p.human)warped=await humanField(p);
+  else{setMsg(`<div><div class="who">${esc(p.name)}</div>考え中…</div>`);$('btns').innerHTML='';await sleep(350);warped=await cpuField(p)}
+  if(warped==='warp'){await land(p);return}
+  const n=await rollDice(p);
+  log(`${p.name}のルーレット：${n}`);
+  const paths=reach(p.node,n);
+  const tgt=p.human?await pickNode(p,paths):cpuPick(p,paths);
+  setMsg(`<div><div class="who">${esc(p.name)}</div>${esc(spaceName(NODES[tgt]))}へ移動中…</div>`);
+  await moveAlong(p,paths.get(tgt));
+  await land(p);
+}
+async function endDay(){
+  if(S.day%7===0){
+    const lines=[];
+    for(const p of S.players){const g=Math.round(townsOf(p).reduce((s,t)=>s+t.val,0)*.1);if(g){p.gold+=g;lines.push(`${p.name} +${g}G`)}}
+    log(`週末の税収！ ${lines.join(' / ')||'町を持つ人はいない'}`);render();
+    if(S.players.some(p=>p.human))await rankDialog(`第${S.day/7}週 終了！`,`<p>町の税収：${esc(lines.join(' ／ ')||'まだ誰も町を持っていない')}</p>`,'次の週へ');
+  }
+  S.day++;
+  if(S.day>S.max)await finish();
+}
+async function rankDialog(title,pre,btn){
+  const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)),top=Math.max(1,assets(rank[0]));
+  openModal(title,pre+rank.map((p,i)=>`<div class="rank">${charSvg(p.cls,p.col)}<span>${i+1}位 ${esc(p.name)}${p.human?'（あなた）':''}<br><small>Lv${p.lv}・町${townsOf(p).length}</small></span><span>${assets(p)}G</span><div class="rb"><i data-w="${assets(p)/top*100}" style="background:${p.col}"></i></div></div>`).join('')+'<p><small>資産＝所持金＋町の価値＋装備の下取り額</small></p>');
+  setTimeout(()=>document.querySelectorAll('.rb i').forEach(i=>i.style.width=i.dataset.w+'%'),60);
+  const v=await choose([{t:btn,v:1}]);closeModal();return v;
+}
+async function finish(){
+  S.over=true;save();
+  const rank=[...S.players].sort((a,b)=>assets(b)-assets(a));
+  const me=S.players.find(p=>p.human),pos=rank.indexOf(me)+1;
+  if(pos===1){flash('#F59E0B');confetti(0)}
+  await rankDialog(pos===1?'優勝！ 王国一の大富豪！':`ゲーム終了！ あなたは${pos}位`,'',`もう一度遊ぶ`);
+  clearSave();S=null;title();
+}
+async function gameLoop(){
+  while(S&&!S.over){
+    save();
+    await takeTurn(S.players[S.turn]);
+    if(!S)return;
+    render();
+    S.turn++;
+    if(S.turn>=S.players.length){S.turn=0;await endDay()}
+  }
+}
+
+// ===== 保存 =====
+const KEY='dotabata-save';
+function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.players&&!s.over?s:null}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
+
+// ===== タイトル・準備 =====
+async function setup(){
+  openModal('冒険の準備',`<label><b>あなたの名前</b><input id="nm" maxlength="8" value="ゆうしゃ" autocomplete="off"></label><p><b>職業を選んでね</b></p>`);
+  const cls=await choose(Object.entries(CLASSES).map(([k,c])=>({html:`<span style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:40px;flex:none">${charSvg(k,PCOL[0])}</span><span>${k}<br><small>${c.d}（HP${c.hp} 攻${c.at} 防${c.df} 魔${c.mg} 速${c.sp}）</small></span></span>`,v:k})));
+  const name=($('nm').value||'').trim().slice(0,8)||'ゆうしゃ';
+  $('mT').textContent='ゲームの長さ';$('mB').innerHTML='<p>何日間遊ぶ？</p>';
+  const len=await choose([{t:'短め（21日・3週）',v:21},{t:'ふつう（35日・5週）',v:35},{t:'じっくり（56日・8週）',v:56}]);
+  closeModal();
+  const cpu=[['ガルド','戦士'],['ミレイ','魔法使い'],['ボンゾ','盗賊']];
+  S={day:1,max:len,turn:0,over:false,log:[],
+     players:[newPlayer(0,name,cls,true),...cpu.map(([n,c],i)=>newPlayer(i+1,n,c,false))],
+     towns:TOWN_DEF.map(([n,lv,val],i)=>({n,lv,val,owner:null,node:NODES.find(x=>x.town===i).id}))};
+  S.players.sort(()=>R()-.5);
+  log('冒険のはじまり！ 順番はランダムで決まった。');
+}
+async function title(){
+  $('ps').innerHTML='';$('tokL').innerHTML='';for(const k in prevG)delete prevG[k];
+  renderNodes();renderTop();setMsg('<div class="who">ドタバタ王国すごろく</div>');$('btns').innerHTML='';
+  const sv=loadSave();
+  const opts=[{t:'はじめから',v:'new',main:!sv}];
+  if(sv)opts.unshift({t:`つづきから（${sv.day}日目）`,v:'cont',main:true});
+  const v=await ask('ドタバタ王国すごろく',`<p>CPU3人と、王国一の大富豪を目指すすごろくRPG！</p>
+  <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる<br>・最後に<b>資産</b>が一番多い人の勝ち</p>
+  <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>`,opts);
+  if(v==='cont'){S=sv;$('log').innerHTML=S.log.map(x=>`<p>${esc(x)}</p>`).join('')}
+  else{clearSave();await setup()}
+  initTokens();render();gameLoop();
+}
+$('fastB').onclick=()=>{fast=!fast;$('fastB').classList.toggle('on',fast);$('fastB').setAttribute('aria-pressed',fast)};
+$('logB').onclick=()=>{if(!S)return;const open=$('modal').classList.contains('show');if(open)return;ask('これまでの出来事',S.log.slice(0,25).map(x=>`<p>${esc(x)}</p>`).join('')||'<p>まだ何もない</p>',[{t:'閉じる',v:1}])};
+
+drawBg();
+window.claude?.hot?.snapshot?.(()=>S&&!S.over?S:{});
+const boot=d=>{if(d&&d.players&&!d.over){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}if(!TEST)title()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+globalThis.__G={get S(){return S},set S(v){S=v},gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster};
+}
+</script>
+</body>
+</html>
