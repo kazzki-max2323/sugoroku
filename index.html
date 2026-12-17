@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ドタバタ王国すごろく</title>
+<title>ドタバタ王国すごろく（立体風プレビュー）</title>
 <meta name="claude:search" content="CPU3人と遊ぶすごろくRPG。ルーレットで進むマスを選び、モンスターと3すくみのコマンドバトルをして町を占領し、ライバルと戦ってお金や町を奪ったり名前を変えたりする。島のマップに色分けされたマスが並び、カットインやカードめくりの演出がある。ボードゲームRPG、友情破壊ゲーム、パーティーゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -413,6 +413,56 @@ svg .chr *,svg .mon *{vector-effect:none}
 @keyframes lvT{from{background-position:100% 0}to{background-position:-100% 0}}
 .rainC{position:fixed;top:-20px;width:8px;height:12px;z-index:30;pointer-events:none;animation:rain linear forwards}
 @keyframes rain{to{transform:translateY(110dvh) rotate(720deg)}}
+
+/* ===== 立体風プレビュー ===== */
+:root{--tilt:50deg}
+#mapW{background:radial-gradient(ellipse at 50% 0%,#7cc4ef,#2b6cb0 60%,#1e3a5f)}
+#stage{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 20%;overflow:hidden}
+#plane{position:absolute;left:50%;top:56%;width:1000px;height:1400px;transform-origin:0 0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.8,.3,1)}
+#plane.follow{transition:transform .18s linear}
+#board{position:absolute;left:0;top:0;width:1000px;height:1400px}
+#spr,#tok3{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.s3{position:absolute;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(calc(-1*var(--tilt))) scale(var(--s,1));pointer-events:none}
+.s3>svg{width:100%;height:100%;display:block;overflow:visible}
+.s3 .lbl{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;font:800 24px/1 "M PLUS Rounded 1c",sans-serif;color:var(--ink);-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 2px 0 #fff}
+.tk3{width:110px;height:120px}
+.tk3 .tsh{position:absolute;left:50%;bottom:0;width:54px;height:20px;margin-left:-27px;border-radius:50%;background:var(--pc);border:3px solid #fff;box-shadow:0 4px 0 #0003}
+.tk3 .tb{position:absolute;left:0;right:0;bottom:6px;height:110px;transform-origin:50% 100%}
+.tk3 .tb svg{width:100%;height:100%}
+.tk3 .arw{display:none;position:absolute;left:50%;top:-34px;margin-left:-14px;width:28px;height:24px;background:var(--amber);clip-path:polygon(0 0,100% 0,50% 100%);animation:arw3 .7s ease-in-out infinite}
+.tk3.cur .arw{display:block}
+@keyframes arw3{50%{transform:translateY(-8px)}}
+.tk3.ko .tb{filter:grayscale(1);opacity:.6}
+.tk3.glow .tb{animation:tglow 1.3s}
+.beacon{width:70px;height:120px}
+.beacon i{position:absolute;left:50%;bottom:0;width:46px;margin-left:-23px;height:100%;background:linear-gradient(to top,#FFE082dd,#fff0);border-radius:23px 23px 0 0;animation:glw 1s ease-in-out infinite}
+.beacon b{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:400 28px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:arw3 .8s ease-in-out infinite}
+.ftx{font:400 30px/1 "Dela Gothic One",sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap;animation:ftx 1.4s ease-out forwards}
+@keyframes ftx{0%{opacity:0;margin-top:20px}15%{opacity:1}100%{opacity:0;margin-top:-80px}}
+.pil3{width:80px;height:420px}
+.pil3 i{position:absolute;inset:0;border-radius:40px 40px 0 0;background:linear-gradient(to top,#FFE082,#fff8 60%,#fff0);transform-origin:50% 100%;animation:pil 1.4s ease-out forwards}
+#btns.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:24dvh;overflow:auto}
+#btns.pick button{min-height:36px;font-size:12px;padding:2px 4px;box-shadow:0 2px 0 var(--ink)}
+#camB{position:absolute;right:6px;bottom:6px;z-index:2;min-height:38px;padding:2px 12px;font-size:13px;background:var(--cream)}
+#camB.on{background:var(--amber)}
+#mapW{touch-action:none;cursor:grab;user-select:none}#mapW.drag{cursor:grabbing}#mapW.drag #plane{transition:none!important}
+/* ===== 立体風バトル ===== */
+#bt::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,#fff3 0,transparent 45%),radial-gradient(ellipse at 50% 55%,transparent 55%,#0007 100%);z-index:1}
+#floor{position:absolute;left:-50%;right:-50%;bottom:0;height:46%;perspective:500px;perspective-origin:50% 0;overflow:hidden;z-index:0}
+#floor i{position:absolute;left:0;right:0;top:0;height:260%;transform-origin:50% 0;transform:rotateX(72deg);background-color:var(--f1,#6cc160);background-image:linear-gradient(90deg,var(--f2,#58a94e) 2px,transparent 2px),linear-gradient(var(--f2,#58a94e) 2px,transparent 2px);background-size:90px 90px;animation:floorM 6s linear infinite}
+@keyframes floorM{to{background-position:0 90px}}
+#bt .bw{z-index:2}
+.bw{justify-content:flex-start}
+.arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;padding-bottom:6dvh}
+.arena .cmp{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:2;padding:4px 8px;background:#1e3a5fe6;color:#fff;border-color:#F59E0B}
+.arena .cmp div{grid-template-columns:34px 34px 34px}
+.arena .cmp b{color:#fff;font-size:13px}.arena .cmp .w{color:#FFE082}
+.arena .cmp span{background:#F59E0B;color:var(--ink);padding:0 4px}
+.fig{width:min(46vw,320px,36dvh)}
+.fig::after{content:'';position:absolute;left:18%;right:18%;bottom:2%;height:10%;border-radius:50%;background:#0005;z-index:-1;filter:blur(2px)}
+.side{transform-style:preserve-3d}
+#bt .side:first-child .fig{transform-origin:50% 100%}
+.plates .plate{background:linear-gradient(#fffdf5,#efe6cf);box-shadow:0 3px 0 var(--ink)}
 </style>
 
 <div id="app">
@@ -420,10 +470,13 @@ svg .chr *,svg .mon *{vector-effect:none}
   <section id="mapW">
     <div id="hudL"><div class="badge" id="dayB">準備中</div></div>
     <div id="hudR"><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
-    <svg id="board" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="すごろくのマップ">
+    <div id="stage"><div id="plane">
+    <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
       <defs><linearGradient id="pillarG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE082" stop-opacity=".95"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
       <g id="bgL"></g><g id="nodeL"></g><g id="cloudL"></g><g id="tokL"></g><g id="fxL"></g>
     </svg>
+    <div id="spr"></div><div id="tok3"></div></div></div>
+    <button id="camB">全体</button>
     <div id="banner"></div>
   </section>
   <section id="side">
@@ -435,7 +488,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 </div>
 
 <div id="bt">
-  <div id="bbg"></div>
+  <div id="bbg"></div><div id="floor"><i></i></div>
   <div class="lb t"></div><div class="lb b"></div>
   <div id="cut"><span id="cutT">ENCOUNTER!</span></div>
   <div class="bw">
@@ -465,16 +518,50 @@ let fast=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,TEST?0:ms*(fast?.35:1)));
 const raf=f=>TEST?setTimeout(()=>f(performance.now()+1e6),0):requestAnimationFrame(f);
 
-// ===== マップ =====
-const NODES=[[1,1,'castle'],[3,1,'battle'],[5,1,'town',0],[7,1,'gold'],[9,1,'battle'],[9,3,'item'],[9,5,'town',1],[9,7,'shop'],[9,9,'battle'],[9,11,'event'],[9,13,'town',2],[7,13,'battle'],[5,13,'gold'],[3,13,'town',3],[1,13,'spring'],[1,11,'battle'],[1,9,'event'],[1,7,'town',4],[1,5,'item'],[1,3,'battle'],[5,3,'event'],[5,5,'battle'],[5,7,'town',5],[5,9,'battle'],[5,11,'shop'],[3,7,'town',6],[7,7,'town',7]]
-  .map(([gx,gy,t,town],id)=>({id,x:(gx-1)*10+10,y:(gy-1)*10+10,t,town}));
+// ===== ワールドマップ =====
+// C城 T町 B戦闘 I宝箱 G金 E事件 S店 H泉 -道 =橋 K洞窟の魔物 X秘宝 Z洞窟の主
+const WORLD=[
+'...XK-TBGBEBIBT......',
+'...K..B.......S......',
+'...Z..H.......B......',
+'......EBT-B-TBG......',
+'..........-..........',
+'.TBIBE.TBIEGBT..BGTBE',
+'.B...-.B..-..B..E...B',
+'.H...B=H..B..I==B.Z.I',
+'.T...G.B-ICG-B..HXK.T',
+'.B...T.E..-..H..I...G',
+'.I...B.SBGTEBS..SBETB',
+'.EBTG-....=..........',
+'.-......GEBIT..BGT...',
+'.K......B...-==-.B...',
+'.KXKZ...TBSHE..IBE...'];
+const GS=15,GO=14;
+const CH={C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss'};
+const NODES=[],GRID={};
+WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.')return;GRID[gx+','+gy]=NODES.length;NODES.push({gx,gy,ch:c,t:CH[c],x:gx*GS+GO,y:gy*GS+GO,bridge:c==='='})}));
+// 城を0番に
+{const ci=NODES.findIndex(n=>n.t==='castle');const c=NODES.splice(ci,1)[0];NODES.unshift(c);NODES.forEach((n,i)=>{n.id=i;GRID[n.gx+','+n.gy]=i})}
 const ADJ=NODES.map(()=>[]),EDGES=[];
 const link=(a,b)=>{ADJ[a].push(b);ADJ[b].push(a);EDGES.push([a,b])};
-for(let i=0;i<20;i++)link(i,(i+1)%20);
-[[2,20],[20,21],[21,22],[22,23],[23,24],[24,12],[17,25],[25,22],[22,26],[26,7]].forEach(([a,b])=>link(a,b));
-
-const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'}};
-const TOWN_DEF=[['風見の村',1,120],['森の泉町',2,200],['港町マリナ',3,300],['岩山の砦',2,220],['霧の谷',1,150],['黄金の都',5,600],['星降る丘',3,320],['鉄の都',4,420]];
+for(const n of NODES){for(const [dx,dy] of [[1,0],[0,1]]){const m=GRID[(n.gx+dx)+','+(n.gy+dy)];if(m!==undefined)link(n.id,m)}}
+const MW=20*GS+GO*2,MH=(WORLD.length-1)*GS+GO*2;
+function regionOf(n){
+  if(n.t==='cbattle'||n.t==='ctreasure'||n.t==='boss')return 'cave';
+  if(n.gy<=3)return 'snow';
+  if(n.gx<=5&&n.gy<=11)return 'forest';
+  if(n.gy>=12)return 'island';
+  if(n.gx>=16)return 'volcano';
+  return 'plain';
+}
+function caveOf(n){return n.gy<=3?'snow':n.gx>=16?'volcano':'forest'}
+NODES.forEach(n=>{n.reg=regionOf(n);if(n.reg==='cave')n.cave=caveOf(n)});
+const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1}};
+const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞'};
+const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'},path:{n:'道',c:'#f3dca4'},cbattle:{n:'洞窟の魔物',c:'#7c3aed'},ctreasure:{n:'秘宝',c:'#fbbf24'},boss:{n:'洞窟の主',c:'#991b1b'}};
+// [名前, 番人Lv, 価値, 絵]
+const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2]];
+{let k=0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>a.gy-b.gy||a.gx-b.gx))n.town=k++;}
 
 // ===== データ =====
 const CLASSES={
@@ -517,7 +604,7 @@ const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val,0)+eqWorth(p)
 const power=c=>(c.at+c.df+c.mg*.6+c.maxHp/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
-const spaceName=n=>n.t==='town'?S.towns[n.town].n:n.t==='castle'?'王様の城':TYPES[n.t].n+'マス';
+const spaceName=n=>n.t==='town'?S.towns[n.town].n:n.t==='castle'?'王様の城':(n.reg==='cave'?CAVE_N[n.cave]:REG[n.reg].n)+'の'+TYPES[n.t].n+'マス';
 
 function monster(L,suffix=''){
   const t=clamp(Math.floor((L-1)/1.4),0,MON.length-1),[n,col]=MON[t],hp=Math.round(10+L*7);
@@ -636,7 +723,7 @@ function tree(x,y,s=1,pine){
 }
 function mount(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 3l6-9 6 9z" fill="#8d8a7e" ${INKS} stroke-width=".4"/><path d="M0-6l6 9H2z" fill="#6d6a60"/><path d="M-2-3l2-3 2 3-1 .8-1-.8-1 .8z" fill="#fff" ${INKS} stroke-width=".3"/></g>`}
 function flower(x,y,c){return `<g transform="translate(${x} ${y})"><circle r=".55" fill="${c}"/><circle r=".22" fill="#fff59d"/></g>`}
-function drawBg(){
+function drawBgOld(){
   let h=`<defs><pattern id="wv" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M1 4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".5" fill="none" opacity=".75"/><path d="M9 7.4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none" opacity=".5"/></pattern>
   <pattern id="grs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 3.4l.4-1 .4 1M4 5.6l.3-.8.3.8" stroke="#5fa356" stroke-width=".3" fill="none"/></pattern>
   <radialGradient id="sea" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#3b82c4"/><stop offset="1" stop-color="#1e5a96"/></radialGradient></defs>`;
@@ -647,9 +734,7 @@ function drawBg(){
   h+=`<path d="M70 27q5 5 10 7t14 8" stroke="#5aa9e6" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M70 27q5 5 10 7t14 8" stroke="#9fd3ff" stroke-width=".6" fill="none" stroke-dasharray="1.2 2" class="flow"/>`;
   h+=`<ellipse cx="22" cy="100" rx="7" ry="4.6" fill="#5aa9e6" stroke="#d9c38a" stroke-width=".6"/><path d="M18 99q2-1 4 0M23 101.6q2-1 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none"/><ellipse cx="25" cy="98.4" rx="1.4" ry=".7" fill="#66bb6a"/>`;
   // 山
-  [[70,22,1],[80,24,.8],[64,40,.7],[38,56,.75],[78,112,.8]].forEach(a=>h+=mount(...a));
   // 木
-  [[20,22],[26,19,.9],[33,25],[24,30,.8],[40,40,.8],[18,44],[28,58,.85],[62,58,.8],[80,60,.7],[37,90,.8],[38,102],[60,100,.8],[66,118,.9],[82,90],[74,96,.8],[22,116,.8],[40,118,.9],[60,82,.7],[84,80,.75]].forEach(([x,y,s=1],i)=>h+=tree(x,y,s,i%4===2));
   // 花畑
   for(let i=0;i<22;i++){const x=56+(i*37%26),y=78+(i*53%34);if(Math.abs(x-70)<4&&y<84)continue;h+=flower(x,y,['#ff8a80','#fff','#ffd54f','#ce93d8'][i%4])}
   for(let i=0;i<10;i++)h+=flower(14+(i*29%30),36+(i*17%26),['#fff','#ffd54f'][i%2]);
@@ -667,69 +752,80 @@ function drawBg(){
 }
 
 let justTown=-1;
-function renderNodes(){
+// ===== 立体マップ：スプライト（立っている絵） =====
+const SC=10; // 1マップ単位=10px
+function sp(x,y,vb,inner,o={}){
+  const [vx,vy,vw,vh]=vb,s=o.s||1,k=SC;
+  return `<div class="s3 ${o.cls||''}" style="left:${x*SC}px;top:${y*SC}px;width:${vw*k*s}px;height:${vh*k*s}px"><svg viewBox="${vx} ${vy} ${vw} ${vh}">${inner}</svg>${o.lbl||''}</div>`;
+}
+let staticSpr='';
+function buildStaticOld(){
   let h='';
+  [[70,22,1],[80,24,.8],[64,40,.7],[38,56,.75],[78,112,.8],[30,44,.6]].forEach(([x,y,s])=>h+=sp(x,y,[-6.5,-6.5,13,10],mount(0,0,1),{s}));
+  [[20,22],[26,19,.9],[33,25],[24,30,.8],[40,40,.8],[18,44],[28,58,.85],[62,58,.8],[80,60,.7],[37,90,.8],[38,102],[60,100,.8],[66,118,.9],[82,90],[74,96,.8],[22,116,.8],[40,118,.9],[60,82,.7],[84,80,.75],[44,24,.8],[58,24,.7],[16,84,.8],[44,84,.7],[64,108,.75]].forEach(([x,y,s=1],i)=>h+=sp(x,y,[-3.5,-5.5,7,8.5],tree(0,0,1,i%4===2),{s}));
+  staticSpr=h;
+}
+function renderNodes(){
+  if(!staticSpr)buildStatic();
+  let h='',sv=staticSpr;
   for(const n of NODES){
-    if(HL.has(n.id))h+=`<g transform="translate(${n.x} ${n.y})"><circle class="cand" r="6" fill="#FFE08266" stroke="#F59E0B" stroke-width="1.1"/><circle class="candR" r="6" fill="none" stroke="#fff" stroke-width=".5"/></g>`;
+    if(HL.has(n.id)){h+=`<g transform="translate(${n.x} ${n.y})"><circle class="cand" r="6" fill="#FFE08266" stroke="#F59E0B" stroke-width="1.1"/><circle class="candR" r="6" fill="none" stroke="#fff" stroke-width=".5"/></g>`;
+      sv+=`<div class="s3 beacon" style="left:${n.x*SC}px;top:${n.y*SC}px"><i></i><b>${HL.get(n.id).length}</b></div>`}
     if(n.t==='castle'){
-      h+=`<g transform="translate(${n.x+2.4} ${n.y+.4}) scale(.8)"><ellipse cy="4.4" rx="10" ry="2.6" fill="#0002"/>${castleArt()}</g>`;
+      h+=`<ellipse cx="${n.x+2}" cy="${n.y+2}" rx="9" ry="6" fill="#0003"/>`;
+      sv+=sp(n.x+2,n.y+1,[-12,-15,24,20],castleArt(),{s:.95});
     }else if(n.t==='town'){
       const t=S?S.towns[n.town]:null,own=t&&t.owner!==null?S.players[t.owner].col:null;
-      h+=`<g transform="translate(${n.x} ${n.y})"><ellipse cy="1.4" rx="6.4" ry="3.6" fill="${own?shade(own,-.35):'#5b4a6e'}" stroke="${INK}" stroke-width=".5"/><ellipse rx="6.4" ry="3.6" fill="${own||'#b8a9c9'}" stroke="${INK}" stroke-width=".5"/><ellipse rx="4.8" ry="2.5" fill="#fff" opacity=".35"/><g class="bld${n.id===justTown?' cap':''}" transform="translate(0 -1.2) scale(.62)">${townArt(n.town)}</g>`;
-      h+=own?`<g class="${n.id===justTown?'rise':''}"><line x1="4.6" y1="0" x2="4.6" y2="-7.6" stroke="${INK}" stroke-width=".45"/><path class="flag" d="M4.8-7.6h3.8l-1 1.2 1 1.2H4.8z" fill="${own}" stroke="${INK}" stroke-width=".35"/></g>`
-        :`<g class="peek"><circle cx="5" cy="-1.6" r="1.9" fill="#7c3aed" stroke="${INK}" stroke-width=".4"/><path d="M3.6-3.2l-.4-1.4 1.1.8M6.4-3.2l.4-1.4-1.1.8" fill="#7c3aed" stroke="${INK}" stroke-width=".3"/><circle cx="4.4" cy="-1.8" r=".42" fill="#fff"/><circle cx="5.6" cy="-1.8" r=".42" fill="#fff"/><circle cx="4.5" cy="-1.7" r=".2" fill="${INK}"/><circle cx="5.7" cy="-1.7" r=".2" fill="${INK}"/></g>`;
-      h+=`</g>`;
-      if(t)h+=`<text x="${n.x}" y="${n.y+(n.y>120?-8:7)}" font-size="2.8" text-anchor="middle" font-weight="800" fill="#231F20" stroke="#fff" stroke-width=".9" paint-order="stroke">${esc(t.n)}</text>`;
+      h+=`<g transform="translate(${n.x} ${n.y})"><ellipse cy="1.4" rx="6.4" ry="3.6" fill="${own?shade(own,-.35):'#5b4a6e'}" stroke="${INK}" stroke-width=".5"/><ellipse rx="6.4" ry="3.6" fill="${own||'#b8a9c9'}" stroke="${INK}" stroke-width=".5"/><ellipse rx="4.8" ry="2.5" fill="#fff" opacity=".35"/></g>`;
+      const flag=own?`<g class="${n.id===justTown?'rise':''}"><line x1="7" y1="3" x2="7" y2="-9" stroke="${INK}" stroke-width=".5"/><path class="flag" d="M7.2-9h5l-1.3 1.6 1.3 1.6h-5z" fill="${own}" stroke="${INK}" stroke-width=".4"/></g>`
+        :`<g class="peek"><circle cx="8" cy="0" r="2.6" fill="#7c3aed" stroke="${INK}" stroke-width=".5"/><path d="M6-2.2l-.5-2 1.5 1.1M10-2.2l.5-2-1.5 1.1" fill="#7c3aed" stroke="${INK}" stroke-width=".4"/><circle cx="7.2" cy="-.3" r=".55" fill="#fff"/><circle cx="8.8" cy="-.3" r=".55" fill="#fff"/></g>`;
+      sv+=sp(n.x,n.y+1,[-13,-15,26,20],`<g class="bld${n.id===justTown?' cap':''}">${townArt(TOWN_DEF[n.town][3])}</g>${flag}`,{s:.62,lbl:t?`<span class="lbl">${esc(t.n)}</span>`:''});
     }else h+=tileSvg(n);
-    if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="6.5" fill="#fff" fill-opacity=".01"/>`;
+    if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="7" fill="#fff" fill-opacity=".01"/>`;
   }
-  $('nodeL').innerHTML=h;
+  $('nodeL').innerHTML=h;$('spr').innerHTML=sv;
 }
 // ===== コマ =====
 const tokPos={};let animating=new Set();
-const TS=.15;
 function initTokens(){
-  $('tokL').innerHTML=S.players.map(p=>`<g class="tk" id="tk${p.id}"><ellipse class="tsh" cx="0" cy="0" rx="3.2" ry="1.2" fill="#0005"/><ellipse cx="0" cy="0" rx="3" ry="1.15" fill="${p.col}" stroke="#fff" stroke-width=".45"/><g class="tb"><g class="tbi" transform="translate(${-32*TS} ${-59*TS}) scale(${TS})">${charArt(p.cls,p.col)}</g></g><g class="arrow"><path d="M-1.6-12.4h3.2L0-10.2z" fill="#F59E0B" stroke="${INK}" stroke-width=".35"/></g></g>`).join('');
+  $('tokL').innerHTML='';
+  $('tok3').innerHTML=S.players.map(p=>`<div class="s3 tk3" id="tk${p.id}" style="--pc:${p.col}"><div class="tsh"></div><div class="tb"><svg viewBox="0 0 64 64">${charArt(p.cls,p.col)}</svg></div><div class="arw"></div></div>`).join('');
   for(const p of S.players)delete tokPos[p.id];
   placeTokens();
 }
 function slotPos(p){
   const n=NODES[p.node],here=S.players.filter(o=>o.node===p.node),i=here.indexOf(p);
-  const base=n.t==='castle'?{x:n.x+1,y:n.y+5}:{x:n.x,y:n.y+1.6};
+  const base=n.t==='castle'?{x:n.x+2,y:n.y+6}:{x:n.x,y:n.y+1.2};
   if(here.length===1)return base;
-  const off=[[-2.8,-1.2],[2.8,-1.2],[-2.8,1.6],[2.8,1.6]][i];
+  const off=[[-3,-1],[3,-1],[-3,2],[3,2]][i];
   return {x:base.x+off[0],y:base.y+off[1]};
 }
-// x,y=足元 / z=高さ / sx,sy=伸び縮み
 function setTok(p,x,y,s=1,z=0,sx=1,sy=1){
   tokPos[p.id]={x,y};
   const e=$('tk'+p.id);if(!e)return;
-  e.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);
-  const b=e.querySelector('.tb');b.setAttribute('transform',`translate(0 ${-z}) scale(${sx} ${sy})`);
-  const sh=e.querySelector('.tsh');sh.setAttribute('rx',3.2*(1-z/14));sh.setAttribute('opacity',1-z/12);
+  e.style.left=x*SC+'px';e.style.top=y*SC+'px';e.style.setProperty('--s',s);
+  e.querySelector('.tb').style.transform=`translateY(${-z*SC*1.4}px) scale(${sx},${sy})`;
+  e.querySelector('.tsh').style.transform=`scale(${1-z/14})`;
 }
 function placeTokens(){
   if(!S)return;
   const cur=S.players[S.turn];
-  for(const p of S.players){if(animating.has(p.id))continue;const q=slotPos(p);setTok(p,q.x,q.y,p===cur?1.12:.92);const e=$('tk'+p.id);if(e){e.style.opacity=p.ko?.45:1;e.classList.toggle('cur',p===cur);e.classList.toggle('ko',!!p.ko)}}
-  // 下にいるコマを手前に
-  const order=[...S.players].sort((a,b)=>(tokPos[a.id]?.y||0)-(tokPos[b.id]?.y||0)+(a===cur?1e3:0)-(b===cur?1e3:0));
-  for(const p of order){const e=$('tk'+p.id);if(e)e.parentNode.appendChild(e)}
+  for(const p of S.players){if(animating.has(p.id))continue;const q=slotPos(p);setTok(p,q.x,q.y,p===cur?1.1:.9);const e=$('tk'+p.id);if(e){e.classList.toggle('cur',p===cur);e.classList.toggle('ko',!!p.ko)}}
+  if(!camMode&&!animating.size){const q=tokPos[cur.id];if(q)cam(q.x,q.y)}
 }
 function hop(p,to,ms){
   return new Promise(res=>{
-    const a=tokPos[p.id]||slotPos(p),n=NODES[to],b=n.t==='castle'?{x:n.x+1,y:n.y+5}:{x:n.x,y:n.y+1.6},t0=performance.now();
+    const a=tokPos[p.id]||slotPos(p),n=NODES[to],b=n.t==='castle'?{x:n.x+2,y:n.y+6}:{x:n.x,y:n.y+1.2},t0=performance.now();
     if(TEST){setTok(p,b.x,b.y);return res()}
-    const d=ms*(fast?.45:1);
+    const d=ms*(fast?.45:1);$('plane').classList.add('follow');
     const f=now=>{
       const t=Math.min(1,(now-t0)/d);
-      // 溜め(0-.18) → ジャンプ(.18-.85) → 着地(.85-1)
       let x=a.x,y=a.y,z=0,sx=1,sy=1;
       if(t<.18){const k=t/.18;sx=1+.25*k;sy=1-.28*k}
       else if(t<.85){const k=(t-.18)/.67,e=k<.5?2*k*k:1-(-2*k+2)**2/2;x=a.x+(b.x-a.x)*e;y=a.y+(b.y-a.y)*e;z=Math.sin(k*Math.PI)*5.5;sx=.86;sy=1.18}
       else{const k=(t-.85)/.15;x=b.x;y=b.y;sx=1.28-.28*k;sy=.7+.3*k}
-      setTok(p,x,y,1.12,z,sx,sy);
-      if(t<1)raf(f);else{setTok(p,b.x,b.y,1.12);dust(b.x,b.y);res()}
+      setTok(p,x,y,1.1,z,sx,sy);if(camMode==='free'&&!dragSt){camMode=null;camBtn()}if(!camMode)cam(x,y);
+      if(t<1)raf(f);else{setTok(p,b.x,b.y,1.1);dust(b.x,b.y);$('plane').classList.remove('follow');res()}
     };raf(f);
   });
 }
@@ -738,15 +834,122 @@ function svgEl(tag,attrs,parent=$('fxL')){const e=document.createElementNS(SVGNS
 function dust(x,y){
   if(TEST)return;
   [[-4,-1.2],[4,-1.2],[-2,-2.6],[2,-2.6]].forEach(([dx,dy])=>{
-    const c=svgEl('circle',{cx:x,cy:y,r:1.1,fill:'#fff',stroke:INK,'stroke-width':.25,class:'dust'});
+    const c=svgEl('circle',{cx:x,cy:y,r:1.4,fill:'#fff',stroke:INK,'stroke-width':.25,class:'dust'});
     c.style.setProperty('--dx',dx+'px');c.style.setProperty('--dy',dy+'px');setTimeout(()=>c.remove(),450);
   });
 }
 function floatText(x,y,txt,col='#fff'){
   if(TEST)return;
-  const g=svgEl('text',{x,y,'font-size':4.2,'text-anchor':'middle','font-weight':800,fill:col,stroke:INK,'stroke-width':.8,'paint-order':'stroke',class:'float'});
-  g.textContent=txt;setTimeout(()=>g.remove(),1400);
+  const d=document.createElement('div');d.className='s3';d.style.left=x*SC+'px';d.style.top=(y-2)*SC+'px';
+  d.innerHTML=`<div class="ftx" style="color:${col}">${esc(txt)}</div>`;$('tok3').appendChild(d);setTimeout(()=>d.remove(),1400);
 }
+// ===== ワールドの絵 =====
+Object.assign(ICON,{
+  path:``,
+  cbattle:`<path d="M-2.2-2.2l4.4 4.4M2.2-2.2l-4.4 4.4" stroke="#e9d5ff" stroke-width="1.1"/><circle r="1" fill="#e9d5ff"/>`,
+  ctreasure:`<g class="ic-pop"><rect x="-2.6" y="-.9" width="5.2" height="3.2" rx=".4" fill="#7c3aed" stroke="${INK}" stroke-width=".4"/><path d="M-2.6-.9q0-2.1 2.6-2.1t2.6 2.1z" fill="#a78bfa" stroke="${INK}" stroke-width=".4"/><rect x="-.55" y="-1.5" width="1.1" height="1.6" fill="#FFE082" stroke="${INK}" stroke-width=".25"/></g>`,
+  boss:`<g class="ic-wob"><path d="M-2.6-.6q0-2.8 2.6-2.8t2.6 2.8v1.4l-1 .6v1.2h-3.2v-1.2l-1-.6z" fill="#f4efe1" stroke="${INK}" stroke-width=".4"/><circle cx="-1" cy="-.5" r=".75" fill="#E11D48"/><circle cx="1" cy="-.5" r=".75" fill="#E11D48"/><path d="M-2.4-2.6l-1-1.8 1.8.8M2.4-2.6l1-1.8-1.8.8" fill="#f4efe1" stroke="${INK}" stroke-width=".3"/></g>`
+});
+Object.assign(TILE_SIDE,{path:'#c9a66b',cbattle:'#4c1d95',ctreasure:'#b45309',boss:'#450a0a'});
+const _tile=tileSvg;
+tileSvg=function(n){
+  if(n.t==='path'){
+    if(n.bridge)return `<g transform="translate(${n.x} ${n.y})"><rect x="-4.4" y="-3" width="8.8" height="6" rx=".6" fill="#a0612b" stroke="${INK}" stroke-width=".45"/><path d="M-4.4-1h8.8M-4.4 1h8.8M-2-3v6M2-3v6" stroke="#7a4a22" stroke-width=".35"/></g>`;
+    return `<g transform="translate(${n.x} ${n.y})"><ellipse cy=".8" rx="2.6" ry="2" fill="#c9a66b"/><ellipse rx="2.6" ry="2" fill="#f7e7b8" stroke="#c9a66b" stroke-width=".4"/></g>`;
+  }
+  if(n.t==='boss')return `<g transform="translate(${n.x} ${n.y})"><circle r="6.4" fill="#E11D4833" class="cand"/></g>`+_tile(n);
+  return _tile(n);
+};
+// 立ち物
+function palm(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2.4" ry=".8" fill="#0002" stroke="none"/><path d="M-.4 2.2q-.6-4 .8-7h.8q-1.2 3-.4 7z" fill="#a0612b"/><g class="sway"><path d="M.6-5q-3-1.6-4.6.6 2.2-.6 4.6-.2zM.6-5q3-1.6 4.6.6-2.2-.6-4.6-.2zM.6-5q-1-3-3.4-3.2 1.8 1.2 3 3.4zM.6-5q1.4-3 3.8-2.6-2 .8-3.4 2.8z" fill="#43a047"/></g><circle cx=".2" cy="-4.6" r=".5" fill="#7a4a22"/></g>`}
+function snowPine(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2.6" ry=".8" fill="#0001" stroke="none"/><rect x="-.4" y=".4" width=".8" height="1.8" fill="#7a4a22"/><path d="M0-5.4l2.8 3.6H1.4l2.2 2.8h-7.2l2.2-2.8h-1.4z" fill="#2e7d32"/><path d="M0-5.4l1.4 1.8-1.4-.6-1.4.6zM-2.2-1.8h4.4l-.6.8-1.6-.4-1.6.4z" fill="#fff" stroke="none"/></g>`}
+function volcanoArt(){return `<g ${INKS} stroke-width=".45"><path d="M-9 3l6-9h6l6 9z" fill="#5d4037"/><path d="M-3-6h6l-1 1.6-1.6-.8-1 1.4-1.2-1.2-1.2.6z" fill="#ff7043"/><path d="M-1.2-4.4q-1 3-3 6M1.4-4.6q.6 3 2.6 5.6" stroke="#ff7043" stroke-width=".7" fill="none"/><g class="smk"><circle cx="0" cy="-8" r="1.8" fill="#9e9e9e" stroke="none"/><circle cx="1" cy="-8" r="1.4" fill="#bdbdbd" stroke="none"/></g></g>`}
+function lavaRock(){return `<g ${INKS} stroke-width=".35"><path d="M-3.4 2.2l.8-3.4 2-1.6 2.4.6 1.6 2.4-.4 2z" fill="#4e342e"/><path d="M-1.6-.8l1 1.2 1.4-.6M.6 1.2l1-1" stroke="#ff7043" stroke-width=".5" fill="none"/></g>`}
+function iceRock(){return `<g ${INKS} stroke-width=".35"><path d="M-3.4 2l1-5 2 2 1.6-4 2.2 7z" fill="#bfe9ff"/><path d="M-.4-1l1.6-4 .6 3z" fill="#fff" stroke="none"/></g>`}
+function stalag(){return `<g ${INKS} stroke-width=".35"><path d="M-2.4 2.4l1.2-6 1.2 6zM0 2.4l1.4-4.4 1.4 4.4z" fill="#6b5b95"/><circle cx="1.4" cy="-.4" r=".5" fill="#64ffda" class="glow" stroke="none"/></g>`}
+function caveArch(name){return `<g ${INKS} stroke-width=".5"><path d="M-9 4q0-12 9-12t9 12h-4.6q0-6-4.4-6t-4.4 6z" fill="#757575"/><path d="M-4.4 4q0-6 4.4-6t4.4 6z" fill="#1a1030"/><path d="M-7-2l2-1.4M6-3l1.6 1.6M-2-7l1.4 1" stroke="#9e9e9e"/><circle cx="-1.6" cy="1.6" r=".5" fill="#E11D48" class="glow" stroke="none"/><circle cx="1.6" cy="1.6" r=".5" fill="#E11D48" class="glow" stroke="none"/></g>`}
+const near=(x,y,d)=>NODES.some(n=>(n.x-x)**2+(n.y-y)**2<d*d);
+const nearEdge=(x,y,d)=>EDGES.some(([a,b])=>{const A=NODES[a],B=NODES[b],vx=B.x-A.x,vy=B.y-A.y,t=Math.max(0,Math.min(1,((x-A.x)*vx+(y-A.y)*vy)/(vx*vx+vy*vy)));return (A.x+vx*t-x)**2+(A.y+vy*t-y)**2<d*d});
+// 各地方の陸地（ノードの周り＋内側の埋め）
+const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]]};
+let DECOR=[];
+function seedR(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function drawBg(){
+  const bd=$('board');bd.setAttribute('viewBox',`0 0 ${MW} ${MH}`);bd.setAttribute('width',MW*SC);bd.setAttribute('height',MH*SC);bd.style.width=MW*SC+'px';bd.style.height=MH*SC+'px';$('plane').style.width=MW*SC+'px';$('plane').style.height=MH*SC+'px';
+  let h=`<defs><pattern id="wv" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M1 4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".5" fill="none" opacity=".75"/><path d="M9 7.4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none" opacity=".5"/></pattern>
+  <pattern id="grs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 3.4l.4-1 .4 1M4 5.6l.3-.8.3.8" stroke="#0002" stroke-width=".3" fill="none"/></pattern></defs>`;
+  h+=`<rect x="-200" y="-200" width="${MW+400}" height="${MH+400}" fill="#3b82c4"/><rect class="waves" x="-200" y="-200" width="${MW+420}" height="${MH+420}" fill="url(#wv)"/>`;
+  const regs=['island','plain','forest','volcano','snow'];
+  const X=g=>g*GS+GO;
+  for(const pass of [0,1,2]){
+    for(const r of regs){
+      const col=pass===0?'#7cc4ef':pass===1?(r==='snow'?'#dfe9ee':r==='volcano'?'#5d4037':'#f3e2ad'):REG[r].g;
+      const pad=pass===0?12:pass===1?10:8.6;
+      for(const n of NODES)if((n.reg===r||(n.reg==='cave'&&n.cave===r)||(r==='plain'&&n.bridge&&false))&&!n.bridge)h+=`<circle cx="${n.x}" cy="${n.y}" r="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
+      for(const [a,b,c,d] of LAND_FILL[r]||[])h+=`<rect x="${X(a)-pad+8.6}" y="${X(b)-pad+8.6}" width="${(c-a)*GS+2*(pad-8.6)}" height="${(d-b)*GS+2*(pad-8.6)}" rx="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
+    }
+  }
+  h+=`<rect x="-200" y="-200" width="${MW+400}" height="${MH+400}" fill="url(#grs)" opacity=".7" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  // 洞窟の床
+  for(const n of NODES)if(n.reg==='cave')h+=`<circle cx="${n.x}" cy="${n.y}" r="9" fill="#3b3355"/><circle cx="${n.x}" cy="${n.y}" r="6.5" fill="#4a3f6b"/>`;
+  // 道と橋
+  for(const [a,b] of EDGES){const A=NODES[a],B=NODES[b],br=A.bridge||B.bridge,cv=A.reg==='cave'&&B.reg==='cave';
+    h+=br?`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="5.4"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#a0612b" stroke-width="4.2"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="4.2" stroke-dasharray=".4 1.6"/>`
+      :`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#2a2340':'#b08850'}" stroke-width="4.4" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#6b5b95':'#f3dca4'}" stroke-width="3.2" stroke-linecap="round"/>`}
+  // 地方の名前（地面に書く）
+  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
+  $('bgL').innerHTML=h;
+  $('cloudL').innerHTML=`<g class="cloud c1"><ellipse cx="0" cy="0" rx="22" ry="9" fill="#1e3a5f" opacity=".09"/><ellipse cx="14" cy="-4" rx="14" ry="7" fill="#1e3a5f" opacity=".09"/></g><g class="cloud c2"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#1e3a5f" opacity=".08"/></g>`;
+}
+function buildStatic(){
+  let h='',i=0;
+  const put=(x,y,kind)=>{
+    const s=.8+seedR(i++)*.4;
+    if(kind==='tree')h+=sp(x,y,[-3.5,-5.5,7,8.5],tree(0,0,1,seedR(i)>.6),{s});
+    else if(kind==='pine')h+=sp(x,y,[-3.5,-5.5,7,8.5],tree(0,0,1,true),{s});
+    else if(kind==='snow')h+=sp(x,y,[-3.8,-6,7.6,8.8],seedR(i)>.35?snowPine():iceRock(),{s});
+    else if(kind==='palm')h+=sp(x,y,[-5,-9,10,11.6],palm(),{s});
+    else if(kind==='mount')h+=sp(x,y,[-6.5,-6.5,13,10],mount(0,0,1),{s});
+    else if(kind==='rock')h+=sp(x,y,[-3,-4,6,6.6],stalag(),{s});
+    else if(kind==='lava')h+=sp(x,y,[-4,-3.6,8,6.4],lavaRock(),{s});
+  };
+  for(const r of Object.keys(LAND_FILL))for(const [a,b,c,d] of LAND_FILL[r]){
+    for(let gx=a*GS+GO;gx<=c*GS+GO;gx+=6.5)for(let gy=b*GS+GO;gy<=d*GS+GO;gy+=6.5){
+      const x=gx+(seedR(gx*3+gy)-.5)*4,y=gy+(seedR(gx+gy*7)-.5)*4;
+      if(near(x,y,7.5)||nearEdge(x,y,4.4))continue;
+      const k=seedR(x*13+y*17);
+      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3}[r];if(k>dens)continue;
+      put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):'palm');
+    }
+  }
+  // 火山・洞窟の入口・洞窟の岩
+  h+=sp(18.5*GS+GO,3.7*GS+GO,[-10,-11,20,15],volcanoArt(),{s:1.3});
+  for(const [k,nm] of Object.entries(CAVE_N)){
+    const first=NODES.find(n=>n.reg==='cave'&&n.cave===k&&ADJ[n.id].some(j=>NODES[j].reg!=='cave'));
+    if(first)h+=sp(first.x+(k==='volcano'?0:-6),first.y-5,[-10,-9,20,14],caveArch(),{s:.9,lbl:`<span class="lbl" style="color:#fff;-webkit-text-stroke-color:#3A2628">${nm}</span>`});
+  }
+  for(const n of NODES)if(n.reg==='cave'){h+=sp(n.x-6,n.y-5,[-3,-4,6,6.6],stalag(),{s:.9})}
+  staticSpr=h;
+}
+const bgOf=n=>n.t==='boss'?4:REG[n.reg].bg;
+
+// ===== カメラ =====
+let camMode=null,camLast=null,camZ=1;
+function camZoom(){const w=$('mapW').clientWidth,h=$('mapW').clientHeight;return Math.max(.38,Math.min(w/680,h/620,1))}
+function cam(x,y,z){if(camMode!=='all')document.documentElement.style.removeProperty('--tilt');
+  camLast=[x,y];
+  const Z=z||camZoom();camZ=Z;
+  $('plane').style.transform=`scale(${Z}) rotateX(var(--tilt)) translate(${-x*SC}px,${-y*SC}px)`;
+}
+function camFit(ids){
+  const xs=ids.map(i=>NODES[i].x),ys=ids.map(i=>NODES[i].y);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const w=$('mapW').clientWidth,h=$('mapW').clientHeight;
+  const sw=(Math.max(...xs)-Math.min(...xs)+30)*SC,sh=(Math.max(...ys)-Math.min(...ys)+34)*SC*.7;
+  camMode='fit';cam(cx,cy+4,Math.max(.3,Math.min(w/sw,h/sh,camZoom())));
+}
+function camAll(){const w=$('mapW').clientWidth,h=$('mapW').clientHeight;camMode='all';document.documentElement.style.setProperty('--tilt','28deg');cam(MW/2,MH/2,Math.min(w/(MW*SC*1.3),h/(MH*SC*1.05)))}
+
 function confetti(nid){
   if(TEST)return;
   const n=NODES[nid],cols=['#F59E0B','#E11D48','#10B981','#2f80ed','#fff','#a855f7'];
@@ -770,14 +973,9 @@ function captureFx(nid,col){
 }
 // レベルアップ：光の柱
 function lvPillar(p){
-  if(TEST)return;
-  const q=tokPos[p.id]||slotPos(p);
-  const g=svgEl('g',{transform:`translate(${q.x} ${q.y})`,class:'pillar'});
-  svgEl('rect',{x:-3.4,y:-40,width:6.8,height:40,fill:'url(#pillarG)'},g);
-  svgEl('ellipse',{cx:0,cy:0,rx:5,ry:1.8,fill:'none',stroke:'#FFE082','stroke-width':.8,class:'ring'},g);
-  for(let i=0;i<8;i++){const s=svgEl('circle',{cx:(R()*6-3).toFixed(1),cy:-(R()*4),r:.5,fill:i%2?'#fff':'#FFE082',class:'spark'},g);s.style.animationDelay=(R()*.5)+'s'}
-  setTimeout(()=>g.remove(),1500);
-  const e=$('tk'+p.id);if(e){e.classList.remove('glow');void e.getBBox();e.classList.add('glow');setTimeout(()=>e.classList.remove('glow'),1400)}
+  if(TEST)return;const q=tokPos[p.id]||slotPos(p);
+  const d=document.createElement('div');d.className='s3 pil3';d.style.left=q.x*10+'px';d.style.top=q.y*10+'px';d.innerHTML='<i></i>';$('tok3').appendChild(d);setTimeout(()=>d.remove(),1500);
+  const e=$('tk'+p.id);if(e){e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow');setTimeout(()=>e.classList.remove('glow'),1400)}
 }
 // お金：コマからカードへコインが飛ぶ／カードから落ちる
 function coinFly(p,d){
@@ -999,8 +1197,8 @@ function setFig(side,c,mood){
 }
 async function openBattle(A,B,o){
   const bt=$('bt');bt.className='show intro';
-  const kind=o.pvp?5:BG_OF[B.tier||0];
-  $('bbg').innerHTML=battleBg(kind);
+  const kind=o.pvp?5:o.bg!==undefined?o.bg:BG_OF[B.tier||0];
+  $('bbg').innerHTML=battleBg(kind);const FL=[['#6cc160','#58a94e'],['#4a3f6b','#3a3056'],['#2b2b2b','#ff6d0088'],['#f4fbff','#b3e5fc'],['#2b1846','#7e57c288'],['#e6c48a','#d1a866']][kind];$('bt').style.setProperty('--f1',FL[0]);$('bt').style.setProperty('--f2',FL[1]);
   bUpdate(A,B);
   setFig('A',A);setFig('B',B);
   $('bfx').innerHTML='';
@@ -1110,7 +1308,7 @@ async function knockOut(p,why){
 async function fightMonster(p,m,o={}){
   const A=fighter(p);
   if(!p.human){toast(`${p.name} vs ${m.name}（Lv${m.lv}）`);setMsg(`<div><div class="who">${esc(p.name)}</div>${esc(m.name)}（Lv${m.lv}）と戦っている…</div>`);await sleep(600)}
-  const res=await battle(A,m,{canFlee:o.canFlee!==false,title:o.title||`${m.name}（Lv${m.lv}）が現れた！`});
+  const res=await battle(A,m,{canFlee:o.canFlee!==false,title:o.title||`${m.name}（Lv${m.lv}）が現れた！`,bg:bgOf(NODES[p.node])});
   render();
   if(res.fled){log(`${p.name}は${m.name}から逃げた`);return 'fled'}
   if(res.winner===A){
@@ -1233,13 +1431,42 @@ async function land(p){
     }
     case 'event':await pick(EVENTS)(p);break;
     case 'battle':{
-      const L=Math.max(1,Math.round(p.lv+S.day/10+ri(-1,1)));
+      const L=Math.max(1,Math.round(p.lv+S.day/10+ri(-1,1)+REG[n.reg].lv));
       await fightMonster(p,monster(L));break;
+    }
+    case 'path':log(`${p.name}は${n.bridge?'橋':'道'}でひと休み`);if(!p.human)await sleep(300);break;
+    case 'cbattle':{
+      const L=Math.max(1,Math.round(p.lv+S.day/10+REG.cave.lv+ri(0,2))),m=monster(L);m.gold=Math.round(m.gold*1.7);m.exp=Math.round(m.exp*1.5);
+      await fightMonster(p,m,{title:`${CAVE_N[n.cave]}の魔物 ${m.name}（Lv${m.lv}）！`});break;
+    }
+    case 'ctreasure':{
+      const r=R();
+      if(r<.3&&p.items.length<6){const k=pick(['full','glove','sleep','shoe']);p.items.push(k);floatText(n.x,n.y-5,ITEMS[k].n,'#FFE082');await note(p,'秘宝！',`洞窟の奥で「${ITEMS[k].n}」を見つけた！`);break}
+      if(r<.5){const sl=pick(Object.keys(EQUIP)),nx=Math.min(EQUIP[sl].l.length-1,p.eq[sl]+1);if(nx>p.eq[sl]){p.eq[sl]=nx;await note(p,'秘宝！',`伝説の装備「${EQUIP[sl].l[nx][0]}」を見つけて装備した！`);break}}
+      const g=ri(250,550)+S.day*12;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#FFE082');await note(p,'秘宝！',`古い宝箱に${g}Gが入っていた！`);break;
+    }
+    case 'boss':{
+      S.boss=S.boss||{};
+      if(S.boss[n.id]&&S.day-S.boss[n.id]<7){const g=ri(60,140);p.gold+=g;await note(p,CAVE_N[n.cave],`洞窟の主は眠っている…足元の${g}Gをこっそり拾った。`);break}
+      const m=bossMon(p,n);
+      let go;
+      if(p.human)go=await ask(`${CAVE_N[n.cave]}の最深部`,`<p>洞窟の主「${esc(m.name)}」（Lv${m.lv}）が待ち構えている！<br>倒せば大金と、能力アップのごほうび。負けるとダウン…</p>`,[{t:'挑む',v:1,s:`HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},{t:'やめておく',v:0}]);
+      else go=pPower(p)*(.85+R()*.3)>power(m)*.95&&p.hp>p.maxHp*.75;
+      if(!go)break;
+      const r=await fightMonster(p,m,{title:`洞窟の主 ${m.name} があらわれた！`});
+      if(r==='win'){S.boss[n.id]=S.day;const g=800+S.day*30;p.gold+=g;const k=pick(['at','df','mg','sp']);p[k]+=2;p.maxHp+=6;flash('#F59E0B');confetti(n.id);
+        await note(p,'洞窟の主を倒した！',`${g}Gと、主の力で${STN[k]}+2・最大HP+6を手に入れた！`)}
+      break;
     }
     case 'shop':await shop(p);break;
     case 'town':await townSpace(p,S.towns[n.town]);break;
   }
   render();
+}
+function bossMon(p,n){
+  const L=p.lv+5+Math.floor(S.day/6),m=monster(L,'');
+  const D={forest:[4,'大樹の大蛇','#3f8f3f'],snow:[7,'氷雪の女王','#7dd3fc'],volcano:[9,'溶岩竜','#ff5722']}[n.cave];
+  m.tier=D[0];m.name=D[1];m.col=D[2];m.hp=m.maxHp=Math.round(m.maxHp*1.4);m.exp*=2;m.gold=Math.round(m.gold*1.5);m.boss=true;return m;
 }
 async function townSpace(p,t){
   if(t.owner===p.id){
@@ -1362,6 +1589,10 @@ function cpuPick(p,paths){
     const n=NODES[id];let s=R()*10;
     switch(n.t){
       case 'castle':s+=hr<.5?45:p.name!==p.orig?28:2;break;
+      case 'path':s+=4;break;
+      case 'cbattle':s+=hr>.7&&pw>power(monster(p.lv+5))*.9?30:-5;break;
+      case 'ctreasure':s+=hr>.5?45:15;break;
+      case 'boss':{const sl=S.boss&&S.boss[id]&&S.day-S.boss[id]<7;s+=sl?20:pw>power(bossMon(p,n))*1.0&&hr>.8?75:-30;break}
       case 'spring':s+=hr<.6?30:3;break;
       case 'battle':s+=hr>.6?20:1;break;
       case 'gold':s+=16;break;
@@ -1378,13 +1609,13 @@ function cpuPick(p,paths){
 }
 function canUpgrade(p){return Object.entries(EQUIP).some(([s,E])=>{const nx=p.eq[s]+1;return nx<E.l.length&&p.gold>=E.l[nx][2]})}
 async function pickNode(p,paths){
-  HL.clear();for(const [id,path] of paths)HL.set(id,path);renderNodes();
-  const opts=[...paths.keys()].map(id=>({t:spaceName(NODES[id]),v:id,cls:'sub'}));
+  HL.clear();for(const [id,path] of paths)HL.set(id,path);renderNodes();camFit([p.node,...paths.keys()]);
+  const opts=[...paths.keys()].map(id=>{const n=NODES[id];return {t:n.t==='town'?S.towns[n.town].n:TYPES[n.t].n,v:id,cls:'sub'}});$('btns').classList.add('pick');
   const v=await new Promise(res=>{
     pickRes=res;
     actAsk(`<div><div class="who">止まるマスを選んでね</div>光っているマスをタップ（下のボタンでもOK）</div>`,opts).then(res);
   });
-  pickRes=null;HL.clear();$('btns').innerHTML='';renderNodes();return v;
+  pickRes=null;HL.clear();$('btns').innerHTML='';$('btns').classList.remove('pick');renderNodes();camMode=null;camBtn();return v;
 }
 $('board').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t&&pickRes){const id=+t.dataset.id;const r=pickRes;pickRes=null;r(id)}});
 async function moveAlong(p,path){
@@ -1460,7 +1691,7 @@ async function gameLoop(){
 }
 
 // ===== 保存 =====
-const KEY='dotabata-save';
+const KEY='dotabata-world';
 function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.players&&!s.over?s:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
@@ -1493,7 +1724,7 @@ function heroSvg(){
   <g class="parade r" style="animation-delay:.65s"><g transform="translate(258 150) scale(.9)">${monArt(0,'#7fd6ff')}</g></g></svg>`;
 }
 async function title(){
-  $('ps').innerHTML='';$('tokL').innerHTML='';for(const k in prevG)delete prevG[k];
+  $('ps').innerHTML='';$('tokL').innerHTML='';$('tok3').innerHTML='';camAll();for(const k in prevG)delete prevG[k];
   renderNodes();renderTop();setMsg('<div class="who">ドタバタ王国すごろく</div>');$('btns').innerHTML='';
   const sv=loadSave();
   const opts=[{t:'はじめから',v:'new',main:!sv}];
@@ -1506,8 +1737,30 @@ async function title(){
   const v=await choose(opts);closeModal();$('mBox').className='';
   if(v==='cont'){S=sv;$('log').innerHTML=S.log.map(x=>`<p>${esc(x)}</p>`).join('')}
   else{clearSave();await setup()}
-  initTokens();render();gameLoop();
+  camMode=null;camBtn();initTokens();render();gameLoop();
 }
+function camBtn(){const b=$('camB');b.classList.toggle('on',camMode==='all'||camMode==='free');b.textContent=camMode==='free'?'現在地':'全体'}
+$('camB').onclick=()=>{if(camMode==='all'||camMode==='free'){camMode=null;placeTokens()}else camAll();camBtn()};
+/* drag to pan, wheel / pinch to zoom */
+let dragSt=null,dragMoved=false;const ptrs=new Map();
+function camPan(dx,dy){if(!camLast)return;const t=camMode==='all'?28:50,k=SC*camZ;
+  const x=Math.max(0,Math.min(MW,camLast[0]-dx/k)),y=Math.max(0,Math.min(MH,camLast[1]-dy/(k*Math.cos(t*Math.PI/180))));
+  if(camMode!=='all')camMode='free';cam(x,y,camZ);camBtn()}
+function camZoomBy(f){if(!camLast)return;if(camMode!=='all')camMode='free';cam(camLast[0],camLast[1],Math.max(.12,Math.min(1.6,camZ*f)));camBtn()}
+const mw=$('mapW');
+mw.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){dragSt={x:e.clientX,y:e.clientY};dragMoved=false}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];dragSt={pinch:Math.hypot(a.x-b.x,a.y-b.y)}}});
+mw.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!dragSt)return;const o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(dragSt.pinch){camZoomBy(d/dragSt.pinch);dragSt.pinch=d;dragMoved=true}return}
+  if(!dragMoved&&Math.hypot(e.clientX-dragSt.x,e.clientY-dragSt.y)<7)return;
+  if(!dragMoved){dragMoved=true;mw.classList.add('drag');try{mw.setPointerCapture(e.pointerId)}catch(_){}}
+  camPan(e.clientX-o.x,e.clientY-o.y)});
+const ptrEnd=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){dragSt=null;mw.classList.remove('drag')}else if(ptrs.size===1){const [a]=[...ptrs.values()];dragSt={x:a.x,y:a.y}}};
+mw.addEventListener('pointerup',ptrEnd);mw.addEventListener('pointercancel',ptrEnd);
+mw.addEventListener('click',e=>{if(dragMoved){e.stopPropagation();e.preventDefault();dragMoved=false}},true);
+mw.addEventListener('wheel',e=>{e.preventDefault();camZoomBy(e.deltaY<0?1.12:1/1.12)},{passive:false});
+addEventListener('resize',()=>{if(camMode==='all')camAll();else if(camLast)cam(camLast[0],camLast[1],camMode==='free'?camZ:undefined)});
 $('fastB').onclick=()=>{fast=!fast;$('fastB').classList.toggle('on',fast);$('fastB').setAttribute('aria-pressed',fast)};
 $('logB').onclick=()=>{if(!S)return;const open=$('modal').classList.contains('show');if(open)return;ask('これまでの出来事',S.log.slice(0,25).map(x=>`<p>${esc(x)}</p>`).join('')||'<p>まだ何もない</p>',[{t:'閉じる',v:1}])};
 
