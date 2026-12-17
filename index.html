@@ -761,7 +761,7 @@ function newPlayer(id,name,cls,human){
 }
 function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};for(const k in d)if(p[k]===undefined)p[k]=d[k];for(const k in EQUIP)if(p.eq[k]===undefined)p.eq[k]=-1;return p}
 const eqv=(p,s)=>p.eq[s]>=0?EQUIP[s].l[p.eq[s]][1]:0;
-const DK=p=>p.dark>0?DFORM[p.dform||'demon'].mul:1,CU=p=>p.curse>0?.7:1;
+const DK=p=>p.dark>0?DFORM[p.dform||'demon'].mul+(p.dbonus||0):1,CU=p=>p.curse>0?.7:1;
 const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A'))*DK(p)),SPD=p=>p.sp+eqv(p,'R'),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0);
@@ -2314,16 +2314,43 @@ const DFORM={
 const dkF=p=>p&&p.dark>0?(p.dform||'demon'):false;
 const DPW={tax:['税金がっぽり','ライバル全員から所持金の8%を取り立てる'],tax4:['ちょっと税金','ライバル全員から所持金の4%をいただく'],black:['マスを真っ黒に','まわり2マス以内を1週間「呪いマス」に'],tackle:['道連れタックル','ライバル1人を引き寄せて強制バトル'],curse:['ショボショボ呪い','ライバル1人の攻撃と魔力を3ターン3割ダウン'],glue:['ネバネバ足止め','ライバル1人の次のルーレットを1〜2に'],rob:['ぶんどり','ライバル1人から所持金の15%を奪う'],luck:['招き猫','足元からお金がわいてくる']};
 function pickForm(r,gap){return gap>=3000?'demon':r<.55?pick(['witch','bandit']):pick(['imp','cat'])}
+const dkBonus=V=>Math.min(1,Math.round(V/2000*10)/10),dkDice=V=>V>=2500?1:0;
+async function darkOffer(p,form){
+  const F=DFORM[form],tw=townsOf(p);
+  const iV=p.items.reduce((a,k)=>a+ITEMS[k].p,0),tV=tw.reduce((a,t)=>a+t.val,0),gV=Math.floor(p.gold/2);
+  const mk=(V)=>`→ 能力${(F.mul+dkBonus(V)).toFixed(1)}倍${F.dice+dkDice(V)?`・ルーレット+${F.dice+dkDice(V)}個`:''}`;
+  const O={items:iV,towns:tV,gold:gV,all:iV+tV+gV};
+  let c;
+  if(p.human){
+    mCls='darkT f-'+form;
+    c=await ask(`${F.n}に変身できる！`,`<div class="darkBig sm" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div><p>やみの力が「<b>代償</b>」を求めている…<br>差し出したものが多いほど強くなれる。差し出したものは<b>戻ってこない</b>よ。<br><small>そのままの強さ：${esc(F.d)}</small></p>`,[
+      {t:'アイテムを全部差し出す',v:'items',s:`${p.items.length}個（${iV}G分）${mk(iV)}`,dis:!p.items.length},
+      {t:'町を全部差し出す',v:'towns',s:`${tw.length}つ（価値${tV}G）${mk(tV)}`,dis:!tw.length},
+      {t:'所持金の半分を差し出す',v:'gold',s:`${gV}G ${mk(gV)}`,dis:!gV},
+      {t:'ぜんぶ差し出す！',v:'all',s:`アイテム・町・所持金半分（${O.all}G分）${mk(O.all)}`,dis:!O.all,main:true},
+      {t:'変身しない',v:'no',s:'今週は人間のままでがんばる'}]);
+  }else c=form==='demon'?'all':p.items.length>=3?'items':tw.length&&R()<.3?'towns':gV?'gold':'no';
+  if(c==='no'){log(`${p.name}はやみの力をことわった`);if(!p.human)toast(`${p.name}は変身をことわった`);return false}
+  const V=O[c],got=[];
+  if(c==='items'||c==='all'){if(p.items.length)got.push(`アイテム${p.items.length}個`);p.items=[]}
+  if(c==='towns'||c==='all'){if(tw.length)got.push(`町${tw.length}つ`);tw.forEach(t=>t.owner=null);renderNodes()}
+  if(c==='gold'||c==='all'){if(gV)got.push(`${gV}G`);p.gold-=gV}
+  p.dbonus=dkBonus(V);p.ddice=dkDice(V);
+  log(`${p.name}はやみの力に${got.join('・')||'何も'}を差し出した（能力+${Math.round(p.dbonus*100)}%${p.ddice?'・ルーレット+1':''}）`);
+  return true;
+}
 async function darkBegin(p,form='demon'){
+  p.dbonus=p.ddice=0;
+  if(!await darkOffer(p,form))return false;
   p.dark=7;p.dform=form;const F=DFORM[form];initTokens();render();
   log(`最下位の${p.name}が「${F.n}」になった！`);flash(F.col);if(form==='demon')shake();sfx('bad');
   if(S.players.some(o=>o.human)){
     mCls='darkT f-'+form;
-    await ask(`${F.n}に変身！`,`<div class="darkBig" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div><p><b>${esc(p.name)}</b>のくやしさが${form==='demon'?'大爆発！ 1位との差が大きすぎて、最強の<b>ムカムカ大魔王</b>に！':form==='witch'||form==='bandit'?'爆発！ 1週間、悪者になって暴れる！':'ちょっぴり爆発！ 1週間だけ、ちょっと有利な姿に！'}<br><small>・${esc(F.d)}<br>・対決で倒すと懸賞金！</small></p><p class="dkScale">${['imp','cat','witch','bandit','demon'].map(k=>`<span class="${k===form?'on':''}">${DFORM[k].sh}</span>`).join('<i>＜</i>')}</p>`,[{t:p.human?'暴れてやる！':'ひぇぇ…',v:1}]);
+    await ask(`${F.n}に変身！`,`<div class="darkBig" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div><p><b>${esc(p.name)}</b>のくやしさが${form==='demon'?'大爆発！ 1位との差が大きすぎて、最強の<b>ムカムカ大魔王</b>に！':form==='witch'||form==='bandit'?'爆発！ 1週間、悪者になって暴れる！':'ちょっぴり爆発！ 1週間だけ、ちょっと有利な姿に！'}<br><b>能力${(F.mul+(p.dbonus||0)).toFixed(1)}倍${F.dice+(p.ddice||0)?`・ルーレット+${F.dice+(p.ddice||0)}個`:''}</b><br><small>・${esc(F.d)}<br>・対決で倒すと懸賞金！</small></p><p class="dkScale">${['imp','cat','witch','bandit','demon'].map(k=>`<span class="${k===form?'on':''}">${DFORM[k].sh}</span>`).join('<i>＜</i>')}</p>`,[{t:p.human?'暴れてやる！':'ひぇぇ…',v:1}]);
   }
 }
 async function darkEnd(p,why){
-  const F=DFORM[p.dform||'demon'];p.dark=0;initTokens();render();log(`${p.name}は${F.n}から元に戻った（${why}）`);
+  const F=DFORM[p.dform||'demon'];p.dark=0;p.dbonus=p.ddice=0;initTokens();render();log(`${p.name}は${F.n}から元に戻った（${why}）`);
   await note(p,`${F.n}終了`,`${why}。${p.name}は元の姿に戻った。`);
 }
 async function darkPower(p){
@@ -2412,7 +2439,7 @@ function reach(start,n){
 }
 async function rollDice(p){
   const glue=p.glue;p.glue=false;
-  const k=glue?1:(p.shoe?2:1)+(p.dark>0?DFORM[p.dform||'demon'].dice:0);p.shoe=false;
+  const k=glue?1:(p.shoe?2:1)+(p.dark>0?DFORM[p.dform||'demon'].dice+(p.ddice||0):0);p.shoe=false;
   const html=(sum)=>`<div class="dice">${Array.from({length:k},(_,i)=>dieHtml(i)).join('')}</div><div><div class="who">${esc(p.name)}</div>${sum?`<span class="dsum">${sum}</span> マス進める！`:`ルーレット${glue?'（ネバネバで1〜2）':k>1?`（${k}個）`:''}`}</div>`;
   const spin=()=>{for(let i=0;i<k;i++){const c=$('die'+i)?.firstElementChild;if(c){c.style.transition='none';c.style.transform='';c.classList.add('rolling');c.style.animationDuration=(.38+i*.09)+'s'}}};
   if(!p.human){
