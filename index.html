@@ -2366,7 +2366,7 @@ async function endDay(){
   }
   for(const p of S.players)if(p.wanted>0){p.wanted--;if(!p.wanted)log(`${p.name}のお尋ね者がとけた`)}
   for(const p of S.players)if(p.dark>0){p.dark--;if(!p.dark)await darkEnd(p,'1週間がたった')}
-  if(S.day%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0)){
+  if(S.day>=13&&(S.day-13)%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0)){
     const rank=[...S.players].sort((a,b)=>assets(a)-assets(b)),low=rank[0],top=rank[rank.length-1];
     const r=assets(low)/Math.max(1,assets(top));
     if(r<.75&&(low.darkN||0)<2){low.darkN=(low.darkN||0)+1;await darkBegin(low,pickForm(r))}
