@@ -2445,6 +2445,8 @@ const HELP=`<p>CPU3人と、王国一の大富豪を目指すすごろくRPG！<
   <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>
   <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・不運・ワープのマス<br>・最下位は差に応じて変身！ 大差なら<b>ムカムカ大魔王</b>、僅差なら小悪魔や黒猫に</p>`;
 async function title(){
+  if(!TEST&&!title.pcOk&&(matchMedia('(pointer:coarse)').matches||innerWidth<900)){title.pcOk=1;
+    await ask('🖥️ PCで遊んでね','<p>ドタバタ王国すごろくは<b>PC専用</b>のゲームです。</p><p>パソコンのブラウザで同じURLを開くと、広いマップと全部の演出がちゃんと見られるよ。</p><p><small>スマホでも動きますが、絵が消えたり表示が崩れたりすることがあります。</small></p>',[{t:'それでも遊ぶ',v:1,main:true}])}
   $('ps').innerHTML='';$('tokL').innerHTML='';$('tok3').innerHTML='';camAll();for(const k in prevG)delete prevG[k];
   renderNodes();renderTop();setMsg('<div class="who">ドタバタ王国すごろく</div>');$('btns').innerHTML='';
   const sv=loadSave();
