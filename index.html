@@ -503,6 +503,8 @@ svg .chr *,svg .mon *{vector-effect:none}
 #plane{position:absolute;left:50%;top:56%;width:1000px;height:1400px;transform-origin:0 0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.8,.3,1)}
 #plane.follow{transition:transform .18s linear}
 #board{position:absolute;left:0;top:0;width:1000px;height:1400px}
+#decoL *{animation:none!important}
+#decoL .up{transform:scaleY(var(--k,1.556))}
 #board .waves,#board .surf,#board .cloud,#board .twk{animation:none!important}
 #mapW.drag #plane *{animation:none!important}
 #spr,#tok3{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
@@ -561,7 +563,7 @@ svg .chr *,svg .mon *{vector-effect:none}
     <div id="stage"><div id="plane">
     <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
       <defs><linearGradient id="pillarG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE082" stop-opacity=".95"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-      <g id="bgL"></g><g id="nodeL"></g><g id="cloudL"></g><g id="tokL"></g><g id="fxL"></g>
+      <g id="bgL"></g><g id="nodeL"></g><g id="decoL"></g><g id="cloudL"></g><g id="tokL"></g><g id="fxL"></g>
     </svg>
     <div id="spr"></div><div id="tok3"></div></div></div>
     <button id="camB">全体</button>
@@ -1098,19 +1100,20 @@ function drawBg(){
   $('cloudL').innerHTML=`<g class="cloud c1"><ellipse cx="0" cy="0" rx="22" ry="9" fill="#1e3a5f" opacity=".09"/><ellipse cx="14" cy="-4" rx="14" ry="7" fill="#1e3a5f" opacity=".09"/></g><g class="cloud c2"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#1e3a5f" opacity=".08"/></g>`;
 }
 function buildStatic(){
-  let h='',i=0;
+  let h='',i=0,D=[];
+  const dp=(x,y,vb,inner,o={})=>{const [vx,vy,vw,vh]=vb,sc=o.s||1;D.push([y,`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"><g class="up"><g transform="scale(${sc.toFixed(3)}) translate(0 ${-(vy+vh)})">${inner}</g></g></g>`])};
   const put=(x,y,kind)=>{
     const s=.8+seedR(i++)*.4;
-    if(kind==='tree')h+=sp(x,y,[-3.5,-5.5,7,8.5],tree(0,0,1,seedR(i)>.6),{s});
-    else if(kind==='pine')h+=sp(x,y,[-3.5,-5.5,7,8.5],tree(0,0,1,true),{s});
-    else if(kind==='snow')h+=sp(x,y,[-3.8,-6,7.6,8.8],seedR(i)>.35?snowPine():iceRock(),{s});
-    else if(kind==='palm')h+=sp(x,y,[-5,-9,10,11.6],palm(),{s});
-    else if(kind==='mount')h+=sp(x,y,[-6.5,-6.5,13,10],mount(0,0,1),{s});
-    else if(kind==='rock')h+=sp(x,y,[-3,-4,6,6.6],stalag(),{s});
-    else if(kind==='lava')h+=sp(x,y,[-4,-3.6,8,6.4],lavaRock(),{s});
-    else if(kind==='cactus')h+=sp(x,y,[-3.4,-6.6,6.8,9.6],cactus(),{s});
-    else if(kind==='pyr')h+=sp(x,y,[-9,-9,18,13.6],pyramid(),{s:s*.9});
-    else if(kind==='bones')h+=sp(x,y,[-4,-3.6,8,6.4],bones(),{s});
+    if(kind==='tree')dp(x,y,[-3.5,-5.5,7,8.5],tree(0,0,1,seedR(i)>.6),{s});
+    else if(kind==='pine')dp(x,y,[-3.5,-5.5,7,8.5],tree(0,0,1,true),{s});
+    else if(kind==='snow')dp(x,y,[-3.8,-6,7.6,8.8],seedR(i)>.35?snowPine():iceRock(),{s});
+    else if(kind==='palm')dp(x,y,[-5,-9,10,11.6],palm(),{s});
+    else if(kind==='mount')dp(x,y,[-6.5,-6.5,13,10],mount(0,0,1),{s});
+    else if(kind==='rock')dp(x,y,[-3,-4,6,6.6],stalag(),{s});
+    else if(kind==='lava')dp(x,y,[-4,-3.6,8,6.4],lavaRock(),{s});
+    else if(kind==='cactus')dp(x,y,[-3.4,-6.6,6.8,9.6],cactus(),{s});
+    else if(kind==='pyr')dp(x,y,[-9,-9,18,13.6],pyramid(),{s:s*.9});
+    else if(kind==='bones')dp(x,y,[-4,-3.6,8,6.4],bones(),{s});
   };
   for(const r of Object.keys(LAND_FILL))for(const [a,b,c,d] of LAND_FILL[r]){
     for(let gx=a*GS+GO;gx<=c*GS+GO;gx+=6.5)for(let gy=b*GS+GO;gy<=d*GS+GO;gy+=6.5){
@@ -1122,15 +1125,15 @@ function buildStatic(){
     }
   }
   // 火山・洞窟の入口・洞窟の岩
-  h+=sp(18.5*GS+GO,3.7*GS+GO,[-10,-11,20,15],volcanoArt(),{s:1.3});
-  h+=sp(25.5*GS+GO,6.2*GS+GO,[-9,-9,18,13.6],pyramid(),{s:2.2});h+=sp(25.5*GS+GO,10.8*GS+GO,[-9,-9,18,13.6],pyramid(),{s:1.5});
-  h+=sp(15*GS+GO,19.2*GS+GO,[-10,-11,20,15],volcanoArt(),{s:2});
+  dp(18.5*GS+GO,3.7*GS+GO,[-10,-11,20,15],volcanoArt(),{s:1.3});
+  dp(25.5*GS+GO,6.2*GS+GO,[-9,-9,18,13.6],pyramid(),{s:2.2});dp(25.5*GS+GO,10.8*GS+GO,[-9,-9,18,13.6],pyramid(),{s:1.5});
+  dp(15*GS+GO,19.2*GS+GO,[-10,-11,20,15],volcanoArt(),{s:2});
   for(const [k,nm] of Object.entries(CAVE_N)){
     const first=NODES.find(n=>n.reg==='cave'&&n.cave===k&&ADJ[n.id].some(j=>NODES[j].reg!=='cave'));
     if(first)h+=sp(first.x+(k==='volcano'?0:-6),first.y-5,[-10,-9,20,14],caveArch(),{s:.9,lbl:`<span class="lbl" style="color:#fff;-webkit-text-stroke-color:#3A2628">${nm}</span>`});
   }
-  for(const n of NODES)if(n.reg==='cave'){h+=sp(n.x-6,n.y-5,[-3,-4,6,6.6],stalag(),{s:.9})}
-  staticSpr=h;
+  for(const n of NODES)if(n.reg==='cave'){dp(n.x-6,n.y-5,[-3,-4,6,6.6],stalag(),{s:.9})}
+  staticSpr=h||' ';D.sort((u,v)=>u[0]-v[0]);$('decoL').innerHTML=D.map(d=>d[1]).join('');
 }
 const bgOf=n=>n.t==='boss'?4:REG[n.reg].bg;
 
@@ -1141,6 +1144,7 @@ function cam(x,y,z){if(camMode!=='all')document.documentElement.style.removeProp
   camLast=[x,y];
   const Z=z||camZoom();camZ=Z;
   document.documentElement.style.setProperty('--qz',Math.min(3.2,Math.max(1,.8/Z)).toFixed(2));
+  {const tl=camMode==='all'?28:50,kk=(1/Math.cos(tl*Math.PI/180)).toFixed(3);if(document.documentElement.style.getPropertyValue('--k')!==kk)document.documentElement.style.setProperty('--k',kk)}
   $('plane').style.transform=`scale(${Z}) rotateX(var(--tilt)) translate(${-x*SC}px,${-y*SC}px)`;
 }
 function camFit(ids){
