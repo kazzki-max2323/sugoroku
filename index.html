@@ -20,6 +20,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== 新システム ===== */
+.rare{font-style:normal;color:#F59E0B;-webkit-text-stroke:.6px #3A2628;margin-right:3px}
+.tierB{display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:0 6px;font-size:12px;font-weight:900;background:#fff;margin-bottom:2px}
+.tierB.t1{background:#e0f2fe}.tierB.t2{background:#fef3c7}.tierB.t3{background:#fde68a;box-shadow:0 0 8px #F59E0B}
 #mBtns button.sellB{background:#dcfce7}#mBtns button.robB{background:#fee2e2}
 .robH{display:flex;gap:8px;align-items:center}.robH p{margin:0}.robH svg{width:80px;height:80px;flex:none;animation:idle 1s ease-in-out infinite;transform-origin:50% 100%}
 .robH.sneak{justify-content:center;flex-direction:column}.robH.sneak svg{width:110px;height:110px;animation:sneak .5s ease-in-out infinite alternate}
@@ -594,21 +597,27 @@ const raf=f=>TEST?setTimeout(()=>f(performance.now()+1e6),0):requestAnimationFra
 // ===== ワールドマップ =====
 // C城 T町 B戦闘 I宝箱 G金 E事件 S店 H泉 -道 =橋 K洞窟の魔物 X秘宝 Z洞窟の主 Lくじ U不運 Wワープ
 const WORLD=[
-'...XK-TBGBLBIBT......',
-'...K..B.......S......',
-'...Z..H.......B......',
-'......LBT-B-TBG......',
-'..........-..........',
-'.TBIBU.TBIEGBT..BGTBW',
-'.B...-.B..-..B..S...B',
-'.H...B=H..B..I==B.Z.I',
-'.T...G.B-ICG-B..HXK.T',
-'.B...T.L..-..H..I...G',
-'.I...B.SBGTUBS..SBWTB',
-'.UBTG-....=..........',
-'.-......GLBIT..BGT...',
-'.K......B...-==-.B...',
-'.KXKZ...TBSHW..IBE...'];
+'...XK-TBGBLBIBT...............',
+'...K..B.......S...............',
+'...Z..H.......B...............',
+'......LBT-B-TBG........TBGBSB.',
+'..........-............B....T.',
+'.TBIBU.TBIEGBT..BGTBW..E....B.',
+'.B...-.B..-..B..S...B..B....I.',
+'.H...B=H..B..I==B.Z.I..T....H.',
+'.T...G.B-SCS-B..HXK.T=-SBLBGB.',
+'.B...T.L..S..H..I...G..B....T.',
+'.I...B.SBGTUBS..SBWTB..I....B.',
+'.UBTG-....=............B....E.',
+'.-......GLBIT..BGT.....TBGBUS.',
+'.K......B...-==-.B..........K.',
+'.KXKZ...TBSHW..IBE.........ZX.',
+'...............=..............',
+'...............=..............',
+'...........TBGBSBLBT..........',
+'...........B.......B..........',
+'...........E.......IKXZ.......',
+'...........TBHBSBGBT..........'];
 const GS=15,GO=14;
 const CH={C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss',L:'lot',U:'unlucky',W:'warp'};
 const NODES=[],GRID={};
@@ -618,23 +627,26 @@ WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.')return;GRID[gx+','+
 const ADJ=NODES.map(()=>[]),EDGES=[];
 const link=(a,b)=>{ADJ[a].push(b);ADJ[b].push(a);EDGES.push([a,b])};
 for(const n of NODES){for(const [dx,dy] of [[1,0],[0,1]]){const m=GRID[(n.gx+dx)+','+(n.gy+dy)];if(m!==undefined)link(n.id,m)}}
-const MW=20*GS+GO*2,MH=(WORLD.length-1)*GS+GO*2;
+const MW=(WORLD[0].length-1)*GS+GO*2,MH=(WORLD.length-1)*GS+GO*2;
 function regionOf(n){
   if(n.t==='cbattle'||n.t==='ctreasure'||n.t==='boss')return 'cave';
+  if(n.gx>=21)return 'desert';
+  if(n.gy>=15)return 'dragon';
   if(n.gy<=3)return 'snow';
   if(n.gx<=5&&n.gy<=11)return 'forest';
   if(n.gy>=12)return 'island';
   if(n.gx>=16)return 'volcano';
   return 'plain';
 }
-function caveOf(n){return n.gy<=3?'snow':n.gx>=16?'volcano':'forest'}
+function caveOf(n){return n.gy>=15?'dragon':n.gx>=21?'pyramid':n.gy<=3?'snow':n.gx>=16?'volcano':'forest'}
 NODES.forEach(n=>{n.reg=regionOf(n);if(n.reg==='cave')n.cave=caveOf(n)});
-const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1}};
-const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞'};
+const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1}};
+const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞',pyramid:'砂のピラミッド',dragon:'竜の巣'};
+const CAVE_LV={pyramid:2,dragon:4};
 const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'},path:{n:'道',c:'#f3dca4'},cbattle:{n:'洞窟の魔物',c:'#7c3aed'},ctreasure:{n:'秘宝',c:'#fbbf24'},boss:{n:'洞窟の主',c:'#991b1b'},lot:{n:'くじ引き',c:'#f472b6'},unlucky:{n:'不運',c:'#64748b'},warp:{n:'ワープ',c:'#22d3ee'}};
 // [名前, 番人Lv, 価値, 絵]
-const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2]];
-{let k=0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>a.gy-b.gy||a.gx-b.gx))n.town=k++;}
+const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5]];
+{let k=0;const nw=n=>n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
 
 // ===== データ =====
 const CLASSES={
@@ -652,13 +664,16 @@ const jlv=(p,c)=>Math.min(3,Math.floor(((p.jw||{})[c]||0)/2));
 const canJob=(p,c)=>c!==p.cls&&(!CLASSES[c].adv||CLASSES[c].adv.reduce((s,b)=>s+jlv(p,b),0)>=4);
 const isMag=c=>c==='魔法使い'||c==='お天気博士';
 const EQUIP={
-  W:{k:'at',n:'武器',l:[['銅の剣',3,100],['鋼の剣',6,300],['炎の剣',10,700],['星の剣',16,1500]]},
-  S:{k:'df',n:'盾',l:[['木の盾',3,100],['鉄の盾',6,300],['光の盾',10,700],['竜の盾',15,1400]]},
-  M:{k:'mg',n:'杖',l:[['見習いの杖',4,150],['賢者の杖',8,450],['星詠みの杖',14,1100]]}
+  W:{k:'at',n:'武器',l:[['銅の剣',3,100],['鋼の剣',6,300],['炎の剣',10,700],['雷神の斧',13,1000],['星の剣',16,1500],['砂嵐の曲刀',20,2200],['竜殺しの大剣',26,3200]]},
+  S:{k:'df',n:'盾',l:[['木の盾',3,100],['鉄の盾',6,300],['光の盾',10,700],['竜の盾',15,1400],['蜃気楼の盾',19,2100],['竜鱗の大盾',24,3000]]},
+  A:{k:'df',n:'鎧',l:[['旅人の服',2,80],['革の鎧',4,220],['鎖かたびら',7,500],['騎士の鎧',11,1000],['砂漠の王鎧',15,1700],['竜鱗の鎧',20,2600]]},
+  M:{k:'mg',n:'杖',l:[['見習いの杖',4,150],['賢者の杖',8,450],['星詠みの杖',14,1100],['砂漠の王笏',18,1800],['竜眼の杖',24,2800]]},
+  R:{k:'sp',n:'指輪',l:[['風の指輪',1,120],['疾風の指輪',2,350],['迅雷の指輪',3,800],['竜の指輪',5,1600]]}
 };
+const EQ_CAP=[1,3,4,99],EQ_MIN=[0,0,1,2];
 // 魔法：攻撃（戦闘で「魔法」を選ぶと使う）・防御（「魔法防御」を選ぶと発動）
-const AMAG={fire:{n:'ポカポカ火の玉',p:120,m:1.3,c:'#ff7043',d:'魔法の威力1.3倍'},ice:{n:'ヒヤヒヤつらら針',p:260,m:1.45,c:'#7dd3fc',d:'威力1.45倍＋相手の素早さ-2'},bolt:{n:'ビリっと落雷',p:500,m:1.7,c:'#FFE082',d:'威力1.7倍'},star:{n:'ドカーン流星群',p:900,m:2.1,c:'#c084fc',d:'威力2.1倍・魔法防御されても半分通る'}};
-const DMAG={cotton:{n:'ふわふわ綿あめ壁',p:140,d:'魔法防御で、普通の攻撃も半分に'},mirror:{n:'ツルツル反射鏡',p:320,d:'魔法防御で、魔法を相手にはね返す'},song:{n:'ニコニコ回復の歌',p:450,d:'魔法防御するたびHPを25%回復'}};
+const AMAG={fire:{n:'ポカポカ火の玉',p:120,m:1.3,c:'#ff7043',d:'魔法の威力1.3倍'},ice:{n:'ヒヤヒヤつらら針',p:260,m:1.45,c:'#7dd3fc',d:'威力1.45倍＋相手の素早さ-2'},bolt:{n:'ビリっと落雷',p:500,m:1.7,c:'#FFE082',d:'威力1.7倍'},star:{n:'ドカーン流星群',p:900,m:2.1,c:'#c084fc',d:'威力2.1倍・魔法防御されても半分通る'},drag:{n:'ゴウゴウ竜の息吹',p:1600,m:2.5,c:'#f97316',d:'威力2.5倍の灼熱ブレス'}};
+const DMAG={cotton:{n:'ふわふわ綿あめ壁',p:140,d:'魔法防御で、普通の攻撃も半分に'},mirror:{n:'ツルツル反射鏡',p:320,d:'魔法防御で、魔法を相手にはね返す'},song:{n:'ニコニコ回復の歌',p:450,d:'魔法防御するたびHPを25%回復'},holy:{n:'キラキラ聖なる結界',p:1300,d:'魔法防御で、魔法はほぼ無効・普通の攻撃も6割カット'}};
 const SHOPK=['M','S','W','M','W','S'],SHOP_N={W:'武器屋',S:'防具屋',M:'魔法屋'};
 const ITEMS={
   heal:{n:'回復薬',p:40,d:'HPを30回復'},
@@ -671,10 +686,17 @@ const ITEMS={
   bliz:{n:'ヒエヒエ吹雪',p:180,d:'相手を1回休み＋HPを2割けずる',fm:1},
   tor:{n:'ハチャメチャ竜巻',p:200,d:'相手をどこかへ吹き飛ばす',fm:1},
   curse:{n:'ショボショボ呪い',p:220,d:'3ターン、相手の攻撃と魔力を3割ダウン',fm:1},
-  swap:{n:'ドロンと入れ替え',p:300,d:'自分と相手の場所を入れ替える',fm:1}
+  swap:{n:'ドロンと入れ替え',p:300,d:'自分と相手の場所を入れ替える',fm:1},
+  meteor:{n:'ズドーン隕石落とし',p:600,d:'相手のHPを半分にして1回休み',fm:1},
+  bomb:{n:'ばくだん',p:160,d:'相手に投げてHPを3割けずる',tg:1},
+  elixir:{n:'万能薬',p:220,d:'HP全回復＋呪い・ネバネバも治す'},
+  scroll:{n:'転移の巻物',p:180,d:'好きな町へワープ'}
 };
 const FMAG=Object.keys(ITEMS).filter(k=>ITEMS[k].fm);
-NODES.filter(n=>n.t==='shop').sort((a,b)=>a.gy-b.gy||a.gx-b.gx).forEach((n,i)=>n.shopK=SHOPK[i%6]);
+const SHOP_AT={'9,8':'W','11,8':'S','10,9':'M','14,1':'S','16,6':'W','7,10':'M','13,10':'W','16,10':'M','10,14':'S','27,3':'M','23,8':'W','28,12':'S','15,17':'M','15,20':'W'};
+const DIST=(()=>{const d=NODES.map(()=>1e9);d[0]=0;const q=[0];while(q.length){const a=q.shift();for(const b of ADJ[a])if(d[b]>d[a]+1){d[b]=d[a]+1;q.push(b)}}return d})();
+NODES.filter(n=>n.t==='shop').forEach(n=>{n.shopK=SHOP_AT[n.gx+','+n.gy]||'W';const d=DIST[n.id];n.tier=d<=3?0:d<=10?1:d<=20?2:3});
+const TIER_N=['王都の','街道の','辺境の','秘境の'];
 const MON=[['ぷるぷるゼリー','#7fd6ff'],['角ウサギ','#f0c79a'],['洞窟コウモリ','#7a6a9e'],['泥ゴーレム','#9b7b5a'],['森の大蛇','#5fae5f'],['骨の騎士','#d8d2c0'],['炎トカゲ','#ff7b4a'],['氷の魔女','#8fd8ff'],['闇の甲冑','#4a4060'],['古の竜','#d14a4a']];
 const SILLY=['へなちょこ勇者','おなかペコペコ','はなみず垂れ','まいご常習犯','ちくわ大明神','ねぼすけ','どろんこ王子','負け犬一号','ポンコツ','くしゃみ大魔王','すっとこどっこい','しょんぼり'];
 const STN={at:'攻撃力',df:'防御力',mg:'魔力',sp:'素早さ'};
@@ -687,19 +709,19 @@ const HL=new Map();let pickRes=null;
 
 function newPlayer(id,name,cls,human){
   const c=CLASSES[cls];
-  return {id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1},skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};
+  return {id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1,A:-1,R:-1},skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};
 }
-function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};for(const k in d)if(p[k]===undefined)p[k]=d[k];return p}
+function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};for(const k in d)if(p[k]===undefined)p[k]=d[k];for(const k in EQUIP)if(p.eq[k]===undefined)p.eq[k]=-1;return p}
 const eqv=(p,s)=>p.eq[s]>=0?EQUIP[s].l[p.eq[s]][1]:0;
 const DK=p=>p.dark>0?1.5:1,CU=p=>p.curse>0?.7:1;
-const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S'))*DK(p)),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
+const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A'))*DK(p)),SPD=p=>p.sp+eqv(p,'R'),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0);
 const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val,0)+eqWorth(p));
 const power=c=>(c.at+c.df+c.mg*.6+c.maxHp/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
-const tName=n=>n.t==='shop'?SHOP_N[n.shopK]:TYPES[n.t].n;
+const tName=n=>n.t==='shop'?TIER_N[n.tier]+SHOP_N[n.shopK]:TYPES[n.t].n;
 const spaceName=n=>n.t==='town'?S.towns[n.town].n:n.t==='castle'?'王様の城':(n.reg==='cave'?CAVE_N[n.cave]:REG[n.reg].n)+'の'+tName(n)+(n.t==='shop'?'':'マス');
 
 function monster(L,suffix=''){
@@ -1002,6 +1024,9 @@ tileSvg=function(n){
 function palm(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2.4" ry=".8" fill="#0002" stroke="none"/><path d="M-.4 2.2q-.6-4 .8-7h.8q-1.2 3-.4 7z" fill="#a0612b"/><g class="sway"><path d="M.6-5q-3-1.6-4.6.6 2.2-.6 4.6-.2zM.6-5q3-1.6 4.6.6-2.2-.6-4.6-.2zM.6-5q-1-3-3.4-3.2 1.8 1.2 3 3.4zM.6-5q1.4-3 3.8-2.6-2 .8-3.4 2.8z" fill="#43a047"/></g><circle cx=".2" cy="-4.6" r=".5" fill="#7a4a22"/></g>`}
 function snowPine(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2.6" ry=".8" fill="#0001" stroke="none"/><rect x="-.4" y=".4" width=".8" height="1.8" fill="#7a4a22"/><path d="M0-5.4l2.8 3.6H1.4l2.2 2.8h-7.2l2.2-2.8h-1.4z" fill="#2e7d32"/><path d="M0-5.4l1.4 1.8-1.4-.6-1.4.6zM-2.2-1.8h4.4l-.6.8-1.6-.4-1.6.4z" fill="#fff" stroke="none"/></g>`}
 function volcanoArt(){return `<g ${INKS} stroke-width=".45"><path d="M-9 3l6-9h6l6 9z" fill="#5d4037"/><path d="M-3-6h6l-1 1.6-1.6-.8-1 1.4-1.2-1.2-1.2.6z" fill="#ff7043"/><path d="M-1.2-4.4q-1 3-3 6M1.4-4.6q.6 3 2.6 5.6" stroke="#ff7043" stroke-width=".7" fill="none"/><g class="smk"><circle cx="0" cy="-8" r="1.8" fill="#9e9e9e" stroke="none"/><circle cx="1" cy="-8" r="1.4" fill="#bdbdbd" stroke="none"/></g></g>`}
+function cactus(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2" ry=".7" fill="#0002" stroke="none"/><path d="M-.8 2.2V-4.6q0-1 .8-1t.8 1v6.8z" fill="#4d9a4a"/><path d="M-.8-1H-2q-.8 0-.8-.8V-3q0-.6.6-.6t.6.6v1.2h.8M.8-.2H2q.8 0 .8-.8v-1.6q0-.6-.6-.6t-.6.6V-1H.8" fill="#4d9a4a"/><path d="M0-4.4v5.8" stroke="#7cc06f" stroke-width=".3"/><circle cx="0" cy="-5.6" r=".5" fill="#f472b6" stroke-width=".2"/></g>`}
+function pyramid(){return `<g ${INKS} stroke-width=".45"><ellipse cy="3" rx="9" ry="1.6" fill="#0002" stroke="none"/><path d="M-8 3L0-8 8 3z" fill="#e9c46a"/><path d="M0-8L8 3H2z" fill="#c9a04a"/><path d="M-5.6-.6h7M-3.2-4h4.4" stroke="#b08850" stroke-width=".3"/><path d="M-1 3v-2.6h2V3z" fill="#5b4636"/></g>`}
+function bones(){return `<g ${INKS} stroke-width=".35"><path d="M-3 1.8q3-6 6 0" fill="none" stroke="#f4efe1" stroke-width="1.1"/><path d="M-3 1.8q3-6 6 0" fill="none" stroke-width=".25"/><path d="M-1.6-.8l-.8-1.6M0-1.4v-1.8M1.6-.8l.8-1.6" stroke="#f4efe1" stroke-width=".7"/><circle cx="3.4" cy="1.6" r=".9" fill="#f4efe1"/></g>`}
 function lavaRock(){return `<g ${INKS} stroke-width=".35"><path d="M-3.4 2.2l.8-3.4 2-1.6 2.4.6 1.6 2.4-.4 2z" fill="#4e342e"/><path d="M-1.6-.8l1 1.2 1.4-.6M.6 1.2l1-1" stroke="#ff7043" stroke-width=".5" fill="none"/></g>`}
 function iceRock(){return `<g ${INKS} stroke-width=".35"><path d="M-3.4 2l1-5 2 2 1.6-4 2.2 7z" fill="#bfe9ff"/><path d="M-.4-1l1.6-4 .6 3z" fill="#fff" stroke="none"/></g>`}
 function stalag(){return `<g ${INKS} stroke-width=".35"><path d="M-2.4 2.4l1.2-6 1.2 6zM0 2.4l1.4-4.4 1.4 4.4z" fill="#6b5b95"/><circle cx="1.4" cy="-.4" r=".5" fill="#64ffda" class="glow" stroke="none"/></g>`}
@@ -1009,7 +1034,7 @@ function caveArch(name){return `<g ${INKS} stroke-width=".5"><path d="M-9 4q0-12
 const near=(x,y,d)=>NODES.some(n=>(n.x-x)**2+(n.y-y)**2<d*d);
 const nearEdge=(x,y,d)=>EDGES.some(([a,b])=>{const A=NODES[a],B=NODES[b],vx=B.x-A.x,vy=B.y-A.y,t=Math.max(0,Math.min(1,((x-A.x)*vx+(y-A.y)*vy)/(vx*vx+vy*vy)));return (A.x+vx*t-x)**2+(A.y+vy*t-y)**2<d*d});
 // 各地方の陸地（ノードの周り＋内側の埋め）
-const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]]};
+const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]],desert:[[21.6,2.4,29,13.6],[26.4,12.4,29,14.6]],dragon:[[10.4,16.4,19.6,20.6],[19.4,18.4,22.6,19.6]]};
 let DECOR=[];
 function seedR(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function drawBg(){
@@ -1017,11 +1042,11 @@ function drawBg(){
   let h=`<defs><pattern id="wv" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M1 4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".5" fill="none" opacity=".75"/><path d="M9 7.4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none" opacity=".5"/></pattern>
   <pattern id="grs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 3.4l.4-1 .4 1M4 5.6l.3-.8.3.8" stroke="#0002" stroke-width=".3" fill="none"/></pattern></defs>`;
   h+=`<rect x="-200" y="-200" width="${MW+400}" height="${MH+400}" fill="#3b82c4"/><rect class="waves" x="-200" y="-200" width="${MW+420}" height="${MH+420}" fill="url(#wv)"/>`;
-  const regs=['island','plain','forest','volcano','snow'];
+  const regs=['island','plain','forest','volcano','snow','desert','dragon'];
   const X=g=>g*GS+GO;
   for(const pass of [0,1,2]){
     for(const r of regs){
-      const col=pass===0?'#7cc4ef':pass===1?(r==='snow'?'#dfe9ee':r==='volcano'?'#5d4037':'#f3e2ad'):REG[r].g;
+      const col=pass===0?'#7cc4ef':pass===1?(r==='snow'?'#dfe9ee':r==='volcano'||r==='dragon'?'#5d4037':r==='desert'?'#d9b26a':'#f3e2ad'):REG[r].g;
       const pad=pass===0?12:pass===1?10:8.6;
       for(const n of NODES)if((n.reg===r||(n.reg==='cave'&&n.cave===r)||(r==='plain'&&n.bridge&&false))&&!n.bridge)h+=`<circle cx="${n.x}" cy="${n.y}" r="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
       for(const [a,b,c,d] of LAND_FILL[r]||[])h+=`<rect x="${X(a)-pad+8.6}" y="${X(b)-pad+8.6}" width="${(c-a)*GS+2*(pad-8.6)}" height="${(d-b)*GS+2*(pad-8.6)}" rx="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
@@ -1035,7 +1060,7 @@ function drawBg(){
     h+=br?`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="5.4"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#a0612b" stroke-width="4.2"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="4.2" stroke-dasharray=".4 1.6"/>`
       :`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#2a2340':'#b08850'}" stroke-width="4.4" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#6b5b95':'#f3dca4'}" stroke-width="3.2" stroke-linecap="round"/>`}
   // 地方の名前（地面に書く）
-  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
+  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218],['砂の王国',X(25.5),X(2.2)],['竜の島',X(15),X(16.4)]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
   $('bgL').innerHTML=h;
   $('cloudL').innerHTML=`<g class="cloud c1"><ellipse cx="0" cy="0" rx="22" ry="9" fill="#1e3a5f" opacity=".09"/><ellipse cx="14" cy="-4" rx="14" ry="7" fill="#1e3a5f" opacity=".09"/></g><g class="cloud c2"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#1e3a5f" opacity=".08"/></g>`;
 }
@@ -1050,18 +1075,23 @@ function buildStatic(){
     else if(kind==='mount')h+=sp(x,y,[-6.5,-6.5,13,10],mount(0,0,1),{s});
     else if(kind==='rock')h+=sp(x,y,[-3,-4,6,6.6],stalag(),{s});
     else if(kind==='lava')h+=sp(x,y,[-4,-3.6,8,6.4],lavaRock(),{s});
+    else if(kind==='cactus')h+=sp(x,y,[-3.4,-6.6,6.8,9.6],cactus(),{s});
+    else if(kind==='pyr')h+=sp(x,y,[-9,-9,18,13.6],pyramid(),{s:s*.9});
+    else if(kind==='bones')h+=sp(x,y,[-4,-3.6,8,6.4],bones(),{s});
   };
   for(const r of Object.keys(LAND_FILL))for(const [a,b,c,d] of LAND_FILL[r]){
     for(let gx=a*GS+GO;gx<=c*GS+GO;gx+=6.5)for(let gy=b*GS+GO;gy<=d*GS+GO;gy+=6.5){
       const x=gx+(seedR(gx*3+gy)-.5)*4,y=gy+(seedR(gx+gy*7)-.5)*4;
       if(near(x,y,7.5)||nearEdge(x,y,4.4))continue;
       const k=seedR(x*13+y*17);
-      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3}[r];if(k>dens)continue;
-      put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):'palm');
+      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3,desert:.22,dragon:.5}[r];if(k>dens)continue;
+      put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):r==='desert'?(k<.05?'pyr':'cactus'):r==='dragon'?(k<.1?'bones':k<.2?'lava':k<.3?'mount':'pine'):'palm');
     }
   }
   // 火山・洞窟の入口・洞窟の岩
   h+=sp(18.5*GS+GO,3.7*GS+GO,[-10,-11,20,15],volcanoArt(),{s:1.3});
+  h+=sp(25.5*GS+GO,6.2*GS+GO,[-9,-9,18,13.6],pyramid(),{s:2.2});h+=sp(25.5*GS+GO,10.8*GS+GO,[-9,-9,18,13.6],pyramid(),{s:1.5});
+  h+=sp(15*GS+GO,19.2*GS+GO,[-10,-11,20,15],volcanoArt(),{s:2});
   for(const [k,nm] of Object.entries(CAVE_N)){
     const first=NODES.find(n=>n.reg==='cave'&&n.cave===k&&ADJ[n.id].some(j=>NODES[j].reg!=='cave'));
     if(first)h+=sp(first.x+(k==='volcano'?0:-6),first.y-5,[-10,-9,20,14],caveArch(),{s:.9,lbl:`<span class="lbl" style="color:#fff;-webkit-text-stroke-color:#3A2628">${nm}</span>`});
@@ -1178,7 +1208,7 @@ function renderPlayers(){
     el.innerHTML=`<div class="top"><div class="av" style="--pcol:${p.dark>0?'#c4b5fd':shade(p.col,.7)}">${charFace(p.cls,p.col,p.dark>0)}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}・${p.cls}</div></div></div>
       <div class="hp${r<.35?' low':''}"><i style="width:${Math.round(r*100)}%"></i></div>
       <div class="g">${p.gold}G</div>
-      <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${p.sp}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
+      <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${SPD(p)}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
       ${p.human?'<span class="you">YOU</span>':''}${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:p.dark>0?`<span class="tag dk">大魔王${p.dark}</span>`:p.wanted>0?`<span class="tag wt">お尋ね者</span>`:p.curse>0?`<span class="tag cu">呪い${p.curse}</span>`:p.glue?'<span class="tag gl">ネバネバ</span>':''}`;
     if(prevG[p.id]!==undefined&&prevG[p.id]!==p.gold){
       const d=p.gold-prevG[p.id],s=document.createElement('span');
@@ -1193,7 +1223,7 @@ function showDetail(id){
   const eq=Object.entries(EQUIP).map(([s,E])=>`<span>${E.n}：${p.eq[s]>=0?esc(E.l[p.eq[s]][0])+`（${STN[E.k].slice(0,1)}+${E.l[p.eq[s]][1]}）`:'なし'}</span>`).join('');
   const it=p.items.length?p.items.map(k=>`<span>${ITEMS[k].n}</span>`).join(''):'<small>なし</small>';
   const tw=townsOf(p);const twH=tw.length?tw.map(t=>`<span>${esc(t.n)} ${t.val}G</span>`).join(''):'<small>まだ無い</small>';
-  const st=[['攻撃',p.at,AT(p)],['防御',p.df,DF(p)],['魔力',p.mg,MG(p)],['素早さ',p.sp,p.sp]].map(([l,b,v])=>`<div><small>${l}</small>${v}${v>b?`<em> +${v-b}</em>`:''}</div>`).join('');
+  const st=[['攻撃',p.at,AT(p)],['防御',p.df,DF(p)],['魔力',p.mg,MG(p)],['素早さ',p.sp,SPD(p)]].map(([l,b,v])=>`<div><small>${l}</small>${v}${v>b?`<em> +${v-b}</em>`:''}</div>`).join('');
   const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)).indexOf(p)+1;
   const state=[p.ko?`ダウン中（あと${p.skip}回休み）`:p.skip>0?`お休み（あと${p.skip}回）`:'',p.dark>0?`ムカムカ大魔王（あと${p.dark}日）`:'',p.wanted>0?`お尋ね者（あと${p.wanted}日・懸賞金${bounty(p)}G）`:'',p.curse>0?`呪い（あと${p.curse}ターン）`:'',p.glue?'ネバネバ':'',p.shoe?'俊足の靴':''].filter(x=>x).join('・')||'元気';
   $('pdBox').innerHTML=`<div class="pdH" style="background:${p.col}"><div class="pic">${charSvg(p.cls,p.col,p.ko?'ko':'idle',p.dark>0)}</div><div><h3>${esc(p.name)}</h3><div class="sub">${p.cls} ${jobStars(p,p.cls)} ・ Lv${p.lv}${p.human?' ・ あなた':' ・ CPU'}${p.name!==p.orig?`<br>本当の名前：${esc(p.orig)}`:''}</div></div></div>
@@ -1301,7 +1331,7 @@ function koFx(side){
   f.appendChild(st);
 }
 
-function fighter(p){return {ref:p,name:p.name,hp:p.hp,maxHp:p.maxHp,at:AT(p),df:DF(p),mg:MG(p),sp:Math.round(p.sp*DK(p)),human:p.human,col:p.col,cls:p.cls,lv:p.lv,dark:p.dark>0,am:p.am,dm:p.dm,iron:0,skUsed:false}}
+function fighter(p){return {ref:p,name:p.name,hp:p.hp,maxHp:p.maxHp,at:AT(p),df:DF(p),mg:MG(p),sp:Math.round(SPD(p)*DK(p)),human:p.human,col:p.col,cls:p.cls,lv:p.lv,dark:p.dark>0,am:p.am,dm:p.dm,iron:0,skUsed:false}}
 function plate(c){return `${esc(c.name)} <small>Lv${c.lv}</small><div class="hp${c.hp/c.maxHp<.35?' low':''}"><i style="width:${c.hp/c.maxHp*100}%"></i></div><small>HP ${c.hp} / ${c.maxHp}</small>`}
 function bUpdate(A,B){$('plA').innerHTML=plate(A);$('plB').innerHTML=plate(B)}
 function bMsg(m){$('bMsg').innerHTML=m}
@@ -1637,7 +1667,7 @@ async function land(p){
     case 'gold':{const g=ri(40,120)+S.day*5;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#F59E0B');await note(p,'お金マス',`${g}Gを手に入れた！`);break}
     case 'item':{
       if(p.items.length>=6){p.gold+=60;await note(p,'宝箱','持ち物がいっぱい…中の60Gだけもらった。');break}
-      const k=wpick({heal:5,full:2,shoe:3,wing:2,sleep:2,glove:2});p.items.push(k);
+      const k=wpick({heal:5,full:2,shoe:3,wing:2,sleep:2,glove:2,bomb:2,scroll:1,elixir:n.reg==='desert'||n.reg==='dragon'?3:.5});p.items.push(k);
       floatText(n.x,n.y-5,ITEMS[k].n,'#fff');
       await note(p,'宝箱',`「${ITEMS[k].n}」を手に入れた！`);break;
     }
@@ -1648,14 +1678,14 @@ async function land(p){
     }
     case 'path':log(`${p.name}は${n.bridge?'橋':'道'}でひと休み`);if(!p.human)await sleep(300);break;
     case 'cbattle':{
-      const L=Math.max(1,Math.round(p.lv+S.day/10+REG.cave.lv+ri(0,2))),m=monster(L);m.gold=Math.round(m.gold*1.7);m.exp=Math.round(m.exp*1.5);
+      const L=Math.max(1,Math.round(p.lv+S.day/10+REG.cave.lv+(CAVE_LV[n.cave]||0)+ri(0,2))),m=monster(L);m.gold=Math.round(m.gold*1.7);m.exp=Math.round(m.exp*1.5);
       await fightMonster(p,m,{title:`${CAVE_N[n.cave]}の魔物 ${m.name}（Lv${m.lv}）！`});break;
     }
     case 'ctreasure':{
       const r=R();
       if(r<.3&&p.items.length<6){const k=pick(['full','glove','sleep','shoe']);p.items.push(k);floatText(n.x,n.y-5,ITEMS[k].n,'#FFE082');await note(p,'秘宝！',`洞窟の奥で「${ITEMS[k].n}」を見つけた！`);break}
       if(r<.5){const sl=pick(Object.keys(EQUIP)),nx=Math.min(EQUIP[sl].l.length-1,p.eq[sl]+1);if(nx>p.eq[sl]){p.eq[sl]=nx;await note(p,'秘宝！',`伝説の装備「${EQUIP[sl].l[nx][0]}」を見つけて装備した！`);break}}
-      const g=ri(250,550)+S.day*12;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#FFE082');await note(p,'秘宝！',`古い宝箱に${g}Gが入っていた！`);break;
+      const g=ri(250,550)+S.day*12+(CAVE_LV[n.cave]||0)*200;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#FFE082');await note(p,'秘宝！',`古い宝箱に${g}Gが入っていた！`);break;
     }
     case 'boss':{
       S.boss=S.boss||{};
@@ -1677,8 +1707,8 @@ async function land(p){
   await qHook(p,'land');
 }
 function bossMon(p,n){
-  const L=p.lv+5+Math.floor(S.day/6),m=monster(L,'');
-  const D={forest:[4,'大樹の大蛇','#3f8f3f'],snow:[7,'氷雪の女王','#7dd3fc'],volcano:[9,'溶岩竜','#ff5722']}[n.cave];
+  const L=p.lv+5+(CAVE_LV[n.cave]||0)+Math.floor(S.day/6),m=monster(L,'');
+  const D={forest:[4,'大樹の大蛇','#3f8f3f'],snow:[7,'氷雪の女王','#7dd3fc'],volcano:[9,'溶岩竜','#ff5722'],pyramid:[5,'ファラオの亡霊','#e0c070'],dragon:[9,'古竜王','#7c3aed']}[n.cave];
   m.tier=D[0];m.name=D[1];m.col=D[2];m.hp=m.maxHp=Math.round(m.maxHp*1.4);m.exp*=2;m.gold=Math.round(m.gold*1.5);m.boss=true;return m;
 }
 async function townSpace(p,t){
@@ -1717,7 +1747,7 @@ async function shop(p){
     const opts=[];
     for(const [s,E] of Object.entries(EQUIP)){
       const cur=p.eq[s],refund=cur>=0?E.l[cur][2]/2:0,base=s==='W'?AT(p):s==='S'?DF(p):MG(p),now=eqv(p,s);
-      E.l.forEach(([n,v,pr],i)=>{if(i>cur)opts.push({html:`<span class="shopRow">${esc(n)}　${STN[E.k].slice(0,1)} ${base}⇒<b>${base-now+v}</b>　${pr}G</span>`,v:{s,i},s:refund?`下取りで実質${pr-refund}G`:EQUIP[s].n,dis:p.gold<pr-refund})});
+      E.l.forEach(([n,v,pr],i)=>{if(i>cur)opts.push({html:`<span class="shopRow">${esc(n)}　${{at:"攻",df:"防",mg:"魔",sp:"速"}[E.k]} ${base}⇒<b>${base-now+v}</b>　${pr}G</span>`,v:{s,i},s:refund?`下取りで実質${pr-refund}G`:EQUIP[s].n,dis:p.gold<pr-refund})});
     }
     for(const [k,it] of Object.entries(ITEMS))opts.push({t:`${it.n}　${it.p}G`,v:{k},s:it.d,dis:p.gold<it.p||p.items.length>=6});
     opts.push({t:'店を出る',v:null,main:true});
@@ -1735,6 +1765,11 @@ async function useItem(p,idx,target){
   const k=p.items[idx];
   if(k==='heal'||k==='full'){p.items.splice(idx,1);const h=k==='heal'?30:p.maxHp;p.hp=Math.min(p.maxHp,p.hp+h);log(`${p.name}は${ITEMS[k].n}を使った`);render();const n=NODES[p.node];floatText(n.x,n.y-5,'回復！','#10B981');if(!p.human){toast(`${p.name}が${ITEMS[k].n}を使った`);await sleep(600)}return}
   if(k==='shoe'){p.items.splice(idx,1);p.shoe=true;log(`${p.name}は俊足の靴をはいた`);if(!p.human){toast(`${p.name}が俊足の靴を使った`);await sleep(600)}return}
+  if(k==='elixir'){p.items.splice(idx,1);p.hp=p.maxHp;p.curse=0;p.glue=false;log(`${p.name}は万能薬を使った`);render();const n=NODES[p.node];floatText(n.x,n.y-5,'全快！','#10B981');if(!p.human){toast(`${p.name}が万能薬を使った`);await sleep(600)}return}
+  if(k==='scroll'){
+    const ts=S.towns.map(t=>NODES[t.node]);
+    const d=p.human?await ask('転移の巻物','<p>どの町へワープする？</p>',ts.map(n=>({t:S.towns[n.town].n,v:n,s:S.towns[n.town].owner===p.id?'自分の町':S.towns[n.town].owner!==null?S.players[S.towns[n.town].owner].name+'の町':'未占領'})).concat([{t:'やめる',v:null}])):pick(ts.filter(n=>S.towns[n.town].owner!==p.id));
+    if(!d)return;p.items.splice(idx,1);flash('#c084fc');dust(NODES[p.node].x,NODES[p.node].y);p.node=d.id;render();dust(d.x,d.y);log(`${p.name}は転移の巻物で${S.towns[d.town].n}へ`);if(!p.human){toast(`${p.name}が${S.towns[d.town].n}へワープ`);await sleep(600)}return 'warp'}
   if(k==='wing'){p.items.splice(idx,1);p.node=0;log(`${p.name}は帰還の羽で城へ戻った`);flash('#fff');render();if(!p.human){toast(`${p.name}が城へワープ`);await sleep(600)}return 'warp'}
   const rivals=S.players.filter(o=>o!==p&&!o.ko&&(k!=='glove'||o.items.length));
   if(!rivals.length){if(p.human)await ask(ITEMS[k].n,'<p>使える相手がいない…</p>',[{t:'OK',v:1}]);return}
@@ -1742,15 +1777,17 @@ async function useItem(p,idx,target){
   if(!o)return;
   p.items.splice(idx,1);
   if(k==='sleep'){o.skip=Math.max(o.skip,1);await note(p,'眠りの札',`${o.name}を眠らせた！ 次のターンは休み。`);if(o.human&&!p.human)await ask('眠らされた！',`<p>${esc(p.name)}の眠りの札で、次のターンは休み…</p>`,[{t:'ぐぬぬ',v:1}])}
-  if(ITEMS[k].fm){
+  if(ITEMS[k].fm||ITEMS[k].tg){
     const it=ITEMS[k];
-    const col={glue:'#a3e635',bliz:'#7dd3fc',tor:'#22d3ee',curse:'#7c3aed',swap:'#f472b6'}[k];
+    const col={glue:'#a3e635',bliz:'#7dd3fc',tor:'#22d3ee',curse:'#7c3aed',swap:'#f472b6',meteor:'#f97316',bomb:'#3A2628'}[k];
     await fieldFx(p,o,col,it.n);
     let m='';
     if(k==='glue'){o.glue=true;m=`${o.name}の足がネバネバ！ 次のルーレットは1〜2しか出ない。`}
     if(k==='bliz'){o.skip=Math.max(o.skip,1);const h=Math.min(o.hp-1,Math.round(o.maxHp*.2));o.hp-=h;m=`${o.name}がカチコチに凍った！ 1回休み＆HP${h}ダウン。`}
     if(k==='tor'){const d=pick(NODES.filter(x=>x.reg!=='cave'&&x.id!==o.node&&x.t!=='castle'));o.node=d.id;render();dust(d.x,d.y);m=`${o.name}は「${spaceName(d)}」まで吹き飛ばされた！`}
     if(k==='curse'){o.curse=3;m=`${o.name}はショボショボの呪い！ 3ターン攻撃と魔力が3割ダウン。`}
+    if(k==='meteor'){const h=Math.floor(o.hp/2);o.hp-=h;o.skip=Math.max(o.skip,1);shake();m=`空から隕石がズドーン！ ${o.name}のHPが${h}へって1回休み！`}
+    if(k==='bomb'){const h=Math.min(o.hp-1,Math.round(o.maxHp*.3));o.hp-=h;shake();m=`ドッカーン！ ${o.name}のHPが${h}へった！`}
     if(k==='swap'){[p.node,o.node]=[o.node,p.node];render();m=`${p.name}と${o.name}の場所が入れ替わった！`}
     log(`${p.name}が${o.name}に${it.n}を使った`);render();
     await note(p,it.n,m);
@@ -1771,7 +1808,7 @@ async function humanField(p){
   }
 }
 async function cpuMagic(p){
-  const fm=p.items.map((k,i)=>[k,i]).filter(([k])=>ITEMS[k].fm);if(!fm.length||R()>.6)return;
+  const fm=p.items.map((k,i)=>[k,i]).filter(([k])=>ITEMS[k].fm||ITEMS[k].tg);if(!fm.length||R()>.6)return;
   const rivals=S.players.filter(o=>o!==p&&!o.ko);if(!rivals.length)return;
   const leader=rivals.reduce((a,b)=>assets(a)>assets(b)?a:b);
   const [k,i]=pick(fm);
@@ -1781,7 +1818,8 @@ async function cpuMagic(p){
 async function cpuField(p){
   const has=k=>p.items.indexOf(k);
   if(p.hp<p.maxHp*.45){
-    if(has('full')>=0)await useItem(p,has('full'));
+    if(has('elixir')>=0)await useItem(p,has('elixir'));
+    else if(has('full')>=0)await useItem(p,has('full'));
     else if(has('heal')>=0)await useItem(p,has('heal'));
     else if(p.hp<p.maxHp*.3&&has('wing')>=0)return await useItem(p,has('wing'));
   }
@@ -1799,7 +1837,7 @@ async function cpuField(p){
 function kingSvg(mood){
   return `<svg viewBox="0 0 64 64" class="cs"><g stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="59.4" rx="15" ry="3" fill="#0003" stroke="none"/><path d="M14 58q0-20 18-22t18 22z" fill="#E11D48"/><path d="M14 58q4-14 10-18l2 18zM50 58q-4-14-10-18l-2 18z" fill="#fff"/><g fill="${INK}" stroke="none"><circle cx="18" cy="52" r=".9"/><circle cx="46" cy="52" r=".9"/></g><circle cx="32" cy="24" r="13" fill="${SK}"/><path d="M19 27q2 14 13 14t13-14q-4 4-13 4t-13-4z" fill="#f5f5f5"/><path d="M26 30q6-3 12 0" fill="none" stroke="#e0e0e0" stroke-width="2.4"/>${face(32,22,mood||'idle')}<path d="M20 13l-1-9 6 5 7-7 7 7 6-5-1 9z" fill="#FFD54F"/><path d="M20 13h24v3.4H20z" fill="#F59E0B"/><circle cx="32" cy="8" r="2" fill="#E11D48"/><circle cx="25" cy="10" r="1.1" fill="#2f80ed" stroke-width=".7"/><circle cx="39" cy="10" r="1.1" fill="#10B981" stroke-width=".7"/><g class="wpn"><path d="M52 58V30" stroke-width="3.4"/><path d="M52 58V30" stroke="#FFD54F" stroke-width="1.6"/><circle cx="52" cy="27" r="3.6" fill="#E11D48"/></g></g></svg>`;
 }
-const QREG=['plain','forest','snow','volcano','island'];
+const QREG=['plain','forest','snow','volcano','island','desert'];
 function qText(q){
   if(!q)return '';
   if(q.t==='hunt')return `${REG[q.reg].n}で魔物を${q.need}匹たおせ`;
@@ -1909,21 +1947,13 @@ async function jobWin(p){
 // --- お店 ---
 const disc=(p,kind)=>(p.cls==='行商人'?.9:1)*(kind==='M'&&p.cls==='お天気博士'?.8:1);
 const pr=(p,base,kind)=>Math.round(base*disc(p,kind));
-function shopGoods(p,kind){
-  const basicIt=kind==='W'?['heal','full','shoe','wing']:kind==='S'?['heal','full','shoe','wing','sleep','glove']:['heal',...FMAG];
-  const g=[];
-  if(kind!=='M')for(const s of (kind==='W'?['W','M']:['S']))EQUIP[s].l.forEach(([n,v,c],i)=>{if(i>p.eq[s])g.push({n,c,eq:s,i,d:`${EQUIP[s].n} ${STN[EQUIP[s].k].slice(0,1)}+${v}`})});
-  else{for(const [k,m] of Object.entries(AMAG))if(p.am!==k)g.push({n:m.n,c:m.p,am:k,d:'攻撃魔法'});for(const [k,m] of Object.entries(DMAG))if(p.dm!==k)g.push({n:m.n,c:m.p,dm:k,d:'防御魔法'})}
-  for(const k of basicIt)g.push({n:ITEMS[k].n,c:ITEMS[k].p,k,d:ITEMS[k].d});
-  return g;
-}
-const robChance=(p,it)=>clamp(.38+p.sp*.025+(p.cls==='盗賊'?.2:p.cls==='影の怪盗'?.3:0)-it.c/3000,.12,.9);
+const robChance=(p,it)=>clamp(.38+SPD(p)*.025+(p.cls==='盗賊'?.2:p.cls==='影の怪盗'?.3:0)-it.c/3000,.12,.9);
 function giveGood(p,it){
   if(it.eq)p.eq[it.eq]=it.i;else if(it.am)p.am=it.am;else if(it.dm)p.dm=it.dm;else if(p.items.length<6)p.items.push(it.k);
 }
 function shopKeeper(p){const m=monster(p.lv+4+Math.floor(S.day/10),'');m.name='ムキムキ店主';m.tier=10;m.col='#fb923c';m.hp=m.maxHp=Math.round(m.maxHp*1.2);m.exp=Math.round(m.exp*.6);m.gold=0;return m}
-async function robShop(p,kind){
-  const goods=shopGoods(p,kind).filter(it=>it.k?p.items.length<6:true);
+async function robShop(p,kind,t=0){
+  const goods=shopGoods(p,kind,t).filter(it=>it.k?p.items.length<6:true);
   if(!goods.length)return;
   let it;
   if(p.human){
@@ -1963,70 +1993,86 @@ async function sellGoods(p){
     p.gold+=g;log(`${p.name}は${nm}を${g}Gで売った`);render();
   }
 }
+const STATF={at:p=>AT(p),df:p=>DF(p),mg:p=>MG(p),sp:p=>SPD(p)};
+const SHOP_SLOTS={W:['W','M'],S:['S','A','R']};
+function shopItems(kind,t){
+  const b=kind==='W'?['heal','full','shoe','wing',...(t>=1?['bomb']:[]),...(t>=2?['elixir']:[])]
+    :kind==='S'?['heal','full','shoe','wing','sleep','glove',...(t>=1?['scroll']:[]),...(t>=2?['elixir']:[])]
+    :['heal',...['glue','bliz'],...(t>=1?['tor','curse']:[]),...(t>=2?['swap']:[]),...(t>=3?['meteor']:[]),...(t>=2?['elixir']:[])];
+  return b;
+}
+function shopGoods(p,kind,t){
+  const g=[];
+  if(kind!=='M')for(const s of SHOP_SLOTS[kind])EQUIP[s].l.forEach(([n,v,c],i)=>{if(i>p.eq[s]&&i<=EQ_CAP[t]&&i>=EQ_MIN[t])g.push({n,c,eq:s,i,v,d:`${EQUIP[s].n} ${STN[EQUIP[s].k].slice(0,1)}+${v}`})});
+  else{Object.entries(AMAG).forEach(([k,m],i)=>{if(i<=t+1&&i>=t-1&&p.am!==k)g.push({n:m.n,c:m.p,am:k,d:'攻撃魔法：'+m.d})});Object.entries(DMAG).forEach(([k,m],i)=>{if(i<=t&&i>=t-1&&p.dm!==k)g.push({n:m.n,c:m.p,dm:k,d:'防御魔法：'+m.d})})}
+  for(const k of shopItems(kind,t))g.push({n:ITEMS[k].n,c:ITEMS[k].p,k,d:ITEMS[k].d});
+  return g;
+}
+const rare=it=>it.eq?it.i>=3:it.am?['star','drag'].includes(it.am):it.dm==='holy'||it.k==='meteor';
 async function shop2(p){
-  const kind=NODES[p.node].shopK||'W',nm=SHOP_N[kind];
-  const basicIt=kind==='W'?['heal','full','shoe','wing']:kind==='S'?['heal','full','shoe','wing','sleep','glove']:['heal',...FMAG];
+  const N=NODES[p.node],kind=N.shopK||'W',t=N.tier||0,nm=TIER_N[t]+SHOP_N[kind];
   if(p.wanted>0&&!(p.dark>0)){
     let c;
     if(p.human)c=await ask(nm,`<div class="robH">${monSvg({tier:10,col:'#fb923c'})}<p>店主「お尋ね者には何も売らん！ 帰れ帰れ！」<br><small>お尋ね者はあと${p.wanted}日。王様の城で罰金を払えば許してもらえる。</small></p>`,[{t:'もう一回おそう',v:'rob'},{t:'持ち物を売りつける',v:'sell'},{t:'立ち去る',v:null,main:true}]);
     else c=(p.cls==='盗賊'||p.cls==='影の怪盗')&&p.hp>p.maxHp*.6&&R()<.4?'rob':null;
-    if(c==='rob')await robShop(p,kind);
+    if(c==='rob')await robShop(p,kind,t);
     if(c==='sell')await sellGoods(p);
     return;
   }
   if(!p.human){
-    if(!p.wanted&&p.hp>p.maxHp*.6&&R()<((p.cls==='盗賊'||p.cls==='影の怪盗')?.3:p.dark>0?.35:.06)){await robShop(p,kind);return}
-    let bought=null;
-    if(kind!=='M'){
-      for(const s of (kind==='W'?(isMag(p.cls)?['M','W']:['W','M']):['S'])){
-        const nx=p.eq[s]+1,l=EQUIP[s].l;if(nx>=l.length)continue;
-        const cost=pr(p,l[nx][2],kind)-(p.eq[s]>=0?l[p.eq[s]][2]/2:0);
-        if(p.gold-cost>=80){p.gold-=cost;p.eq[s]=nx;bought=l[nx][0];break}
-      }
-    }else{
-      const ak=Object.keys(AMAG),best=ak.filter(k=>pr(p,AMAG[k].p,'M')<=p.gold-80&&(!p.am||AMAG[k].m>AMAG[p.am].m)).pop();
-      if(best&&(isMag(p.cls)||R()<.5)){p.gold-=pr(p,AMAG[best].p,'M');p.am=best;bought=AMAG[best].n}
-      else{const dk=Object.keys(DMAG).filter(k=>k!==p.dm&&pr(p,DMAG[k].p,'M')<=p.gold-80);if(dk.length&&!p.dm){const k=pick(dk);p.gold-=pr(p,DMAG[k].p,'M');p.dm=k;bought=DMAG[k].n}}
+    if(!p.wanted&&p.hp>p.maxHp*.6&&R()<((p.cls==='盗賊'||p.cls==='影の怪盗')?.3:p.dark>0?.35:.06)){await robShop(p,kind,t);return}
+    const goods=shopGoods(p,kind,t);let bought=null;
+    const prefer=kind==='W'?(isMag(p.cls)?['M','W']:['W','M']):['S','A','R'];
+    for(const s of prefer){
+      const c=goods.filter(g=>g.eq===s).map(g=>({g,cost:pr(p,g.c,kind)-(p.eq[s]>=0?EQUIP[s].l[p.eq[s]][2]/2:0)})).filter(x=>p.gold-x.cost>=80).pop();
+      if(c){p.gold-=c.cost;p.eq[s]=c.g.i;bought=c.g.n;break}
+    }
+    if(kind==='M'){
+      const a=goods.filter(g=>g.am&&pr(p,g.c,'M')<=p.gold-80&&(!p.am||AMAG[g.am].m>AMAG[p.am].m)).pop();
+      if(a&&(isMag(p.cls)||R()<.5)){p.gold-=pr(p,a.c,'M');p.am=a.am;bought=a.n}
+      else{const d=goods.filter(g=>g.dm&&pr(p,g.c,'M')<=p.gold-80).pop();if(d&&(!p.dm||Object.keys(DMAG).indexOf(d.dm)>Object.keys(DMAG).indexOf(p.dm))){p.gold-=pr(p,d.c,'M');p.dm=d.dm;bought=d.n}}
     }
     if(bought){log(`${p.name}は${nm}で${bought}を買った`);toast(`${p.name}が${bought}を購入！`);await sleep(700)}
     if(p.gold<60&&p.items.length>=3){const i=p.items.findIndex(k=>k!=='heal'&&k!=='full');if(i>=0){const k=p.items.splice(i,1)[0];p.gold+=Math.round(ITEMS[k].p/2);log(`${p.name}は${ITEMS[k].n}を売った`)}}
-    if(p.gold>220&&p.items.length<5){const k=kind==='M'?pick(FMAG):pick(['heal','heal','shoe','full'].filter(x=>basicIt.includes(x)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`)}}
+    if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>ITEMS[k].fm)):pick(its.filter(k=>['heal','full','shoe','bomb','elixir'].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`)}}
     render();return;
   }
   while(true){
     const opts=[];
-    if(kind!=='M'){
-      for(const s of (kind==='W'?['W','M']:['S'])){
-        const E=EQUIP[s],cur=p.eq[s],refund=cur>=0?E.l[cur][2]/2:0,base=s==='W'?AT(p):s==='S'?DF(p):MG(p),now=Math.round(eqv(p,s)*DK(p));
-        E.l.forEach(([n,v,c],i)=>{if(i>cur){const cc=pr(p,c,kind);opts.push({html:`<span class="shopRow">${esc(n)}　${STN[E.k].slice(0,1)} ${base}⇒<b>${base-now+v}</b>　${cc}G</span>`,v:{s,i,c:cc},s:refund?`下取りで実質${cc-refund}G`:E.n,dis:p.gold<cc-refund})}});
-      }
-    }else{
-      for(const [k,m] of Object.entries(AMAG))opts.push({html:`<span class="shopRow"><i class="mgI" style="background:${m.c}"></i>${esc(m.n)}　${pr(p,m.p,kind)}G</span>`,v:{am:k,c:pr(p,m.p,kind)},s:'攻撃魔法：'+m.d+(p.am===k?'（使用中）':''),dis:p.am===k||p.gold<pr(p,m.p,kind)});
-      for(const [k,m] of Object.entries(DMAG))opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#7dd3fc"></i>${esc(m.n)}　${pr(p,m.p,kind)}G</span>`,v:{dm:k,c:pr(p,m.p,kind)},s:'防御魔法：'+m.d+(p.dm===k?'（使用中）':''),dis:p.dm===k||p.gold<pr(p,m.p,kind)});
+    const all=shopGoods(p,kind,t);
+    for(const g of all){
+      const c=pr(p,g.c,kind);
+      if(g.eq){
+        const E=EQUIP[g.eq],cur=p.eq[g.eq],refund=cur>=0?E.l[cur][2]/2:0,base=STATF[E.k](p),now=eqv(p,g.eq);
+        opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${esc(g.n)}　${{at:"攻",df:"防",mg:"魔",sp:"速"}[E.k]} ${base}⇒<b>${base-now+g.v}</b>　${c}G</span>`,v:{g,c:c-refund},s:refund?`${E.n}・下取りで実質${c-refund}G`:E.n,dis:p.gold<c-refund});
+      }else if(g.am||g.dm){
+        const col=g.am?AMAG[g.am].c:'#7dd3fc';
+        opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}<i class="mgI" style="background:${col}"></i>${esc(g.n)}　${c}G</span>`,v:{g,c},s:g.d,dis:p.gold<c});
+      }else{const it=ITEMS[g.k];opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${it.fm?'<i class="mgI" style="background:#a3e635"></i>':''}${esc(it.n)}　${c}G</span>`,v:{g,c},s:(it.fm?'フィールド魔法：':'')+it.d,dis:p.gold<c||p.items.length>=6})}
     }
-    for(const k of basicIt){const it=ITEMS[k],c=pr(p,it.p,kind);opts.push({t:`${it.fm?'【フィールド魔法】':''}${it.n}　${c}G`,v:{k,c},s:it.d,dis:p.gold<c||p.items.length>=6})}
     opts.unshift({t:'持ち物を売る',v:{act:'sell'},s:'アイテム・装備・魔法を半額で買い取り',cls:'sellB'},{t:'店をおそう（商品を盗む）',v:{act:'rob'},s:'成功すれば タダ！ 失敗したら店主とバトル',cls:'robB'});
     opts.push({t:'店を出る',v:null,main:true});
-    const eqTxt=kind==='M'?`攻撃魔法：${p.am?AMAG[p.am].n:'なし'} ／ 防御魔法：${p.dm?DMAG[p.dm].n:'なし'}`:Object.entries(EQUIP).map(([s,E])=>`${E.n}：${p.eq[s]>=0?E.l[p.eq[s]][0]:'なし'}`).join(' ／ ');
+    const eqTxt=kind==='M'?`攻撃魔法：${p.am?AMAG[p.am].n:'なし'} ／ 防御魔法：${p.dm?DMAG[p.dm].n:'なし'}`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
     mCls='shopT shop'+kind;
-    const v=await ask(nm,`<div class="shopH">${shopSign(kind)}<p>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${disc(p,kind)<1?` ・ <b style="color:#E11D48">${Math.round((1-disc(p,kind))*100)}%引き</b>`:''}<br><small>${eqTxt}${kind==='M'?'<br>攻撃魔法は戦闘の「魔法」、防御魔法は「魔法防御」で自動で使うよ。':''}</small></p></div>`,opts);
+    const v=await ask(nm,`<div class="shopH">${shopSign(kind,t)}<p><span class="tierB t${t}">品ぞろえ ${'★'.repeat(t+1)}${'☆'.repeat(3-t)}</span> 所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${disc(p,kind)<1?` ・ <b style="color:#E11D48">${Math.round((1-disc(p,kind))*100)}%引き</b>`:''}<br><small>${eqTxt}${t<3?'<br>お城から遠い店ほど、強い品物を売ってるらしい…':''}</small></p></div>`,opts);
     if(!v)break;
     if(v.act==='sell'){await sellGoods(p);continue}
-    if(v.act==='rob'){await robShop(p,kind);break}
-    if(v.k){p.gold-=v.c;p.items.push(v.k);log(`${p.name}は${ITEMS[v.k].n}を買った`)}
-    else if(v.am){p.gold-=v.c;p.am=v.am;log(`${p.name}は${AMAG[v.am].n}を覚えた`);sfx('magic')}
-    else if(v.dm){p.gold-=v.c;p.dm=v.dm;log(`${p.name}は${DMAG[v.dm].n}を覚えた`);sfx('mshield')}
-    else{const E=EQUIP[v.s],refund=p.eq[v.s]>=0?E.l[p.eq[v.s]][2]/2:0;p.gold-=v.c-refund;p.eq[v.s]=v.i;log(`${p.name}は${E.l[v.i][0]}を装備した`);sfx('clang')}
+    if(v.act==='rob'){await robShop(p,kind,t);break}
+    const g=v.g;p.gold-=v.c;
+    if(g.k){p.items.push(g.k);log(`${p.name}は${g.n}を買った`)}
+    else if(g.am){p.am=g.am;log(`${p.name}は${g.n}を覚えた`);sfx('magic')}
+    else if(g.dm){p.dm=g.dm;log(`${p.name}は${g.n}を覚えた`);sfx('mshield')}
+    else{p.eq[g.eq]=g.i;log(`${p.name}は${g.n}を装備した`);sfx('clang')}
     render();
   }
 }
-function shopSign(kind){
+function shopSign(kind,t=0){
   const L=`stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
   const post=`<path d="M8 60V20M56 60V20" ${L} stroke-width="3"/><path d="M8 20h48" ${L}/><path d="M18 20v6M46 20v6" ${L} stroke-width="1.2"/>`;
   const inner=kind==='W'?`<circle cx="32" cy="40" r="16" fill="#c47c3a" ${L}/><circle cx="32" cy="40" r="12.6" fill="none" stroke="#a0612b" stroke-width="1.2"/><path d="M22 50l18-18" ${L} stroke-width="4.6"/><path d="M22 50l18-18" stroke="#eef3f6" stroke-width="2.6"/><path d="M24 44l4 4" ${L} stroke-width="3"/><path d="M42 50L26 34" ${L} stroke-width="3"/><path d="M42 50L26 34" stroke="#a0612b" stroke-width="1.4"/><rect x="21" y="27" width="10" height="7" rx="1.4" fill="#9e9e9e" ${L} transform="rotate(45 26 30.5)"/><path d="M37 30l3-1" stroke="#fff" stroke-width="1.4"/>`
    :kind==='S'?`<path d="M18 24h28v13q0 13-14 19-14-6-14-19z" fill="#c47c3a" ${L}/><path d="M22 28h20v9q0 9-10 14-10-5-10-14z" fill="#90caf9" ${L} stroke-width="1.2"/><circle cx="32" cy="37" r="2.6" fill="#F59E0B" ${L} stroke-width="1"/><g fill="#7a4a22" stroke="none"><circle cx="21" cy="27" r="1"/><circle cx="43" cy="27" r="1"/><circle cx="32" cy="53" r="1"/></g><path d="M44 46q0-6 6-6t6 6v4H44z" fill="#b0bec5" ${L} stroke-width="1.2"/>`
    :`<path d="M38 22a18 18 0 1 0 12 30 14 14 0 1 1-12-30z" fill="#FFE082" ${L}/><path d="M22 38h6v3q4 2 4 6a7 7 0 0 1-14 0q0-4 4-6z" fill="#c084fc" ${L} stroke-width="1.2"/><circle cx="23" cy="47" r="1.4" fill="#fff"/><g class="smk"><circle cx="25" cy="33" r="2.2" fill="#e9d5ff" stroke="none"/><circle cx="28" cy="29" r="1.6" fill="#f3e8ff" stroke="none"/></g><path d="M48 26v6M48 32l-1.6 3h3.2zM54 32v4M54 36l-1.2 2.4h2.4z" ${L} stroke-width="1" fill="#FFE082"/>`;
-  return `<svg class="sign" viewBox="0 0 64 62">${post}<g class="swing">${inner}</g></svg>`;
+  return `<svg class="sign" viewBox="0 0 64 62">${post}<g class="swing">${inner}</g>${t?`<g transform="translate(32 8)">${Array.from({length:t},(_,i)=>`<path transform="translate(${(i-(t-1)/2)*11} 0)" d="M0-4.6l1.4 2.9 3.2.5-2.3 2.2.5 3.2L0 2.7l-2.8 1.5.5-3.2-2.3-2.2 3.2-.5z" fill="#FFD54F" stroke="${INK}" stroke-width="1"/>`).join('')}</g>`:''}</svg>`;
 }
 
 // --- フィールド魔法の演出 ---
@@ -2158,7 +2204,7 @@ function cpuPick(p,paths){
       case 'gold':s+=16;break;
       case 'item':s+=p.items.length<6?17:5;break;
       case 'event':s+=12;break;
-      case 'shop':s+=n.shopK==='M'?(p.gold>300&&(!p.am||!p.dm)?30:p.gold>250?10:2):canUpgrade(p)?32:3;break;
+      case 'shop':{const gs=shopGoods(p,n.shopK,n.tier).filter(g=>!g.k&&pr(p,g.c,n.shopK)<=p.gold-80);s+=gs.length?26+n.tier*6:3;break}
       case 'lot':s+=22;break;
       case 'unlucky':s+=-25+(p.gold<60?25:0);break;
       case 'warp':s+=10;break;
@@ -2269,7 +2315,7 @@ async function gameLoop(){
 }
 
 // ===== 保存 =====
-const KEY='dotabata-world';
+const KEY='dotabata-world2';
 function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.players&&!s.over?s:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
