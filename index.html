@@ -171,6 +171,28 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes fl{0%{opacity:.75}100%{opacity:0}}
 #toast{position:fixed;left:50%;top:10px;transform:translate(-50%,-150%);background:var(--ink);color:#fff;border:3px solid var(--amber);padding:8px 14px;border-radius:12px;font-weight:800;max-width:min(92vw,520px);transition:transform .25s;z-index:25;text-align:center}
 #toast.show{transform:translate(-50%,0)}
+.pc{cursor:pointer}
+.pc .you{position:absolute;top:-8px;left:-4px;background:var(--amber);border:2px solid var(--ink);border-radius:8px;padding:0 5px;font-size:11px;font-weight:800;line-height:1.4}
+#pd{position:fixed;inset:0;z-index:28;background:#0b1726a8;display:none;align-items:center;justify-content:center;padding:14px}
+#pd.show{display:flex}
+#pdBox{position:relative;background:var(--cream);border:4px solid var(--ink);border-radius:20px;width:min(100%,400px);max-height:calc(100dvh - 28px);overflow:auto;box-shadow:0 6px 0 var(--ink);animation:pin .25s cubic-bezier(.3,1.5,.5,1)}
+.pdH{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:4px solid var(--ink);border-radius:16px 16px 0 0}
+.pdH .pic{width:84px;height:84px;flex:none;background:#fff;border:3px solid var(--ink);border-radius:16px}
+.pdH .pic svg{width:100%;height:100%;display:block}
+.pdH h3{margin:0;font:400 22px/1.15 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;word-break:break-all}
+.pdH .sub{font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 0 var(--ink)}
+.pdB{padding:8px 12px 12px;font-size:14px}
+.pdB .row{display:flex;justify-content:space-between;gap:8px;font-weight:800;margin:4px 0}
+.pdB .bar{height:12px;border:2px solid var(--ink);border-radius:7px;background:#e2d7bf;overflow:hidden;margin:2px 0 6px}
+.pdB .bar i{display:block;height:100%}
+.pdS{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center;margin:6px 0}
+.pdS div{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:3px 2px;font-weight:800;font-size:17px}
+.pdS small{display:block;font-size:11px;color:var(--mute)}
+.pdS em{font-style:normal;font-size:11px;color:#0b8a5e}
+.pdB h4{margin:10px 0 4px;font-size:13px;color:var(--mute);border-top:2px dashed #cbbf9f;padding-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:1px 8px;font-weight:700;font-size:13px}
+.pdX{position:absolute;top:8px;right:8px;min-height:36px;padding:0 10px;background:#fff}
 /* ===== アート・アニメーション ===== */
 svg .chr *,svg .mon *{vector-effect:none}
 .cbd,.mb,.tb,.chead,.wpn,.shd,.hat,.ear,.wing,.neck,.tail,.flame,.hd,.orbit,.aura,.glow,.tongue,.sack,.orb,.spk,.eyes,.bld,.peek,.flag,.spin,.sway,.ic-spin,.ic-pop,.ic-wob,.twk,.smk circle,.mist,.beam,.sail,.foun,.cloud,.bob,.cand,.candR,.arrow,.dust,.ring,.fw,.spark,.pillar rect{transform-box:fill-box}
@@ -430,6 +452,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 <div id="modal"><div id="mBox"><h2 id="mT"></h2><div id="mB"></div><div id="mBtns"></div></div></div>
 <div id="flash"></div>
 <div id="toast"></div>
+<div id="pd" role="dialog" aria-label="プレイヤーの詳細"><div id="pdBox"></div></div>
 
 <script>
 {
@@ -812,11 +835,11 @@ function renderPlayers(){
   for(const p of S.players){
     const el=$('pc'+p.id),r=p.hp/p.maxHp;
     el.className='pc'+(p===cur?' cur':'');
-    el.innerHTML=`<div class="top"><div class="av" style="--pcol:${shade(p.col,.7)}">${charFace(p.cls,p.col)}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}${p.human?' ・あなた':''}</div></div></div>
+    el.innerHTML=`<div class="top"><div class="av" style="--pcol:${shade(p.col,.7)}">${charFace(p.cls,p.col)}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}</div></div></div>
       <div class="hp${r<.35?' low':''}"><i style="width:${Math.round(r*100)}%"></i></div>
       <div class="g">${p.gold}G</div>
       <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${p.sp}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
-      ${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:''}`;
+      ${p.human?'<span class="you">YOU</span>':''}${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:''}`;
     if(prevG[p.id]!==undefined&&prevG[p.id]!==p.gold){
       const d=p.gold-prevG[p.id],s=document.createElement('span');
       s.className='gfx '+(d>0?'plus':'minus');s.textContent=(d>0?'+':'')+d+'G';el.appendChild(s);coinFly(p,d);
@@ -825,6 +848,32 @@ function renderPlayers(){
     prevG[p.id]=p.gold;
   }
 }
+function showDetail(id){
+  const p=S&&S.players.find(x=>x.id===id);if(!p)return;
+  const eq=Object.entries(EQUIP).map(([s,E])=>`<span>${E.n}：${p.eq[s]>=0?esc(E.l[p.eq[s]][0])+`（${STN[E.k].slice(0,1)}+${E.l[p.eq[s]][1]}）`:'なし'}</span>`).join('');
+  const it=p.items.length?p.items.map(k=>`<span>${ITEMS[k].n}</span>`).join(''):'<small>なし</small>';
+  const tw=townsOf(p);const twH=tw.length?tw.map(t=>`<span>${esc(t.n)} ${t.val}G</span>`).join(''):'<small>まだ無い</small>';
+  const st=[['攻撃',p.at,AT(p)],['防御',p.df,DF(p)],['魔力',p.mg,MG(p)],['素早さ',p.sp,p.sp]].map(([l,b,v])=>`<div><small>${l}</small>${v}${v>b?`<em> +${v-b}</em>`:''}</div>`).join('');
+  const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)).indexOf(p)+1;
+  const state=p.ko?`ダウン中（あと${p.skip}回休み）`:p.skip>0?`お休み（あと${p.skip}回）`:p.shoe?'俊足の靴をはいている':'元気';
+  $('pdBox').innerHTML=`<div class="pdH" style="background:${p.col}"><div class="pic">${charSvg(p.cls,p.col,p.ko?'ko':'idle')}</div><div><h3>${esc(p.name)}</h3><div class="sub">${p.cls} ・ Lv${p.lv}${p.human?' ・ あなた':' ・ CPU'}${p.name!==p.orig?`<br>本当の名前：${esc(p.orig)}`:''}</div></div></div>
+  <button class="pdX">×</button>
+  <div class="pdB">
+    <div class="row"><span>HP</span><span>${p.hp} / ${p.maxHp}</span></div><div class="bar"><i style="width:${p.hp/p.maxHp*100}%;background:${p.hp/p.maxHp<.35?'var(--red)':'var(--green)'}"></i></div>
+    <div class="row"><span>経験値</span><span>あと${need(p.lv)-p.exp}でLvアップ</span></div><div class="bar"><i style="width:${p.exp/need(p.lv)*100}%;background:var(--amber)"></i></div>
+    <div class="pdS">${st}</div>
+    <div class="row"><span>所持金</span><span>${p.gold}G</span></div>
+    <div class="row"><span>資産（${rank}位）</span><span>${assets(p)}G</span></div>
+    <div class="row"><span>いる場所</span><span>${esc(spaceName(NODES[p.node]))}</span></div>
+    <div class="row"><span>状態</span><span>${state}</span></div>
+    <h4>装備</h4><div class="chips">${eq}</div>
+    <h4>持ち物（${p.items.length}/6）</h4><div class="chips">${it}</div>
+    <h4>町（${tw.length}）</h4><div class="chips">${twH}</div>
+  </div>`;
+  $('pd').classList.add('show');
+}
+$('ps').addEventListener('click',e=>{const c=e.target.closest('.pc');if(c)showDetail(+c.id.slice(2))});
+$('pd').addEventListener('click',e=>{if(e.target.id==='pd'||e.target.closest('.pdX'))$('pd').classList.remove('show')});
 function log(m){if(!S)return;S.log.unshift(m);S.log=S.log.slice(0,40);$('log').innerHTML=S.log.map(x=>`<p>${esc(x)}</p>`).join('')}
 let tt=null;
 function toast(m){if($("bt").classList.contains("show"))return;const t=$("toast");t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),TEST?0:1600*(fast?.5:1))}
