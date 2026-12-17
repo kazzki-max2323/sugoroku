@@ -151,7 +151,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cmp .w{color:var(--red)}
 .card{width:min(30vw,128px);height:46px;perspective:400px}
 .card div{width:100%;height:100%;border:3px solid var(--ink);border-radius:10px;background:var(--navy);color:var(--amber);display:grid;place-items:center;font:400 17px/1 "Dela Gothic One",sans-serif}
-.card.hide div{animation:blink .25s infinite alternate}
+.card.hide div{animation:cdPop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cdPop{0%{transform:translateY(10px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @keyframes blink{to{background:#3a5d8f}}
 .card.flip div{animation:flip .4s;background:var(--cream);color:var(--ink)}
 .card.mine div{background:var(--cream);color:var(--ink)}
@@ -1050,14 +1051,14 @@ async function battle(A,B,o={}){
     if(show){
       $('rl'+side(att)).textContent='攻撃側';$('rl'+side(att)).className='role atk';
       $('rl'+side(def)).textContent='防御側';$('rl'+side(def)).className='role';
-      setCard('cdA','?','hide');setCard('cdB','?','hide');
+      setCard('cdA','','none');setCard('cdB','','none');
     }
     let aC;
     if(att.human){
       bMsg('<b>攻撃のチャンス！</b> どうする？');
       aC=await choose([{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},{t:'魔法',v:'mag',s:`魔力${att.mg}で攻撃`}].concat(o.canFlee?[{t:'逃げる',v:'flee',s:'素早さ勝負'}]:[]),$('bBtns'));
       setCard('cd'+side(att),A_N[aC],'mine');
-    }else aC=cpuAtk(att);
+    }else{aC=cpuAtk(att);if(show)setCard('cd'+side(att),'?','hide')}
     if(aC==='flee'){
       if(R()<clamp(.45+(att.sp-def.sp)*.05,.15,.9)){bMsg('うまく逃げ切った！');await sleep(900);$('bt').className='';sync(A);sync(B);return {fled:true}}
       bMsg('逃げられなかった！');await sleep(900);cnt.set(att,cnt.get(att)+1);[att,def]=[def,att];continue;
@@ -1067,7 +1068,7 @@ async function battle(A,B,o={}){
       bMsg(`<b>${esc(att.name)}</b> が何か仕掛けてくる…！ どう守る？`);
       dC=await choose([{t:'防御',v:'guard',s:'普通の攻撃を軽減'},{t:'カウンター',v:'counter',s:'強攻撃をはね返す'},{t:'魔法防御',v:'mguard',s:'魔法を大きく軽減'}],$('bBtns'));
       setCard('cd'+side(def),D_N[dC],'mine');
-    }else dC=cpuDef(att);
+    }else{dC=cpuDef(att);if(show)setCard('cd'+side(def),'?','hide')}
     const r=resolve(aC,dC,att,def),tgt=r.to==='def'?def:att,src=tgt===att?def:att;
     tgt.hp=Math.max(0,tgt.hp-r.dmg);dealt.set(src,dealt.get(src)+r.dmg);
     if(show){
