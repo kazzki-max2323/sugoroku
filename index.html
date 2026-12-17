@@ -542,7 +542,10 @@ svg .chr *,svg .mon *{vector-effect:none}
 .pil3{width:80px;height:420px}
 .pil3 i{position:absolute;inset:0;border-radius:40px 40px 0 0;background:linear-gradient(to top,#FFE082,#fff8 60%,#fff0);transform-origin:50% 100%;animation:pil 1.4s ease-out forwards}
 #btns.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:24dvh;overflow:auto}
-#btns.pick button{min-height:36px;font-size:12px;padding:2px 4px;box-shadow:0 2px 0 var(--ink)}
+#btns.pick button{min-height:36px;height:auto;font-size:12px;padding:3px 5px;box-shadow:0 2px 0 var(--ink);display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+#btns.pick button small{font-size:10.5px;font-weight:600;color:var(--mute);line-height:1.25}
+#tip{position:fixed;display:none;z-index:30;pointer-events:none;max-width:260px;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:0 4px 0 var(--ink);font-size:13px}
+#tip b{display:block;font-size:14px}#tip span{color:var(--mute);font-weight:600}
 #camB{position:absolute;right:6px;bottom:6px;z-index:2;min-height:38px;padding:2px 12px;font-size:13px;background:var(--cream)}
 #camB.on{background:var(--amber)}
 #mapW{touch-action:none;cursor:grab;user-select:none}#mapW.drag{cursor:grabbing}#mapW.drag:not(.zooming) #plane{transition:none!important}#mapW.zooming #plane{transition:transform .15s ease-out!important}
@@ -1053,6 +1056,7 @@ function renderNodes(){
         :`<g class="peek"><circle cx="8" cy="0" r="2.6" fill="#7c3aed" stroke="${INK}" stroke-width=".5"/><path d="M6-2.2l-.5-2 1.5 1.1M10-2.2l.5-2-1.5 1.1" fill="#7c3aed" stroke="${INK}" stroke-width=".4"/><circle cx="7.2" cy="-.3" r=".55" fill="#fff"/><circle cx="8.8" cy="-.3" r=".55" fill="#fff"/></g>`;
       sv+=sp(n.x,n.y+1,[-13,-15,26,20],`<g class="bld${n.id===justTown?' cap':''}">${townArt(TOWN_DEF[n.town][3])}</g>${flag}`,{s:.62,lbl:t?`<span class="lbl">${esc(t.n)}</span>`:''});
     }else h+=tileSvg(n);
+    if(!HL.has(n.id))h+=`<circle class="nh" data-nid="${n.id}" cx="${n.x}" cy="${n.y}" r="${n.t==='town'||n.t==='castle'?7:5}" fill="#fff" fill-opacity=".01"/>`;
     if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="7" fill="#fff" fill-opacity=".01"/>`;
   }
   if(S&&S.jelly)for(const id in S.jelly){const n=NODES[id];h+=`<g transform="translate(${n.x} ${n.y-1})"><path d="M-3.4 1.6q-.4-4.6 3.4-4.8 3.8.2 3.4 4.8z" fill="#f9a8d4" fill-opacity=".85" stroke="${INK}" stroke-width=".35"/><path d="M-1.8-1.6q1-1.2 2-.8" fill="none" stroke="#fff" stroke-width=".5"/></g>`}
@@ -2458,15 +2462,39 @@ function cpuPick(p,paths){
 }
 function t_ok(p,n){const t=S.towns[n.town];return t.owner!==p.id&&pPower(p)>power(monster(guardLv(t)))*.8}
 function canUpgrade(p){return Object.entries(EQUIP).some(([s,E])=>{const nx=p.eq[s]+1;return nx<E.l.length&&p.gold>=E.l[nx][2]})}
+// 止まるマスの説明
+function spaceDesc(p,n){
+  const D={castle:'HP全回復・転職の間',battle:`魔物とバトル（${REG[n.reg]?.n||''}）`,item:'アイテムがもらえる',gold:'お金がもらえる',event:'いいことも悪いことも',spring:'HPが半分回復',path:'たまにできごと',cbattle:'洞窟の強い魔物',ctreasure:'レアなお宝',lot:'大当たりもある',unlucky:'悪いことが起こる',warp:'どこかへワープ'};
+  let d;
+  if(n.t==='town'){const t=S.towns[n.town];d=t.owner===null?`未占領・番人Lv${t.lv}・価値${t.val}G`:t.owner===p.id?`自分の町（価値${t.val}G）：投資できる`:`${S.players[t.owner].name}の町（価値${t.val}G）：奪うチャンス`}
+  else if(n.t==='shop')d=`${TIER_N[n.tier]}${SHOP_N[n.shopK]}（★${n.tier+1}）：${n.shopK==='W'?'武器・杖・道具':n.shopK==='S'?'盾・鎧・指輪・道具':'魔法・フィールド魔法'}`;
+  else if(n.t==='boss'){const sl=S.boss&&S.boss[n.id]&&S.day-S.boss[n.id]<7;d=sl?'洞窟の主は眠っている…':'洞窟の主：倒すと大金とパワーアップ'}
+  else if(n.t==='path'&&n.bridge)d='橋（たまにできごと）';
+  else d=D[n.t]||'';
+  const ex=[];
+  const os=S.players.filter(o=>o!==p&&o.node===n.id&&!o.ko);if(os.length)ex.push(`${os.map(o=>o.name).join('・')}がいる（勝負できる）`);
+  if(S.cursed&&S.cursed[n.id]>=S.day)ex.push('真っ黒の呪いマス！');
+  if(S.jelly&&S.jelly[n.id]!==undefined&&S.jelly[n.id]!==p.id)ex.push('ゼリーの罠がある！');
+  if(qNodes(S.quest).includes(n.id))ex.push('👑王様の依頼');
+  return [d,...ex].filter(Boolean).join('／');
+}
 async function pickNode(p,paths){
   HL.clear();for(const [id,path] of paths)HL.set(id,path);renderNodes();camFit([p.node,...paths.keys()]);
-  const qn=qNodes(S.quest);const opts=[...paths.keys()].map(id=>{const n=NODES[id];return {t:(qn.includes(id)?'👑':'')+(n.t==='town'?S.towns[n.town].n:tName(n)),v:id,cls:'sub'+(qn.includes(id)?' qT':'')}});$('btns').classList.add('pick');
+  const qn=qNodes(S.quest);const opts=[...paths.keys()].map(id=>{const n=NODES[id];return {t:(qn.includes(id)?'👑':'')+(n.t==='town'?S.towns[n.town].n:tName(n)),s:spaceDesc(p,n),v:id,cls:'sub'+(qn.includes(id)?' qT':''),id}});$('btns').classList.add('pick');tipP=p;
   const v=await new Promise(res=>{
     pickRes=res;
     actAsk(`<div><div class="who">止まるマスを選んでね</div>光っているマスをタップ（下のボタンでもOK）</div>`,opts).then(res);
   });
-  pickRes=null;HL.clear();$('btns').innerHTML='';$('btns').classList.remove('pick');renderNodes();camMode=null;camBtn();return v;
+  pickRes=null;tipP=null;$('tip').style.display='none';HL.clear();$('btns').innerHTML='';$('btns').classList.remove('pick');renderNodes();camMode=null;camBtn();return v;
 }
+let tipP=null;
+{const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+ const who=()=>tipP||S&&(S.players.find(o=>o.human)||S.players[0]);let tipT=0;
+ const show=(id,x,y)=>{const n=NODES[id];const P=who();if(!P)return;clearTimeout(tipT);tip.innerHTML=`<b>${esc(spaceName(n))}</b><span>${esc(spaceDesc(P,n))}</span>`;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,x+14)+'px';tip.style.top=Math.max(8,y-r.height-10)+'px'};
+ const tid=t=>t?+(t.dataset.id??t.dataset.nid):null;
+ $('board').addEventListener('mousemove',e=>{if(e.pointerType==='touch'||dragSt&&dragMoved)return;const t=e.target.closest('[data-id],[data-nid]');if(t&&S)show(tid(t),e.clientX,e.clientY);else if(!tipT)tip.style.display='none'});
+ $('board').addEventListener('click',e=>{if(dragMoved)return;const t=e.target.closest('[data-nid]');if(t&&S){show(+t.dataset.nid,e.clientX,e.clientY);tipT=setTimeout(()=>{tip.style.display='none';tipT=0},3000)}});
+ $('board').addEventListener('mouseleave',()=>tip.style.display='none');}
 $('board').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t&&pickRes){const id=+t.dataset.id;const r=pickRes;pickRes=null;r(id)}});
 async function moveAlong(p,path){
   animating.add(p.id);
