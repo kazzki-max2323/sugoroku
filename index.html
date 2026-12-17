@@ -20,6 +20,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== 新システム ===== */
+.darkBig{background:radial-gradient(circle,color-mix(in srgb,var(--dc,#7c3aed) 45%,transparent),transparent 70%)!important}
+.darkT.f-witch{background:linear-gradient(90deg,#365314,#65a30d,#365314)!important}.darkT.f-bandit{background:linear-gradient(90deg,#7f1d1d,#dc2626,#7f1d1d)!important}.darkT.f-imp{background:linear-gradient(90deg,#9d174d,#ec4899,#9d174d)!important}.darkT.f-cat{background:linear-gradient(90deg,#1f2937,#d97706,#1f2937)!important}
+.dkScale{display:flex;justify-content:center;align-items:center;gap:3px;flex-wrap:wrap;font-size:12px;font-weight:800}
+.dkScale span{border:2px solid var(--ink);border-radius:8px;padding:0 5px;background:#fff;opacity:.5}.dkScale span.on{opacity:1;background:#FFE082;transform:scale(1.15)}.dkScale i{font-style:normal;color:var(--mute)}
 #bBtns .skipB{grid-column:1/-1;background:#fff;font-size:13px;opacity:.9}
 .cpuShop{display:flex;gap:10px;align-items:center}
 .cpuShopPic{position:relative;width:96px;height:96px;flex:none}.cpuShopPic .sign{width:72px;height:70px;position:absolute;left:0;top:0}
@@ -511,7 +515,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 .tk3.cur .arw{display:block}
 @keyframes arw3{50%{transform:translateY(-8px)}}
 .tk3.ko .tb{filter:grayscale(1);opacity:.6}
-.chr.dark .cbd{filter:saturate(.75) brightness(.82) drop-shadow(0 0 2px #a855f7)}
+.chr.f-demon .cbd{filter:saturate(.75) brightness(.82) drop-shadow(0 0 2px #a855f7)}
 .daura{transform-box:fill-box;transform-origin:50% 50%;animation:daura 2.4s linear infinite}
 @keyframes daura{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.08)}to{transform:rotate(360deg) scale(1)}}
 .tk3.dk .tsh{background:#4c1d95;box-shadow:0 0 14px 4px #a855f7}
@@ -719,7 +723,7 @@ function newPlayer(id,name,cls,human){
 }
 function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};for(const k in d)if(p[k]===undefined)p[k]=d[k];for(const k in EQUIP)if(p.eq[k]===undefined)p.eq[k]=-1;return p}
 const eqv=(p,s)=>p.eq[s]>=0?EQUIP[s].l[p.eq[s]][1]:0;
-const DK=p=>p.dark>0?1.5:1,CU=p=>p.curse>0?.7:1;
+const DK=p=>p.dark>0?DFORM[p.dform||'demon'].mul:1,CU=p=>p.curse>0?.7:1;
 const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A'))*DK(p)),SPD=p=>p.sp+eqv(p,'R'),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0);
@@ -801,11 +805,25 @@ function charArt(cls,col,mood='idle',dark){
     head=`<circle cx="32" cy="23" r="12.6" fill="${SK}"/><path d="M18.4 26q-2-16 13.6-17t14 17q-3-6-4-8-9 3-19 0-2 3-4.6 8z" fill="${col}"/><path d="M45 18q6 0 9 4l-6-.6 3 4-6.4-3z" fill="${col}"/>${face(32,24.6,mood)}<path d="M20.4 29q11.6 6 23.2 0v4.4q-11.6 5-23.2 0z" fill="${dk}"/>`;
     front=`<g class="wpn"><path d="M47 44l7-10 2.4 1.8-6.4 10z" fill="#eef3f6"/><path d="M45 44.6l5.4 3.2" stroke-width="3" fill="none"/><circle cx="46.6" cy="46.4" r="2.6" fill="${SK}"/></g>`;
   }
-  if(dark){
+  const DF_=dark===true?'demon':dark;
+  if(DF_==='demon'){
     back=`<g class="dwing"><path d="M22 36q-12-10-20-4 4 1 4 5 4-3 6 2 3-3 8 1zM42 36q12-10 20-4-4 1-4 5-4-3-6 2-3-3-8 1z" fill="#2d1b4e"/></g>`+back;
     head+=`<path d="M20 16q-8-4-8-13 4 6 11 8zM44 16q8-4 8-13-4 6-11 8z" fill="#4c1d95"/><path d="M24 21.6l5 1.6M40 21.6l-5 1.6" stroke-width="1.8"/>`;
+  }else if(DF_==='witch'){
+    head+=`<path d="M12 16q20 6 40 0l-2 3.4q-18 4.6-36 0z" fill="#1f2937"/><path d="M20 16q4-12 10-15 6-2 12 3l-4 1.6 3 10.4z" fill="#1f2937"/><path d="M20.6 13.4q10.4 2.4 20.8 0l.4 2.6q-10.8 2.4-21.6 0z" fill="#a3e635"/><path d="M38 4l1.6-.6" stroke="#a3e635" stroke-width="1"/><path d="M24 21.6l5 1.2M40 21.6l-5 1.2" stroke-width="1.6"/>`;
+    front+=`<g class="wpn"><path d="M6 58l14-26" stroke-width="3"/><path d="M6 58l14-26" stroke="#a0612b" stroke-width="1.4"/><path d="M4 56l-3 6 8 0 1-4z" fill="#e9c46a"/></g>`;
+  }else if(DF_==='bandit'){
+    head+=`<path d="M19 16q13-6 26 0l1 4q-14-4-28 0z" fill="#dc2626"/><path d="M45 17l6 3-5 1 3 3-6-3z" fill="#dc2626"/><path d="M20 21l24 4" stroke-width="1.2"/><ellipse cx="37" cy="25" rx="3.4" ry="3" fill="#1f2937"/><path d="M24 31l2 1.4 2-1.4 2 1.4 2-1.4 2 1.4 2-1.4" fill="none" stroke="#5b4636" stroke-width="1.2"/>`;
+    front+=`<g class="wpn"><path d="M8 52l7-30" stroke-width="5"/><path d="M8 52l7-30" stroke="#7a4a22" stroke-width="3"/><ellipse cx="16" cy="18" rx="5.4" ry="8" fill="#a0612b" transform="rotate(14 16 18)"/><circle cx="14" cy="15" r=".9" fill="${INK}"/><circle cx="18" cy="21" r=".9" fill="${INK}"/></g>`;
+  }else if(DF_==='imp'){
+    back=`<path d="M40 52q14 2 12-10" fill="none" stroke="#be123c" stroke-width="2.2"/><path d="M49 43l3-5 3 5z" fill="#be123c"/>`+back;
+    head+=`<path d="M24 12l-3-7 6 4zM40 12l3-7-6 4z" fill="#be123c"/><path d="M34 31l1 2 1-2" fill="#fff" stroke-width=".8"/>`;
+  }else if(DF_==='cat'){
+    back=`<path d="M40 55q16 0 13-16q-1-4 3-7" fill="none" stroke="#1f2937" stroke-width="3.4"/>`+back;
+    head+=`<path d="M18 17l1-12 8 7zM46 17l-1-12-8 7z" fill="#1f2937"/><path d="M20.4 14l.6-5 3.4 3zM43.6 14l-.6-5-3.4 3z" fill="#f9a8d4" stroke="none"/><path d="M22 28l-6-1M22 30l-6 1M42 28l6-1M42 30l6 1" stroke-width="1"/><circle cx="32" cy="35" r="2.2" fill="#FFD54F" stroke-width="1"/>`;
   }
-  return `<g class="chr${dark?' dark':''}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse class="cshadow" cx="32" cy="59.4" rx="14" ry="3" fill="#0003" stroke="none"/>${dark?`<g class="daura"><path d="M32 0l4 8 7-5-1 9 9-2-4 8 9 2-7 6 6 6-9 1 3 9-8-4-2 9-7-6-7 6-2-9-8 4 3-9-9-1 6-6-7-6 9-2-4-8 9 2-1-9 7 5z" fill="#7c3aed" opacity=".6" stroke="none"/></g>`:''}<g class="cbd">${back}${body}<g class="chead">${head}</g>${front}</g></g>`;
+  const AC={demon:'#7c3aed',witch:'#84cc16',bandit:'#ef4444',imp:'#f472b6',cat:'#fbbf24'}[DF_];
+  return `<g class="chr${dark?' dark f-'+DF_:''}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse class="cshadow" cx="32" cy="59.4" rx="14" ry="3" fill="#0003" stroke="none"/>${dark?`<g class="daura"><path d="${DF_==='demon'?'M32 0l4 8 7-5-1 9 9-2-4 8 9 2-7 6 6 6-9 1 3 9-8-4-2 9-7-6-7 6-2-9-8 4 3-9-9-1 6-6-7-6 9-2-4-8 9 2-1-9 7 5z':'M32 6q14 0 20 12t-2 24q-6 12-18 12t-18-12q-8-12-2-24t20-12z'}" fill="${AC}" opacity="${DF_==='demon'?.6:.38}" stroke="none"/></g>`:''}<g class="cbd">${back}${body}<g class="chead">${head}</g>${front}</g></g>`;
 }
 const charSvg=(cls,col,mood,dark)=>`<svg viewBox="0 0 64 64" class="cs">${charArt(cls,col,mood,dark)}</svg>`;
 // 顔アップ（カード・バナー用）
@@ -962,8 +980,8 @@ function renderNodes(){
 const tokPos={};let animating=new Set();
 function initTokens(){
   $('tokL').innerHTML='';
-  $('tok3').innerHTML=S.players.map(p=>`<div class="s3 tk3" id="tk${p.id}" style="--pc:${p.col}"><div class="tsh"></div><div class="tb"><svg viewBox="0 0 64 64">${charArt(p.cls,p.col,'idle',p.dark>0)}</svg></div><div class="arw"></div></div>`).join('');
-  for(const p of S.players){delete tokPos[p.id];tokKey[p.id]=p.cls+(p.dark>0);$('tk'+p.id).classList.toggle('dk',p.dark>0)}
+  $('tok3').innerHTML=S.players.map(p=>`<div class="s3 tk3" id="tk${p.id}" style="--pc:${p.col}"><div class="tsh"></div><div class="tb"><svg viewBox="0 0 64 64">${charArt(p.cls,p.col,'idle',dkF(p))}</svg></div><div class="arw"></div></div>`).join('');
+  for(const p of S.players){delete tokPos[p.id];tokKey[p.id]=p.cls+dkF(p);$('tk'+p.id).classList.toggle('dk',dkF(p))}
   placeTokens();
 }
 function slotPos(p){
@@ -1203,7 +1221,7 @@ function dieStop(i,v){
 const prevG={};
 function render(){renderNodes();renderPlayers();renderTop();renderQuest();syncTok();placeTokens()}
 const tokKey={};
-function syncTok(){if(!S)return;for(const p of S.players){const k=p.cls+(p.dark>0);if(tokKey[p.id]===k)continue;const el=$('tk'+p.id);if(!el)continue;tokKey[p.id]=k;el.classList.toggle('dk',p.dark>0);el.querySelector('.tb').innerHTML=`<svg viewBox="0 0 64 64">${charArt(p.cls,p.col,'idle',p.dark>0)}</svg>`}}
+function syncTok(){if(!S)return;for(const p of S.players){const k=p.cls+dkF(p);if(tokKey[p.id]===k)continue;const el=$('tk'+p.id);if(!el)continue;tokKey[p.id]=k;el.classList.toggle('dk',dkF(p));el.querySelector('.tb').innerHTML=`<svg viewBox="0 0 64 64">${charArt(p.cls,p.col,'idle',dkF(p))}</svg>`}}
 function renderTop(){
   if(!S){$('dayB').textContent='準備中';return}
   const d=Math.min(S.day,S.max),w=Math.ceil(d/7);
@@ -1218,11 +1236,11 @@ function renderPlayers(){
   for(const p of S.players){
     const el=$('pc'+p.id),r=p.hp/p.maxHp;
     el.className='pc'+(p===cur?' cur':'');
-    el.innerHTML=`<div class="top"><div class="av" style="--pcol:${p.dark>0?'#c4b5fd':shade(p.col,.7)}">${charFace(p.cls,p.col,p.dark>0)}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}・${p.cls}</div></div></div>
+    el.innerHTML=`<div class="top"><div class="av" style="--pcol:${p.dark>0?'#c4b5fd':shade(p.col,.7)}">${charFace(p.cls,p.col,dkF(p))}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}・${p.cls}</div></div></div>
       <div class="hp${r<.35?' low':''}"><i style="width:${Math.round(r*100)}%"></i></div>
       <div class="g">${p.gold}G</div>
       <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${SPD(p)}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
-      ${p.human?'<span class="you">YOU</span>':''}${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:p.dark>0?`<span class="tag dk">大魔王${p.dark}</span>`:p.wanted>0?`<span class="tag wt">お尋ね者</span>`:p.curse>0?`<span class="tag cu">呪い${p.curse}</span>`:p.glue?'<span class="tag gl">ネバネバ</span>':''}`;
+      ${p.human?'<span class="you">YOU</span>':''}${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:p.dark>0?`<span class="tag dk">${DFORM[p.dform||'demon'].sh}${p.dark}</span>`:p.wanted>0?`<span class="tag wt">お尋ね者</span>`:p.curse>0?`<span class="tag cu">呪い${p.curse}</span>`:p.glue?'<span class="tag gl">ネバネバ</span>':''}`;
     if(prevG[p.id]!==undefined&&prevG[p.id]!==p.gold){
       const d=p.gold-prevG[p.id],s=document.createElement('span');
       s.className='gfx '+(d>0?'plus':'minus');s.textContent=(d>0?'+':'')+d+'G';el.appendChild(s);coinFly(p,d);
@@ -1238,8 +1256,8 @@ function showDetail(id){
   const tw=townsOf(p);const twH=tw.length?tw.map(t=>`<span>${esc(t.n)} ${t.val}G</span>`).join(''):'<small>まだ無い</small>';
   const st=[['攻撃',p.at,AT(p)],['防御',p.df,DF(p)],['魔力',p.mg,MG(p)],['素早さ',p.sp,SPD(p)]].map(([l,b,v])=>`<div><small>${l}</small>${v}${v>b?`<em> +${v-b}</em>`:''}</div>`).join('');
   const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)).indexOf(p)+1;
-  const state=[p.ko?`ダウン中（あと${p.skip}回休み）`:p.skip>0?`お休み（あと${p.skip}回）`:'',p.dark>0?`ムカムカ大魔王（あと${p.dark}日）`:'',p.wanted>0?`お尋ね者（あと${p.wanted}日・懸賞金${bounty(p)}G）`:'',p.curse>0?`呪い（あと${p.curse}ターン）`:'',p.glue?'ネバネバ':'',p.shoe?'俊足の靴':''].filter(x=>x).join('・')||'元気';
-  $('pdBox').innerHTML=`<div class="pdH" style="background:${p.col}"><div class="pic">${charSvg(p.cls,p.col,p.ko?'ko':'idle',p.dark>0)}</div><div><h3>${esc(p.name)}</h3><div class="sub">${p.cls} ${jobStars(p,p.cls)} ・ Lv${p.lv}${p.human?' ・ あなた':' ・ CPU'}${p.name!==p.orig?`<br>本当の名前：${esc(p.orig)}`:''}</div></div></div>
+  const state=[p.ko?`ダウン中（あと${p.skip}回休み）`:p.skip>0?`お休み（あと${p.skip}回）`:'',p.dark>0?`${DFORM[p.dform||'demon'].n}（あと${p.dark}日）`:'',p.wanted>0?`お尋ね者（あと${p.wanted}日・懸賞金${bounty(p)}G）`:'',p.curse>0?`呪い（あと${p.curse}ターン）`:'',p.glue?'ネバネバ':'',p.shoe?'俊足の靴':''].filter(x=>x).join('・')||'元気';
+  $('pdBox').innerHTML=`<div class="pdH" style="background:${p.col}"><div class="pic">${charSvg(p.cls,p.col,p.ko?'ko':'idle',dkF(p))}</div><div><h3>${esc(p.name)}</h3><div class="sub">${p.cls} ${jobStars(p,p.cls)} ・ Lv${p.lv}${p.human?' ・ あなた':' ・ CPU'}${p.name!==p.orig?`<br>本当の名前：${esc(p.orig)}`:''}</div></div></div>
   <button class="pdX">×</button>
   <div class="pdB">
     <div class="row"><span>HP</span><span>${p.hp} / ${p.maxHp}</span></div><div class="bar"><i style="width:${p.hp/p.maxHp*100}%;background:${p.hp/p.maxHp<.35?'var(--red)':'var(--green)'}"></i></div>
@@ -1262,7 +1280,7 @@ function log(m){if(!S)return;S.log.unshift(m);S.log=S.log.slice(0,40);$('log').i
 let tt=null;
 function toast(m){if($("bt").classList.contains("show"))return;const t=$("toast");t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),TEST?0:1600*(fast?.5:1))}
 async function banner(p){
-  const b=$('banner');b.style.setProperty('--bcol',shade(p.col,-.15));b.innerHTML=`${charFace(p.cls,p.col,p.dark>0)}<span>${esc(p.name)}のターン！</span>`;
+  const b=$('banner');b.style.setProperty('--bcol',shade(p.col,-.15));b.innerHTML=`${charFace(p.cls,p.col,dkF(p))}<span>${esc(p.name)}のターン！</span>`;
   b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
   await sleep(p.human?1150:800);
 }
@@ -1344,7 +1362,7 @@ function koFx(side){
   f.appendChild(st);
 }
 
-function fighter(p){return {ref:p,name:p.name,hp:p.hp,maxHp:p.maxHp,at:AT(p),df:DF(p),mg:MG(p),sp:Math.round(SPD(p)*DK(p)),human:p.human,col:p.col,cls:p.cls,lv:p.lv,dark:p.dark>0,am:p.am,dm:p.dm,iron:0,skUsed:false}}
+function fighter(p){return {ref:p,name:p.name,hp:p.hp,maxHp:p.maxHp,at:AT(p),df:DF(p),mg:MG(p),sp:Math.round(SPD(p)*DK(p)),human:p.human,col:p.col,cls:p.cls,lv:p.lv,dark:dkF(p),am:p.am,dm:p.dm,iron:0,skUsed:false}}
 function plate(c){return `${esc(c.name)} <small>Lv${c.lv}</small><div class="hp${c.hp/c.maxHp<.35?' low':''}"><i style="width:${c.hp/c.maxHp*100}%"></i></div><small>HP ${c.hp} / ${c.maxHp}</small>`}
 function bUpdate(A,B){$('plA').innerHTML=plate(A);$('plB').innerHTML=plate(B)}
 function bMsg(m){$('bMsg').innerHTML=m}
@@ -1592,7 +1610,7 @@ async function pvp(a,b){
   render();
   await jobWin(w);
   if(l.wanted>0){const g=Math.min(l.gold,bounty(l));l.gold-=g;w.gold+=g;l.wanted=0;render();await note(w,'お尋ね者をつかまえた！',`${l.name}の懸賞金${g}Gをゲット！`)}
-  if(l.dark>0){const g=400+S.day*12;w.gold+=g;render();confetti(w.node);await note(w,'大魔王をこらしめた！',`懸賞金${g}Gをゲット！`);await darkEnd(l,`${w.name}に負けた`)}
+  if(l.dark>0){const F=DFORM[l.dform||'demon'],g=Math.round((400+S.day*12)*F.bounty);w.gold+=g;render();confetti(w.node);await note(w,`${F.n}をこらしめた！`,`懸賞金${g}Gをゲット！`);await darkEnd(l,`${w.name}に負けた`)}
   await qHook(w,'duel',l.id);
 }
 async function spoils(w,l,ko){
@@ -1818,7 +1836,7 @@ async function useItem(p,idx,target){
 }
 async function humanField(p){
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`大魔王モード あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'}].concat(p.dark>0?[{t:'大魔王の力',v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='dark'){p.darkUsed=S.day;await darkPower(p);if(p.ko||p.node===0&&p.skip>0)return 'stop';continue}
     const i=await ask('アイテム','<p>どれを使う？</p>',p.items.map((k,i)=>({t:ITEMS[k].n,v:i,s:ITEMS[k].d})).concat([{t:'やめる',v:-1}]));
@@ -1982,7 +2000,7 @@ async function robShop(p,kind,t=0){
   const n=NODES[p.node];
   log(`${p.name}が${SHOP_N[kind]}をおそった！`);
   let ok=R()<robChance(p,it);
-  if(!TEST&&(p.human||!fast)){mCls='robT';openModal(p.human?'こっそり…':`${p.name}がこっそり…`,`<div class="robH sneak">${charSvg(p.cls,p.col,'idle',p.dark>0)}<p id="robM">そろり…そろり…</p></div>`);sfx('tick');await sleep(900);$('robM').textContent=ok?'スッ…！ 手に入れた！':'「コラーーッ！！」';sfx(ok?'coin':'bad');await sleep(800);closeModal()}
+  if(!TEST&&(p.human||!fast)){mCls='robT';openModal(p.human?'こっそり…':`${p.name}がこっそり…`,`<div class="robH sneak">${charSvg(p.cls,p.col,'idle',dkF(p))}<p id="robM">そろり…そろり…</p></div>`);sfx('tick');await sleep(900);$('robM').textContent=ok?'スッ…！ 手に入れた！':'「コラーーッ！！」';sfx(ok?'coin':'bad');await sleep(800);closeModal()}
   if(!ok){
     flash('#E11D48');shake();
     if(!p.human){toast(`${p.name}：店主に見つかった！`);await sleep(500)}
@@ -2031,7 +2049,7 @@ const rare=it=>it.eq?it.i>=3:it.am?['star','drag'].includes(it.am):it.dm==='holy
 async function cpuShopShow(p,kind,t,nm,lines){
   if(TEST||fast){toast(`${p.name}：${lines[0]}`);await sleep(TEST?0:400);return}
   mCls='shopT shop'+kind;
-  openModal(nm,`<div class="cpuShop"><div class="cpuShopPic">${shopSign(kind,t)}<span class="who2">${charSvg(p.cls,p.col,lines[0].includes('買')?'win':'idle',p.dark>0)}</span></div><div class="kq"><small>${esc(p.name)}の買い物</small>${lines.map(l=>`<b>${esc(l)}</b>`).join('')}<span>所持金 ${p.gold}G</span></div></div>`);
+  openModal(nm,`<div class="cpuShop"><div class="cpuShopPic">${shopSign(kind,t)}<span class="who2">${charSvg(p.cls,p.col,lines[0].includes('買')?'win':'idle',dkF(p))}</span></div><div class="kq"><small>${esc(p.name)}の買い物</small>${lines.map(l=>`<b>${esc(l)}</b>`).join('')}<span>所持金 ${p.gold}G</span></div></div>`);
   $('mBtns').innerHTML='<button class="main">OK</button>';
   sfx(lines[0].includes('買')?'coin':'click');
   await Promise.race([sleep(2200),new Promise(r=>$('mBtns').firstChild.onclick=r)]);
@@ -2117,37 +2135,56 @@ async function fieldFx(p,o,col,txt){
 }
 
 // --- 大魔王 ---
-async function darkBegin(p){
-  p.dark=7;initTokens();render();
-  log(`最下位の${p.name}が「ムカムカ大魔王」になった！`);flash('#7c3aed');shake();sfx('bad');
+const DFORM={
+  demon:{n:'ムカムカ大魔王',sh:'大魔王',mul:1.5,dice:1,col:'#7c3aed',pw:['tax','black','tackle'],bounty:1,d:'能力1.5倍・ルーレット+1個。毎ターン「税金がっぽり／マスを真っ黒に／道連れタックル」で大暴れ'},
+  witch:{n:'イジワル魔女',sh:'魔女',mul:1.2,dice:0,col:'#65a30d',pw:['curse','glue','tax4'],bounty:.6,d:'能力1.2倍。毎ターン「ショボショボ呪い／ネバネバ足止め／ちょっと税金」でイジワル'},
+  bandit:{n:'あばれ山賊',sh:'山賊',mul:1.25,dice:0,col:'#dc2626',pw:['rob','tackle'],bounty:.6,d:'能力1.25倍。毎ターン「ぶんどり（1人から15%）／道連れタックル」'},
+  imp:{n:'いたずら小悪魔',sh:'小悪魔',mul:1.1,dice:0,col:'#ec4899',pw:['glue','tax4'],bounty:.4,d:'能力1.1倍。毎ターン「ネバネバ足止め／ちょっと税金（4%）」'},
+  cat:{n:'幸運の黒猫',sh:'黒猫',mul:1,dice:1,col:'#d97706',pw:['luck','glue'],bounty:.3,d:'能力はそのまま、でもルーレット+1個。毎ターン「招き猫（お金がわく）／ネバネバ足止め」'}
+};
+const dkF=p=>p&&p.dark>0?(p.dform||'demon'):false;
+const DPW={tax:['税金がっぽり','ライバル全員から所持金の8%を取り立てる'],tax4:['ちょっと税金','ライバル全員から所持金の4%をいただく'],black:['マスを真っ黒に','まわり2マス以内を1週間「呪いマス」に'],tackle:['道連れタックル','ライバル1人を引き寄せて強制バトル'],curse:['ショボショボ呪い','ライバル1人の攻撃と魔力を3ターン3割ダウン'],glue:['ネバネバ足止め','ライバル1人の次のルーレットを1〜2に'],rob:['ぶんどり','ライバル1人から所持金の15%を奪う'],luck:['招き猫','足元からお金がわいてくる']};
+function pickForm(r){return r<.35?'demon':r<.55?pick(['witch','bandit']):pick(['imp','cat'])}
+async function darkBegin(p,form='demon'){
+  p.dark=7;p.dform=form;const F=DFORM[form];initTokens();render();
+  log(`最下位の${p.name}が「${F.n}」になった！`);flash(F.col);if(form==='demon')shake();sfx('bad');
   if(S.players.some(o=>o.human)){
-    mCls='darkT';
-    await ask('ムカムカ大魔王モード！',`<div class="darkBig">${charSvg(p.cls,p.col,'win',true)}</div><p><b>${esc(p.name)}</b>のくやしさが爆発！ 1週間、悪の化身になって暴れまわる！<br><small>・能力1.5倍、ルーレットが1個増える<br>・毎ターン「大魔王の力」で妨害（税金がっぽり／マスを真っ黒に／道連れタックル）<br>・対決で大魔王に勝つと懸賞金！</small></p>`,[{t:p.human?'暴れてやる！':'ひぇぇ…',v:1}]);
+    mCls='darkT f-'+form;
+    await ask(`${F.n}に変身！`,`<div class="darkBig" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div><p><b>${esc(p.name)}</b>のくやしさが${form==='demon'?'大爆発！ 1位との差が大きすぎて、最強の<b>ムカムカ大魔王</b>に！':form==='witch'||form==='bandit'?'爆発！ 1週間、悪者になって暴れる！':'ちょっぴり爆発！ 1週間だけ、ちょっと有利な姿に！'}<br><small>・${esc(F.d)}<br>・対決で倒すと懸賞金！</small></p><p class="dkScale">${['imp','cat','witch','bandit','demon'].map(k=>`<span class="${k===form?'on':''}">${DFORM[k].sh}</span>`).join('<i>＜</i>')}</p>`,[{t:p.human?'暴れてやる！':'ひぇぇ…',v:1}]);
   }
 }
 async function darkEnd(p,why){
-  p.dark=0;initTokens();render();log(`${p.name}は大魔王から元に戻った（${why}）`);
-  await note(p,'大魔王モード終了',`${why}。${p.name}は元の姿に戻った。`);
+  const F=DFORM[p.dform||'demon'];p.dark=0;initTokens();render();log(`${p.name}は${F.n}から元に戻った（${why}）`);
+  await note(p,`${F.n}終了`,`${why}。${p.name}は元の姿に戻った。`);
 }
 async function darkPower(p){
+  const form=p.dform||'demon',F=DFORM[form];
   const rivals=S.players.filter(o=>o!==p&&!o.ko);
   let c;
   if(p.human){
-    c=await ask('大魔王の力',`<div class="darkBig sm">${charSvg(p.cls,p.col,'win',true)}</div><p>どの力を使う？（1ターン1回）</p>`,[
-      {t:'税金がっぽり',v:'tax',s:'ライバル全員から所持金の8%を取り立てる'},
-      {t:'マスを真っ黒に',v:'black',s:'まわり2マス以内を1週間「呪いマス」に'},
-      {t:'道連れタックル',v:'tackle',s:'ライバル1人を引き寄せて強制バトル',dis:!rivals.length},
-      {t:'やめる',v:null}]);
+    c=await ask(`${F.sh}の力`,`<div class="darkBig sm" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div><p>どの力を使う？（1ターン1回）</p>`,F.pw.map(k=>({t:DPW[k][0],v:k,s:DPW[k][1],dis:['tackle','curse','glue','rob'].includes(k)&&!rivals.length})).concat([{t:'やめる',v:null}]));
   }else{
     const weak=rivals.filter(o=>pPower(p)>pPower(o)*1.1);
-    c=weak.length&&p.hp>p.maxHp*.5&&R()<.45?'tackle':R()<.55?'tax':'black';
+    const ok=F.pw.filter(k=>k!=='tackle'||(weak.length&&p.hp>p.maxHp*.5));
+    c=ok.length?pick(ok):null;
   }
   if(!c)return;
   const n=NODES[p.node];
-  if(c==='tax'){
-    let tot=0;for(const o of rivals){const g=Math.round(o.gold*.08);o.gold-=g;tot+=g}p.gold+=tot;
-    flash('#7c3aed');render();floatText(n.x,n.y-9,`+${tot}G`,'#c084fc');
-    await note(p,'税金がっぽり！',`大魔王がみんなから合計${tot}Gを取り立てた！`,'bad');
+  const leader=()=>rivals.reduce((a,b)=>assets(a)>assets(b)?a:b);
+  const target=async(title)=>p.human?await ask(title,'<p>誰にする？</p>',rivals.map(o=>({t:o.name,v:o,s:`資産${assets(o)}G・Lv${o.lv} HP${o.hp}/${o.maxHp}`})).concat([{t:'やめる',v:null}])):leader();
+  if(c==='tax'||c==='tax4'){
+    const r=c==='tax'?.08:.04;let tot=0;for(const o of rivals){const g=Math.round(o.gold*r);o.gold-=g;tot+=g}p.gold+=tot;
+    flash(F.col);render();floatText(n.x,n.y-9,`+${tot}G`,'#c084fc');
+    await note(p,DPW[c][0]+'！',`${F.sh}がみんなから合計${tot}Gを取り立てた！`,'bad');
+  }
+  if(c==='luck'){const g=ri(60,140)+S.day*6;p.gold+=g;render();floatText(n.x,n.y-9,`+${g}G`,'#FFD54F');confetti(p.node);await note(p,'招き猫！',`ニャーン！ 足元から${g}Gがわいてきた！`)}
+  if(c==='curse'||c==='glue'||c==='rob'){
+    const o=await target(DPW[c][0]);if(!o)return;
+    await fieldFx(p,o,F.col,DPW[c][0]);let m='';
+    if(c==='curse'){o.curse=3;m=`${o.name}は3ターン、攻撃と魔力が3割ダウン！`}
+    if(c==='glue'){o.glue=true;m=`${o.name}の足がネバネバ！ 次のルーレットは1〜2だけ。`}
+    if(c==='rob'){const g=Math.round(o.gold*.15);o.gold-=g;p.gold+=g;m=`${o.name}から${g}Gをぶんどった！`}
+    render();await note(p,DPW[c][0]+'！',m,'bad');
   }
   if(c==='black'){
     S.cursed=S.cursed||{};let k=0;
@@ -2158,9 +2195,9 @@ async function darkPower(p){
     await note(p,'マスを真っ黒に！',`まわりの${k}マスが呪いマスになった！ 大魔王以外が止まると、お金とHPを吸い取られる。`,'bad');
   }
   if(c==='tackle'){
-    const o=p.human?await ask('道連れタックル','<p>誰を引きずりこむ？</p>',rivals.map(o=>({t:o.name,v:o,s:`Lv${o.lv} HP${o.hp}/${o.maxHp}`}))):rivals.filter(o=>pPower(p)>pPower(o)*1.1).sort((a,b)=>assets(b)-assets(a))[0];
+    const o=p.human?await ask('道連れタックル','<p>誰を引きずりこむ？</p>',rivals.map(o=>({t:o.name,v:o,s:`Lv${o.lv} HP${o.hp}/${o.maxHp}`})).concat([{t:'やめる',v:null}])):rivals.filter(o=>pPower(p)>pPower(o)*1.1).sort((a,b)=>assets(b)-assets(a))[0];
     if(!o)return;
-    await fieldFx(p,o,'#7c3aed','ずるずる…');o.node=p.node;render();
+    await fieldFx(p,o,F.col,'ずるずる…');o.node=p.node;render();
     await note(p,'道連れタックル！',`${o.name}を引きずりこんだ！ 強制バトル！`,'bad');
     await pvp(p,o);
   }
@@ -2205,7 +2242,7 @@ function reach(start,n){
 }
 async function rollDice(p){
   const glue=p.glue;p.glue=false;
-  const k=glue?1:(p.shoe?2:1)+(p.dark>0?1:0);p.shoe=false;
+  const k=glue?1:(p.shoe?2:1)+(p.dark>0?DFORM[p.dform||'demon'].dice:0);p.shoe=false;
   const html=(sum)=>`<div class="dice">${Array.from({length:k},(_,i)=>dieHtml(i)).join('')}</div><div><div class="who">${esc(p.name)}</div>${sum?`<span class="dsum">${sum}</span> マス進める！`:`ルーレット${glue?'（ネバネバで1〜2）':k>1?`（${k}個）`:''}`}</div>`;
   const spin=()=>{for(let i=0;i<k;i++){const c=$('die'+i)?.firstElementChild;if(c){c.style.transition='none';c.style.transform='';c.classList.add('rolling');c.style.animationDuration=(.38+i*.09)+'s'}}};
   if(!p.human){
@@ -2309,7 +2346,8 @@ async function endDay(){
   for(const p of S.players)if(p.dark>0){p.dark--;if(!p.dark)await darkEnd(p,'1週間がたった')}
   if(S.day%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0)){
     const rank=[...S.players].sort((a,b)=>assets(a)-assets(b)),low=rank[0],top=rank[rank.length-1];
-    if(assets(low)<assets(top)*.55&&!low.darkN){low.darkN=(low.darkN||0)+1;await darkBegin(low)}
+    const r=assets(low)/Math.max(1,assets(top));
+    if(r<.75&&(low.darkN||0)<2){low.darkN=(low.darkN||0)+1;await darkBegin(low,pickForm(r))}
   }
   S.day++;
   if(S.day>S.max){await finish();return}
@@ -2318,7 +2356,7 @@ async function endDay(){
 const CROWN='<svg class="crown" viewBox="0 0 26 20"><path d="M2 17l-1-12 6 5 6-8 6 8 6-5-1 12z" fill="#F59E0B" stroke="#3A2628" stroke-width="1.8" stroke-linejoin="round"/><circle cx="13" cy="12" r="2" fill="#E11D48"/></svg>';
 async function rankDialog(title,pre,btn){
   const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)),top=Math.max(1,assets(rank[0]));
-  openModal(title,pre+rank.map((p,i)=>`<div class="rank">${charSvg(p.cls,p.col,i===0?'win':'idle',p.dark>0)}<span>${i===0?CROWN:''}${i+1}位 ${esc(p.name)}${p.human?'（あなた）':''}<br><small>Lv${p.lv}・町${townsOf(p).length}</small></span><span>${assets(p)}G</span><div class="rb"><i data-w="${assets(p)/top*100}" style="background:${p.col}"></i></div></div>`).join('')+'<p><small>資産＝所持金＋町の価値＋装備の下取り額</small></p>');
+  openModal(title,pre+rank.map((p,i)=>`<div class="rank">${charSvg(p.cls,p.col,i===0?'win':'idle',dkF(p))}<span>${i===0?CROWN:''}${i+1}位 ${esc(p.name)}${p.human?'（あなた）':''}<br><small>Lv${p.lv}・町${townsOf(p).length}</small></span><span>${assets(p)}G</span><div class="rb"><i data-w="${assets(p)/top*100}" style="background:${p.col}"></i></div></div>`).join('')+'<p><small>資産＝所持金＋町の価値＋装備の下取り額</small></p>');
   setTimeout(()=>document.querySelectorAll('.rb i').forEach(i=>i.style.width=i.dataset.w+'%'),60);
   const v=await choose([{t:btn,v:1}]);closeModal();return v;
 }
