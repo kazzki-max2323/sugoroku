@@ -613,27 +613,27 @@ const raf=f=>TEST?setTimeout(()=>f(performance.now()+1e6),0):requestAnimationFra
 // ===== ワールドマップ =====
 // C城 T町 B戦闘 I宝箱 G金 E事件 S店 H泉 -道 =橋 K洞窟の魔物 X秘宝 Z洞窟の主 Lくじ U不運 Wワープ
 const WORLD=[
-'...XK-TBGBLBIBT...............',
-'...K..B.......S...............',
-'...Z..H.......B...............',
-'......LBT-B-TBG........TBGBSB.',
-'..........-............B....T.',
-'.TBIBU.TBIEGBT..BGTBW..E....B.',
-'.B...-.B..-..B..S...B..B....I.',
-'.H...B=H..B..I==B.Z.I..T....H.',
-'.T...G.B-SCS-B..HXK.T=-SBLBGB.',
-'.B...T.L..S..H..I...G..B....T.',
-'.I...B.SBGTUBS..SBWTB..I....B.',
-'.UBTG-....=............B....E.',
-'.-......GLBIT..BGT.....TBGBUS.',
-'.K......B...-==-.B..........K.',
-'.KXKZ...TBSHW..IBE.........ZX.',
-'...............=..............',
-'...............=..............',
-'...........TBGBSBLBT..........',
-'...........B.......B..........',
-'...........E.......IKXZ.......',
-'...........TBHBSBGBT..........'];
+'...XK-TBGBLBIBT....................ZKX....',
+'...K..B.......S.....................K.....',
+'...Z..H.......B.................TBSBBGLBT.',
+'......LBT-B-TBG........TBGBSB...B.......B.',
+'..........-............B....T...E.......T.',
+'.TBIBU.TBIEGBT..BGTBW..E....B===BBGBWBEBB.',
+'.B...-.B..-..B..S...B..B....I...U.......I.',
+'.H...B=H..B..I==B.Z.I..T....H...H.......B.',
+'.T...G.B-SCS-B..HXK.T=-SBLBGB...TBIBSBGBT.',
+'.B...T.L..S..H..I...G..B....T.............',
+'.I...B.SBGTUBS..SBWTB..I....B.............',
+'.UBTG-....=............B....E.............',
+'.-......GLBIT..BGT.....TBGBUS===TBGBSBIBT.',
+'.K......B...-==-.B..........K...B.......B.',
+'.KXKZ...TBSHW..IBE.........ZX...E.......T.',
+'...............=................BBGBWBEBB.',
+'...............=................H.......U.',
+'...........TBGBSBLBT............B.......S.',
+'...........B.......B............TBIBBBGBT.',
+'...........E.......IKXZ.............K.....',
+'...........TBHBSBGBT...............XKZ....'];
 const GS=15,GO=14;
 const CH={C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss',L:'lot',U:'unlucky',W:'warp'};
 const NODES=[],GRID={};
@@ -646,6 +646,7 @@ for(const n of NODES){for(const [dx,dy] of [[1,0],[0,1]]){const m=GRID[(n.gx+dx)
 const MW=(WORLD[0].length-1)*GS+GO*2,MH=(WORLD.length-1)*GS+GO*2;
 function regionOf(n){
   if(n.t==='cbattle'||n.t==='ctreasure'||n.t==='boss')return 'cave';
+  if(n.gx>=31)return n.gy<=10?'candy':'ice';
   if(n.gx>=21)return 'desert';
   if(n.gy>=15)return 'dragon';
   if(n.gy<=3)return 'snow';
@@ -654,15 +655,15 @@ function regionOf(n){
   if(n.gx>=16)return 'volcano';
   return 'plain';
 }
-function caveOf(n){return n.gy>=15?'dragon':n.gx>=21?'pyramid':n.gy<=3?'snow':n.gx>=16?'volcano':'forest'}
+function caveOf(n){return n.gx>=31?(n.gy<=10?'candy':'ice'):n.gy>=15?'dragon':n.gx>=21?'pyramid':n.gy<=3?'snow':n.gx>=16?'volcano':'forest'}
 NODES.forEach(n=>{n.reg=regionOf(n);if(n.reg==='cave')n.cave=caveOf(n)});
-const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1}};
-const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞',pyramid:'砂のピラミッド',dragon:'竜の巣'};
-const CAVE_LV={pyramid:2,dragon:4};
+const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},candy:{n:'モグモグお菓子平原',g:'#f8c8dc',lv:5,bg:0},ice:{n:'ツルツル氷原',g:'#d6ecf7',lv:7,bg:3},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1}};
+const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞',pyramid:'砂のピラミッド',dragon:'竜の巣',candy:'ザクザク・プリッツ鉱山',ice:'ツルッと大氷洞'};
+const CAVE_LV={pyramid:2,dragon:4,candy:3,ice:5};
 const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'},path:{n:'道',c:'#f3dca4'},cbattle:{n:'洞窟の魔物',c:'#7c3aed'},ctreasure:{n:'秘宝',c:'#fbbf24'},boss:{n:'洞窟の主',c:'#991b1b'},lot:{n:'くじ引き',c:'#f472b6'},unlucky:{n:'不運',c:'#64748b'},warp:{n:'ワープ',c:'#22d3ee'}};
 // [名前, 番人Lv, 価値, 絵]
-const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5]];
-{let k=0;const nw=n=>n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
+const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5],['サクサク村',6,800,8],['トロトロ温泉郷',7,950,9],['マシュマロの丘',7,900,8],['キャンディ城下町',8,1150,9],['カリカリ港町',7,1000,2],['ブルブル村',8,1100,6],['フワフワかまくら市',9,1300,10],['ペンギン交番の町',9,1250,10],['ギンギンオーロラ町',10,1500,5],['ツルツル氷の宮殿',11,1800,3]];
+{let k=0;const nw=n=>n.gx>=31?2:n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
 
 // ===== データ =====
 const CLASSES={
@@ -673,18 +674,25 @@ const CLASSES={
   '鉄壁ガードマン':{hp:44,at:9,df:10,mg:4,sp:3,adv:['戦士','行商人'],d:'防御がとても固い（防御でダメージ6割カット）',sk:'カチコチ宣言',sd:'この戦闘中、次の2回のダメージを1にする'},
   'お天気博士':{hp:34,at:5,df:6,mg:13,sp:5,adv:['魔法使い','行商人'],d:'魔法が強い・魔法屋20%引き',sk:'ドカ雨カミナリ',sd:'魔力×1.8の雷。相手がしびれたらもう1回攻撃'},
   '影の怪盗':{hp:34,at:9,df:6,mg:6,sp:12,adv:['盗賊','魔法使い'],d:'素早さ最強・必ず逃げられる',sk:'ポッケの掃除屋',sd:'攻撃しながら相手のアイテムを1つ奪う'},
+  'モグモグ料理人':{hp:33,at:6,df:5,mg:5,sp:5,d:'回復アイテムの効き目1.5倍・勝つとお弁当でHP回復',sk:'ジュージュー・フランベ',sd:'炎のフライパン（攻撃1.4倍）＋おいしい匂いでHP25%回復'},
+  'トントン大工':{hp:36,at:8,df:6,mg:2,sp:3,d:'自分の町の税収1.3倍',sk:'ガツンとリフォーム',sd:'木槌で1.5倍の一撃＋お駄賃50G'},
+  'ムキムキ・シェフ':{hp:48,at:12,df:7,mg:4,sp:4,adv:['戦士','モグモグ料理人'],d:'力持ち・回復アイテム1.5倍・勝つとお弁当',sk:'ドカンと満漢全席',sd:'1.4倍の一撃で相手は満腹で動けず、もう1回攻撃＋HP15%回復'},
+  'カラクリ博士':{hp:36,at:7,df:7,mg:12,sp:4,adv:['魔法使い','トントン大工'],d:'魔法とメカの二刀流・魔法屋10%引き',sk:'ウィーン・ガシャン！ロボ召喚',sd:'魔法1.2倍＋段ボールロボのパンチが同時にヒット'},
+  'チョキチョキ美容師':{hp:34,at:8,df:5,mg:7,sp:10,adv:['盗賊','モグモグ料理人'],d:'素早い・相手をショボショボにする',sk:'シャキーンと大変身',sd:'攻撃しながら髪型をイメチェン！相手は3ターン攻撃と魔力3割ダウン'},
+  'ド派手・不動産王':{hp:40,at:9,df:8,mg:6,sp:5,adv:['行商人','トントン大工'],d:'自分の町の税収2倍・買い物10%引き',sk:'チャリーン！地上げフィーバー',sd:'攻撃しながら相手のお金を15%取り立てる'},
   '王国の大スター':{hp:40,at:10,df:7,mg:7,sp:8,adv:['戦士','盗賊'],d:'バランス型・くじ運が良い',sk:'アンコール乱舞',sd:'2回連続攻撃してHPも少し回復'}
 };
 const BASE_CLS=Object.keys(CLASSES).filter(k=>!CLASSES[k].adv);
 const jlv=(p,c)=>Math.min(3,Math.floor(((p.jw||{})[c]||0)/2));
 const canJob=(p,c)=>c!==p.cls&&(!CLASSES[c].adv||CLASSES[c].adv.reduce((s,b)=>s+jlv(p,b),0)>=4);
-const isMag=c=>c==='魔法使い'||c==='お天気博士';
+const isMag=c=>c==='魔法使い'||c==='お天気博士'||c==='カラクリ博士';
+const isCook=c=>c==='モグモグ料理人'||c==='ムキムキ・シェフ';
 const EQUIP={
-  W:{k:'at',n:'武器',l:[['銅の剣',3,100],['鋼の剣',6,300],['炎の剣',10,700],['雷神の斧',13,1000],['星の剣',16,1500],['砂嵐の曲刀',20,2200],['竜殺しの大剣',26,3200]]},
-  S:{k:'df',n:'盾',l:[['木の盾',3,100],['鉄の盾',6,300],['光の盾',10,700],['竜の盾',15,1400],['蜃気楼の盾',19,2100],['竜鱗の大盾',24,3000]]},
-  A:{k:'df',n:'鎧',l:[['旅人の服',2,80],['革の鎧',4,220],['鎖かたびら',7,500],['騎士の鎧',11,1000],['砂漠の王鎧',15,1700],['竜鱗の鎧',20,2600]]},
-  M:{k:'mg',n:'杖',l:[['見習いの杖',4,150],['賢者の杖',8,450],['星詠みの杖',14,1100],['砂漠の王笏',18,1800],['竜眼の杖',24,2800]]},
-  R:{k:'sp',n:'指輪',l:[['風の指輪',1,120],['疾風の指輪',2,350],['迅雷の指輪',3,800],['竜の指輪',5,1600]]}
+  W:{k:'at',n:'武器',l:[['銅の剣',3,100],['鋼の剣',6,300],['炎の剣',10,700],['雷神の斧',13,1000],['星の剣',16,1500],['砂嵐の曲刀',20,2200],['竜殺しの大剣',26,3200],['バリバリ・サンダーソード',31,4400],['ドスンドスン黄金ハンマー',37,6000]]},
+  S:{k:'df',n:'盾',l:[['木の盾',3,100],['鉄の盾',6,300],['光の盾',10,700],['竜の盾',15,1400],['蜃気楼の盾',19,2100],['竜鱗の大盾',24,3000],['カッチカチ亀の甲羅',28,4000],['ポヨヨン・トランポリン盾',33,5400]]},
+  A:{k:'df',n:'鎧',l:[['旅人の服',2,80],['革の鎧',4,220],['鎖かたびら',7,500],['騎士の鎧',11,1000],['砂漠の王鎧',15,1700],['竜鱗の鎧',20,2600],['モコモコ羊のベスト',24,3600],['ギラギラ王様マント',29,5000]]},
+  M:{k:'mg',n:'杖',l:[['見習いの杖',4,150],['賢者の杖',8,450],['星詠みの杖',14,1100],['砂漠の王笏',18,1800],['竜眼の杖',24,2800],['ピコピコ魔法ハンマー杖',30,4200],['キラキラ星屑のステッキ',36,5600]]},
+  R:{k:'sp',n:'指輪',l:[['風の指輪',1,120],['疾風の指輪',2,350],['迅雷の指輪',3,800],['竜の指輪',5,1600],['チャリンチャリン黄金の指輪',5,2400],['スイスイ追い風の指輪',8,3200]]}
 };
 const EQ_CAP=[1,3,4,99],EQ_MIN=[0,0,1,2];
 // 魔法：攻撃（戦闘で「魔法」を選ぶと使う）・防御（「魔法防御」を選ぶと発動）
@@ -706,10 +714,18 @@ const ITEMS={
   meteor:{n:'ズドーン隕石落とし',p:600,d:'相手のHPを半分にして1回休み',fm:1},
   bomb:{n:'ばくだん',p:160,d:'相手に投げてHPを3割けずる',tg:1},
   elixir:{n:'万能薬',p:220,d:'HP全回復＋呪い・ネバネバも治す'},
-  scroll:{n:'転移の巻物',p:180,d:'好きな町へワープ'}
+  scroll:{n:'転移の巻物',p:180,d:'好きな町へワープ'},
+  imo:{n:'ホカホカ焼きイモ',p:90,d:'HPを半分回復＋次のルーレット+2'},
+  mop:{n:'ピカピカお掃除モップ',p:100,d:'呪い・ネバネバを消して、近くの真っ黒マスもピカピカに'},
+  neko:{n:'ニコニコ招き猫',p:260,d:'3日間、お金マスと魔物から手に入るお金が2倍'},
+  laugh:{n:'ガハハ笑い袋',p:200,d:'ライバル全員が笑い転げて、次のルーレット-2'},
+  jelly:{n:'プルプルゼリーの壁',p:150,d:'今いるマスにゼリーを置く。止まったライバルはボヨーンと飛ばされる'},
+  sock:{n:'クサイ靴下',p:110,d:'相手の次のルーレットを1にする',fm:1},
+  tag:{n:'ペタペタ付箋',p:130,d:'相手は次のターン、アイテムが使えない',fm:1},
+  bell:{n:'ポチッと呼び出しベル',p:240,d:'相手を自分のいるマスへ呼び寄せる',fm:1}
 };
 const FMAG=Object.keys(ITEMS).filter(k=>ITEMS[k].fm);
-const SHOP_AT={'9,8':'W','11,8':'S','10,9':'M','14,1':'S','16,6':'W','7,10':'M','13,10':'W','16,10':'M','10,14':'S','27,3':'M','23,8':'W','28,12':'S','15,17':'M','15,20':'W'};
+const SHOP_AT={'9,8':'W','11,8':'S','10,9':'M','14,1':'S','16,6':'W','7,10':'M','13,10':'W','16,10':'M','10,14':'S','27,3':'M','23,8':'W','28,12':'S','15,17':'M','15,20':'W','34,2':'M','36,8':'W','36,12':'S','40,17':'W'};
 const DIST=(()=>{const d=NODES.map(()=>1e9);d[0]=0;const q=[0];while(q.length){const a=q.shift();for(const b of ADJ[a])if(d[b]>d[a]+1){d[b]=d[a]+1;q.push(b)}}return d})();
 NODES.filter(n=>n.t==='shop').forEach(n=>{n.shopK=SHOP_AT[n.gx+','+n.gy]||'W';const d=DIST[n.id];n.tier=d<=3?0:d<=10?1:d<=20?2:3});
 const TIER_N=['王都の','街道の','辺境の','秘境の'];
@@ -805,6 +821,32 @@ function charArt(cls,col,mood='idle',dark){
     body=`${legs}<path d="M23 35h18l3 16H20z" fill="#f472b6"/><path d="M25 37h14l-1 6H26z" fill="${col}"/><path d="M32 44l1.4 2.8 3 .4-2.2 2 .6 3-2.8-1.4-2.8 1.4.6-3-2.2-2 3-.4z" fill="#FFE082" stroke-width="1"/>`;
     head=`<circle cx="32" cy="23" r="12.6" fill="${SK}"/><path d="M19 25q-2-12 13-13t13 13q-2-4-5-5-3 3-8 2-5 1-9-2-3 1-4 5z" fill="#F59E0B"/><path d="M19 25q-3 6 1 9M45 25q3 6-1 9" stroke="#F59E0B" stroke-width="3" fill="none"/>${face(32,25.4,mood)}<g class="hat"><path d="M21 13l-1-9 6 5 6-7 6 7 6-5-1 9z" fill="#FFD54F"/><path d="M21 13h22v3H21z" fill="#f472b6"/><circle cx="32" cy="9" r="1.8" fill="${col}"/><circle cx="25" cy="10.6" r="1" fill="#E11D48" stroke-width=".6"/><circle cx="39" cy="10.6" r="1" fill="#E11D48" stroke-width=".6"/></g>`;
     front=`<g class="wpn"><path d="M48 50l4-20" stroke-width="3.6" fill="none"/><path d="M48 50l4-20" stroke="#FFD54F" stroke-width="1.8" fill="none"/><circle cx="52.6" cy="27" r="5" fill="#cfd8dc"/><path d="M49 25h7M48.6 28h8M50 31h5" stroke="#90a4ae" stroke-width="1" fill="none"/><circle cx="47" cy="46" r="2.6" fill="${SK}"/></g><g class="spk"><path d="M10 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FFE082" stroke-width=".7"/><path d="M58 40l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff" stroke-width=".6"/></g>`;
+  }else if(cls==='モグモグ料理人'||cls==='ムキムキ・シェフ'){
+    const mk=cls==='ムキムキ・シェフ';
+    back=mk?`<path d="M44 30l8-10 3 2-7 11z" fill="#cfd8dc"/><path d="M50 20h6v-4h-6z" fill="#90a4ae"/>`:`<g class="sack"><ellipse cx="17" cy="40" rx="9" ry="9" fill="#475569"/><ellipse cx="17" cy="40" rx="6" ry="6" fill="#334155"/><path d="M8 34l-5-6" stroke-width="3.4"/><path d="M8 34l-5-6" stroke="#a0612b" stroke-width="1.8"/></g>`;
+    body=`${legs}${mk?`<path d="M20 38q0-5 5-5h14q5 0 5 5l1 13H19z" fill="#f1f5f9"/><path d="M14 36q-2 8 3 12 4-2 4-8zM50 36q2 8-3 12-4-2-4-8z" fill="${SK}"/><path d="M15 39q2 2 4 0M49 39q-2 2-4 0" fill="none" stroke-width="1"/>`:`<path d="M23 35h18l2 16H21z" fill="#f8fafc"/>`}<path d="M25 37h14l2 15H23z" fill="#fff"/><path d="M26 37h12" stroke="${col}" stroke-width="2.2"/><circle cx="35" cy="46" r="1.6" fill="#a16207" opacity=".6" stroke="none"/><circle cx="29" cy="49" r="1" fill="#a16207" opacity=".5" stroke="none"/><rect x="${mk?19:21}" y="44" width="${mk?26:22}" height="2.6" rx="1" fill="${col}"/>`;
+    head=`<circle cx="32" cy="24" r="12.4" fill="${SK}"/>${face(32,26,mood)}${mk?`<path d="M26 31q6 3 12 0" fill="none" stroke="#7a4a22" stroke-width="1.8"/>`:''}<g class="hat"><path d="M21 17h22v-3H21z" fill="#fff"/><circle cx="24" cy="9" r="6" fill="#fff"/><circle cx="32" cy="6" r="7" fill="#fff"/><circle cx="40" cy="9" r="6" fill="#fff"/><path d="M21 15q11 3 22 0" fill="none" stroke="${col}" stroke-width="1.6"/></g>`;
+    front=mk?`<g class="wpn"><path d="M48 52l4-24" stroke-width="3.4"/><path d="M48 52l4-24" stroke="#a0612b" stroke-width="1.8"/><ellipse cx="53" cy="24" rx="5" ry="3.6" fill="#cfd8dc"/><circle cx="47" cy="47" r="3.2" fill="${SK}"/></g>`:`<g class="wpn"><path d="M46 46l6-8" stroke-width="3"/><path d="M46 46l6-8" stroke="#a0612b" stroke-width="1.6"/><ellipse cx="55" cy="35" rx="6" ry="3.6" fill="#475569" transform="rotate(-35 55 35)"/><ellipse cx="55" cy="35" rx="3.8" ry="2" fill="#facc15" stroke-width=".8" transform="rotate(-35 55 35)"/><circle cx="46" cy="47" r="2.6" fill="${SK}"/></g><g class="spk"><path d="M54 24q-2-3 0-5M58 25q-2-3 0-5" fill="none" stroke="#94a3b8" stroke-width="1"/></g>`;
+  }else if(cls==='トントン大工'){
+    back=`<path d="M14 30h10v14H14z" fill="#a0612b"/><path d="M15 33h8M15 37h8" stroke-width=".8"/>`;
+    body=`<path d="M22 49q-2 4 1 8h8l-1-8M42 49q2 4-1 8h-8l1-8" fill="#64748b"/><path d="M23 56.5h8q0 3-4 3h-4zM33 56.5h8q0 3-4 3h-4z" fill="#3b2b22"/><path d="M23 35h18l2 15H21z" fill="${col}"/><path d="M27 35v15M37 35v15" stroke="${dk}" stroke-width="1.2"/><rect x="20" y="46" width="24" height="3.4" rx="1" fill="#7a4a22"/><rect x="38" y="45" width="5" height="6" rx="1" fill="#facc15"/>`;
+    head=`<circle cx="32" cy="23" r="12.6" fill="${SK}"/><path d="M20 21q0-10 12-10t12 10q-4-4-12-4t-12 4z" fill="#3b2b22"/>${face(32,25,mood)}<g class="hat"><path d="M19 17.6h26v4H19z" fill="#fff"/><path d="M19 17.6h26v4H19z" fill="none" stroke="#e11d48" stroke-width=".8" stroke-dasharray="2 1.4"/><path d="M44 18l7-2-2 3 3 2-8 0z" fill="#fff"/></g>`;
+    front=`<g class="wpn"><path d="M46 50l6-26" stroke-width="3.6"/><path d="M46 50l6-26" stroke="#c58b4a" stroke-width="2"/><rect x="45" y="16" width="16" height="9" rx="2" fill="#a0612b" transform="rotate(14 53 20)"/><path d="M48 18l2 8M57 20l-1 8" stroke="#7a4a22" stroke-width=".8" transform="rotate(14 53 20)"/><circle cx="46" cy="47" r="2.6" fill="${SK}"/></g>`;
+  }else if(cls==='カラクリ博士'){
+    back=`<g class="sack"><circle cx="15" cy="34" r="3.4" fill="#facc15"/><path d="M15 30.6v-4M11.6 34h-4M15 37.4v4" stroke="#facc15" stroke-width="2.4"/><path d="M15 30.6v-4M11.6 34h-4M15 37.4v4" fill="none" stroke-width=".7"/></g>`;
+    body=`${legs}<path d="M22 35h20l4 19q-14 4-28 0z" fill="#f8fafc"/><path d="M29 35h6l1 18h-8z" fill="${col}"/><circle cx="25" cy="47" r="1.8" fill="#334155" opacity=".45" stroke="none"/><circle cx="40" cy="42" r="1.2" fill="#334155" opacity=".4" stroke="none"/>`;
+    head=`<circle cx="32" cy="23.4" r="12.4" fill="${SK}"/><path d="M19 22q-2-12 13-12t13 12l-3-4-3 3-3-5-3 4-3-5-3 4-3-3z" fill="#e2e8f0"/>${face(32,25.6,mood)}<g stroke-width="1.2" fill="#fff" fill-opacity=".6"><circle cx="27" cy="26.4" r="3.6"/><circle cx="37" cy="26.4" r="3.6"/><path d="M27 26.4m-1.8 0a1.8 1.8 0 1 0 1.8-1.8M37 26.4m-1.8 0a1.8 1.8 0 1 0 1.8-1.8" fill="none" stroke-width=".7"/><path d="M30.6 26.4h2.8" fill="none"/></g>`;
+    front=`<g class="wpn"><path d="M46 50l7-20" stroke-width="3.4"/><path d="M46 50l7-20" stroke="#94a3b8" stroke-width="1.8"/><path d="M50 26q2-5 7-3l-3 3 2 3 3-2q1 5-4 6z" fill="#94a3b8"/><circle cx="46" cy="47" r="2.6" fill="${SK}"/></g><g class="spk"><rect x="52" y="44" width="8" height="8" rx="1" fill="#d6a76a"/><rect x="53.4" y="39" width="5.2" height="5" rx="1" fill="#d6a76a"/><circle cx="55" cy="41.4" r=".6" fill="${INK}"/><circle cx="57" cy="41.4" r=".6" fill="${INK}"/><path d="M56 39v-2" stroke-width=".7"/><circle cx="56" cy="36.6" r=".8" fill="#ef4444"/></g>`;
+  }else if(cls==='チョキチョキ美容師'){
+    back=`<path d="M20 30q-5 12-2 22h6q-3-10 0-20z" fill="#f9a8d4"/>`;
+    body=`${legs}<path d="M24 35h16l3 16H21z" fill="#e0f2fe"/><path d="M25 38h14l2 14H23z" fill="#fbcfe8"/><path d="M26 41h12" stroke="#fff" stroke-width="1.2"/><rect x="27" y="44" width="10" height="5" rx="1.2" fill="#f9a8d4"/><path d="M22 44l-2 8M24 44l-1 8" stroke="#60a5fa" stroke-width="1.4"/>`;
+    head=`<circle cx="32" cy="23" r="12.6" fill="${SK}"/><path d="M18 26q-3-17 14-17t14 17q-2-6-6-8-4 3-8 1-5 3-9 0-3 3-5 7z" fill="${col}"/><path d="M44 16q6-6 10-1-4 0-6 3 4-1 5 3-5-2-9 0z" fill="${col}"/>${face(32,25.4,mood)}<circle cx="21" cy="17" r="2" fill="#facc15"/>`;
+    front=`<g class="wpn"><path d="M44 48l12-18M46 46l12-10" stroke-width="2.8"/><path d="M44 48l12-18M46 46l12-10" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="43" cy="49" r="2.6" fill="#f472b6"/><circle cx="47" cy="48" r="2.6" fill="#f472b6"/><circle cx="45" cy="50" r="2.4" fill="${SK}"/></g><g class="spk"><rect x="10" y="36" width="5" height="9" rx="1.4" fill="#93c5fd"/><path d="M11 36v-3h3l2 2" fill="#fff"/><path d="M8 31l-1-1M8 33h-2M8 35l-1 1" stroke="#93c5fd" stroke-width=".8"/></g>`;
+  }else if(cls==='ド派手・不動産王'){
+    back=`<path d="M20 34q-6 12-3 22l7-3 8 3 8-3 7 3q3-10-3-22z" fill="#b45309"/>`;
+    body=`${legs}<path d="M22 35h20l2 16H20z" fill="#facc15"/><path d="M28 35l4 9 4-9z" fill="#fff"/><path d="M31 37l1 4 1-4z" fill="#e11d48"/><path d="M24 38l3 3M40 38l-3 3" stroke="#b45309" stroke-width="1"/><rect x="20" y="46" width="24" height="3" rx="1" fill="#1f2937"/><circle cx="32" cy="47.5" r="1.4" fill="#facc15"/>`;
+    head=`<circle cx="32" cy="24" r="12.4" fill="${SK}"/>${face(32,26,mood)}<path d="M26 31.4q3-2 6 0 3-2 6 0" fill="none" stroke="#3b2b22" stroke-width="1.6"/><g class="hat"><rect x="23" y="2" width="18" height="12" rx="1.4" fill="#1f2937"/><path d="M17 14h30v3H17z" fill="#1f2937"/><path d="M23 10h18v2.6H23z" fill="#facc15"/><circle cx="38" cy="7" r="1.2" fill="#fff" stroke="none"/></g>`;
+    front=`<g class="wpn"><rect x="44" y="30" width="14" height="10" rx="1" fill="#facc15"/><path d="M44 33.4h14M44 36.8h14" stroke-width=".7"/><g fill="#b45309" stroke-width=".5"><circle cx="47" cy="33.4" r="1"/><circle cx="51" cy="33.4" r="1"/><circle cx="54" cy="36.8" r="1"/><circle cx="48" cy="36.8" r="1"/></g><circle cx="45" cy="43" r="2.6" fill="${SK}"/></g><g class="spk"><path d="M8 38h8v12H8z" fill="#fff8e1"/><path d="M9.6 41h5M9.6 43.4h5M9.6 45.8h3" stroke-width=".6"/><circle cx="14" cy="48" r="1.4" fill="#e11d48" stroke-width=".5"/></g>`;
   }else{
     back=`<g class="sack"><ellipse cx="20" cy="40" rx="10" ry="11" fill="#d9a066"/><path d="M15 31q5-4 10 0" fill="none"/><path d="M17 42q3 3 6 0" fill="none" stroke-width="1.2"/></g>`;
     body=`${legs}<path d="M24 35h16l3 16H21z" fill="${col}"/><path d="M23 44h18v3.4H23z" fill="#5b4636"/><rect x="34" y="43" width="5" height="5.6" rx="1.4" fill="#F59E0B"/><path d="M25 35l7 8 7-8" fill="${dk}"/>`;
@@ -895,6 +937,9 @@ function townArt(i){
     case 4:return `<path d="M-7 4v-6l1.6-4 1.6 4v6z" fill="#b39ddb" ${L}/><path d="M-2 4v-9l2-5 2 5v9z" fill="#9575cd" ${L}/><path d="M4 4v-5l1.6-4 1.6 4v5z" fill="#b39ddb" ${L}/><rect x="-.6" y="-4" width="1.2" height="1.6" fill="#fff59d"/><g class="mist"><path d="M-11 2.6q3-1.6 6 0t6 0 6 0 5 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/><path d="M-9 4.6q3-1.4 6 0t6 0 6 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".6"/></g>`;
     case 5:return `<path d="M-8 4v-6h16v6z" fill="#fff8e1" ${L}/><path d="M-5-2a5 5 0 0 1 10 0z" fill="#FFD54F" ${L}/><path d="M0-7v-2.4" stroke="${INK}" stroke-width=".5"/><circle cx="0" cy="-9.6" r=".8" fill="#F59E0B" ${L}/><path d="M-9.4 4v-8l1.4-3 1.4 3v8zM6.6 4v-8l1.4-3 1.4 3v8z" fill="#FFD54F" ${L}/><path d="M-1.4 4v-2.6a1.4 1.4 0 0 1 2.8 0V4z" fill="#a16207"/><path class="twk" d="M3-6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="#fff"/>`;
     case 6:return `<path d="M-10 4q10-6 20 0z" fill="#66bb6a" ${L}/><path d="M-5 2v-4h10v4z" fill="#e3f2fd" ${L}/><path d="M-5-2a5 5 0 0 1 10 0z" fill="#5c6bc0" ${L}/><path d="M1-6l4-3 .8 1.2-4 3z" fill="#9e9e9e" ${L}/><path class="twk" d="M-6-8l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#FFE082"/><path d="M-1.6-3.6l.3.7.7.3-.7.3-.3.7-.3-.7-.7-.3.7-.3z" fill="#FFE082"/>`;
+    case 8:return `<path d="M-8 4v-6h11v6z" fill="#c98b5a" ${L}/><path d="M-9.4-1.6l7-5.4 7 5.4z" fill="#f9a8d4" ${L}/><path d="M-9-1.6q1 1.4 2 0t2 0 2 0 2 0 2 0 2 0 2 0" fill="none" stroke="#fff" stroke-width=".9"/><rect x="-4" y="0" width="3" height="4" rx="1.4" fill="#7a4a22" ${L}/><circle cx="-6" cy="1" r=".8" fill="#f87171"/><circle cx="1" cy="1" r=".8" fill="#60a5fa"/><path d="M5 4V-4" stroke="${INK}" stroke-width=".9"/><path d="M5 4V-4" stroke="#fff" stroke-width=".5"/><circle cx="5" cy="-6" r="3" fill="#facc15" ${L}/><path d="M3.4-6a1.6 1.6 0 1 0 1.6-1.6" fill="none" stroke="#fff" stroke-width=".5"/>`;
+    case 9:return `<path d="M-8 4v-4h16v4z" fill="#c98b5a" ${L}/><path d="M-8 0q2 1.6 4 0t4 0 4 0 4 0v-1.4h-16z" fill="#fff" ${L}/><path d="M-5.6-1.4v-4h11.2v4z" fill="#f9a8d4" ${L}/><path d="M-5.6-5.4q1.4 1.2 2.8 0t2.8 0 2.8 0 2.8 0" fill="#fff" ${L}/><path d="M-3-5.4v-3.4h6v3.4z" fill="#fde68a" ${L}/><circle cx="0" cy="-10" r="1.6" fill="#ef4444" ${L}/><path d="M0-11.6q1-1.4 2-1" fill="none" stroke="#16a34a" stroke-width=".5"/>`;
+    case 10:return `<path d="M-8 4a8 8 0 0 1 16 0z" fill="#f1f5f9" ${L}/><path d="M-6.8 0h13.6M-4.6-3.4h9.2M-3 2V0M2 2V0M0-.1v-3.3M-4-.1v-3M4-.1v-3" stroke="#bcd3e0" stroke-width=".45" fill="none"/><path d="M-2.6 4v-2.6a2.6 2.6 0 0 1 5.2 0V4z" fill="#334155" ${L}/><circle cx="6.6" cy="2" r="1.8" fill="#334155" ${L}/><ellipse cx="6.6" cy="2.4" rx="1" ry="1.3" fill="#fff"/><path d="M6.2 1.2h.8l-.4.6z" fill="#f59e0b"/>`;
     default:return `<path d="M-9 4v-7l4-2v2l4-2v2l4-2v9z" fill="#c0392b" ${L}/><path d="M-9-1h12" stroke="#8e2a1f" stroke-width=".4"/><rect x="4" y="-9" width="2.6" height="13" fill="#7a8794" ${L}/><g class="smk"><circle cx="5.3" cy="-10.4" r="1.2" fill="#ddd"/><circle cx="5.3" cy="-10.4" r="1.2" fill="#ddd"/></g><g class="spin"><circle cx="-4" cy="1" r="2" fill="#9e9e9e" ${L} stroke-dasharray=".9 .5"/><circle cx="-4" cy="1" r=".7" fill="#616161"/></g>`;
   }
 }
@@ -977,6 +1022,7 @@ function renderNodes(){
     }else h+=tileSvg(n);
     if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="7" fill="#fff" fill-opacity=".01"/>`;
   }
+  if(S&&S.jelly)for(const id in S.jelly){const n=NODES[id];h+=`<g transform="translate(${n.x} ${n.y-1})"><path d="M-3.4 1.6q-.4-4.6 3.4-4.8 3.8.2 3.4 4.8z" fill="#f9a8d4" fill-opacity=".85" stroke="${INK}" stroke-width=".35"/><path d="M-1.8-1.6q1-1.2 2-.8" fill="none" stroke="#fff" stroke-width=".5"/></g>`}
   for(const id of (S?qNodes(S.quest):[])){const n=NODES[id];
     h+=`<g transform="translate(${n.x} ${n.y})"><ellipse rx="${n.t==='town'?8:6}" ry="${n.t==='town'?5:4.6}" fill="none" stroke="#FFD54F" stroke-width="1.1" stroke-dasharray="2 1.2"/><ellipse rx="${n.t==='town'?8:6}" ry="${n.t==='town'?5:4.6}" fill="none" stroke="${INK}" stroke-width=".3"/></g>`;
     sv+=`<div class="s3 qpin" style="left:${n.x*SC+(n.t==='town'?60:40)}px;top:${n.y*SC}px"><div class="qb">${QPIN}<span>依頼</span></div></div>`}
@@ -1061,6 +1107,10 @@ tileSvg=function(n){
 function palm(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2.4" ry=".8" fill="#0002" stroke="none"/><path d="M-.4 2.2q-.6-4 .8-7h.8q-1.2 3-.4 7z" fill="#a0612b"/><g class="sway"><path d="M.6-5q-3-1.6-4.6.6 2.2-.6 4.6-.2zM.6-5q3-1.6 4.6.6-2.2-.6-4.6-.2zM.6-5q-1-3-3.4-3.2 1.8 1.2 3 3.4zM.6-5q1.4-3 3.8-2.6-2 .8-3.4 2.8z" fill="#43a047"/></g><circle cx=".2" cy="-4.6" r=".5" fill="#7a4a22"/></g>`}
 function snowPine(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2.6" ry=".8" fill="#0001" stroke="none"/><rect x="-.4" y=".4" width=".8" height="1.8" fill="#7a4a22"/><path d="M0-5.4l2.8 3.6H1.4l2.2 2.8h-7.2l2.2-2.8h-1.4z" fill="#2e7d32"/><path d="M0-5.4l1.4 1.8-1.4-.6-1.4.6zM-2.2-1.8h4.4l-.6.8-1.6-.4-1.6.4z" fill="#fff" stroke="none"/></g>`}
 function volcanoArt(){return `<g ${INKS} stroke-width=".45"><path d="M-9 3l6-9h6l6 9z" fill="#5d4037"/><path d="M-3-6h6l-1 1.6-1.6-.8-1 1.4-1.2-1.2-1.2.6z" fill="#ff7043"/><path d="M-1.2-4.4q-1 3-3 6M1.4-4.6q.6 3 2.6 5.6" stroke="#ff7043" stroke-width=".7" fill="none"/><g class="smk"><circle cx="0" cy="-8" r="1.8" fill="#9e9e9e" stroke="none"/><circle cx="1" cy="-8" r="1.4" fill="#bdbdbd" stroke="none"/></g></g>`}
+function lolli(r){const c=['#f472b6','#60a5fa','#facc15','#a78bfa'][Math.floor(r*4)];return `<g ${INKS} stroke-width=".35"><ellipse cy="2" rx="2" ry=".7" fill="#0002" stroke="none"/><path d="M0 2V-3" stroke-width=".9"/><path d="M0 2V-3" stroke="#fff" stroke-width=".5"/><circle cy="-5" r="2.8" fill="${c}"/><path d="M0-5m-1.8 0a1.8 1.8 0 1 0 1.8-1.8a1 1 0 1 1-.9 1" fill="none" stroke="#fff" stroke-width=".5"/></g>`}
+function mallow(r){const c=r>.5?'#fff':'#fbcfe8';return `<g ${INKS} stroke-width=".35"><ellipse cy="2" rx="3.4" ry=".9" fill="#0002" stroke="none"/><rect x="-3" y="-3" width="6" height="5" rx="2" fill="${c}"/><ellipse cy="-3" rx="3" ry="1.2" fill="${c}"/><path d="M-1.6-1.4v2" stroke="#fff" stroke-width=".5"/></g>`}
+function cake(){return `<g ${INKS} stroke-width=".4"><ellipse cy="2.2" rx="4.6" ry="1.1" fill="#0002" stroke="none"/><path d="M-4 2v-4h8v4z" fill="#c98b5a"/><path d="M-4-2q1 1.4 2 0t2 0 2 0 2 0v-1.6h-8z" fill="#fff"/><path d="M-3-3.6v-2.6h6v2.6z" fill="#f9a8d4"/><path d="M-3-6.2q1.5 1 3 0t3 0" fill="#fff"/><path d="M0-6.2v-1.4" stroke-width=".5"/><path d="M0-8.2q.6.6 0 1q-.6-.4 0-1z" fill="#facc15"/></g>`}
+function penguin(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2.4" ry=".7" fill="#0002" stroke="none"/><ellipse cy="-1.4" rx="2.4" ry="3.6" fill="#334155"/><ellipse cy="-.8" rx="1.5" ry="2.6" fill="#fff" stroke="none"/><circle cx="-.6" cy="-3.2" r=".3" fill="${INK}" stroke="none"/><circle cx=".6" cy="-3.2" r=".3" fill="${INK}" stroke="none"/><path d="M-.5-2.4h1l-.5.8z" fill="#f59e0b"/><path d="M-1.2 2.1h1M.2 2.1h1" stroke="#f59e0b" stroke-width=".5"/></g>`}
 function cactus(){return `<g ${INKS} stroke-width=".35"><ellipse cy="2.2" rx="2" ry=".7" fill="#0002" stroke="none"/><path d="M-.8 2.2V-4.6q0-1 .8-1t.8 1v6.8z" fill="#4d9a4a"/><path d="M-.8-1H-2q-.8 0-.8-.8V-3q0-.6.6-.6t.6.6v1.2h.8M.8-.2H2q.8 0 .8-.8v-1.6q0-.6-.6-.6t-.6.6V-1H.8" fill="#4d9a4a"/><path d="M0-4.4v5.8" stroke="#7cc06f" stroke-width=".3"/><circle cx="0" cy="-5.6" r=".5" fill="#f472b6" stroke-width=".2"/></g>`}
 function pyramid(){return `<g ${INKS} stroke-width=".45"><ellipse cy="3" rx="9" ry="1.6" fill="#0002" stroke="none"/><path d="M-8 3L0-8 8 3z" fill="#e9c46a"/><path d="M0-8L8 3H2z" fill="#c9a04a"/><path d="M-5.6-.6h7M-3.2-4h4.4" stroke="#b08850" stroke-width=".3"/><path d="M-1 3v-2.6h2V3z" fill="#5b4636"/></g>`}
 function bones(){return `<g ${INKS} stroke-width=".35"><path d="M-3 1.8q3-6 6 0" fill="none" stroke="#f4efe1" stroke-width="1.1"/><path d="M-3 1.8q3-6 6 0" fill="none" stroke-width=".25"/><path d="M-1.6-.8l-.8-1.6M0-1.4v-1.8M1.6-.8l.8-1.6" stroke="#f4efe1" stroke-width=".7"/><circle cx="3.4" cy="1.6" r=".9" fill="#f4efe1"/></g>`}
@@ -1071,7 +1121,7 @@ function caveArch(name){return `<g ${INKS} stroke-width=".5"><path d="M-9 4q0-12
 const near=(x,y,d)=>NODES.some(n=>(n.x-x)**2+(n.y-y)**2<d*d);
 const nearEdge=(x,y,d)=>EDGES.some(([a,b])=>{const A=NODES[a],B=NODES[b],vx=B.x-A.x,vy=B.y-A.y,t=Math.max(0,Math.min(1,((x-A.x)*vx+(y-A.y)*vy)/(vx*vx+vy*vy)));return (A.x+vx*t-x)**2+(A.y+vy*t-y)**2<d*d});
 // 各地方の陸地（ノードの周り＋内側の埋め）
-const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]],desert:[[21.6,2.4,29,13.6],[26.4,12.4,29,14.6]],dragon:[[10.4,16.4,19.6,20.6],[19.4,18.4,22.6,19.6]]};
+const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]],desert:[[21.6,2.4,29,13.6],[26.4,12.4,29,14.6]],dragon:[[10.4,16.4,19.6,20.6],[19.4,18.4,22.6,19.6]],candy:[[31.4,-.6,40.6,8.6]],ice:[[31.4,11.4,40.6,20.6]]};
 let DECOR=[];
 function seedR(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function drawBg(){
@@ -1079,11 +1129,11 @@ function drawBg(){
   let h=`<defs><pattern id="wv" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M1 4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".5" fill="none" opacity=".75"/><path d="M9 7.4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none" opacity=".5"/></pattern>
   <pattern id="grs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 3.4l.4-1 .4 1M4 5.6l.3-.8.3.8" stroke="#0002" stroke-width=".3" fill="none"/></pattern></defs>`;
   h+=`<rect x="-200" y="-200" width="${MW+400}" height="${MH+400}" fill="#3b82c4"/><rect class="waves" x="-200" y="-200" width="${MW+420}" height="${MH+420}" fill="url(#wv)"/>`;
-  const regs=['island','plain','forest','volcano','snow','desert','dragon'];
+  const regs=['island','plain','forest','volcano','snow','desert','dragon','candy','ice'];
   const X=g=>g*GS+GO;
   for(const pass of [0,1,2]){
     for(const r of regs){
-      const col=pass===0?'#7cc4ef':pass===1?(r==='snow'?'#dfe9ee':r==='volcano'||r==='dragon'?'#5d4037':r==='desert'?'#d9b26a':'#f3e2ad'):REG[r].g;
+      const col=pass===0?'#7cc4ef':pass===1?(r==='snow'?'#dfe9ee':r==='volcano'||r==='dragon'?'#5d4037':r==='desert'?'#d9b26a':r==='candy'?'#c98b5a':r==='ice'?'#a9cfe3':'#f3e2ad'):REG[r].g;
       const pad=pass===0?12:pass===1?10:8.6;
       for(const n of NODES)if((n.reg===r||(n.reg==='cave'&&n.cave===r)||(r==='plain'&&n.bridge&&false))&&!n.bridge)h+=`<circle cx="${n.x}" cy="${n.y}" r="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
       for(const [a,b,c,d] of LAND_FILL[r]||[])h+=`<rect x="${X(a)-pad+8.6}" y="${X(b)-pad+8.6}" width="${(c-a)*GS+2*(pad-8.6)}" height="${(d-b)*GS+2*(pad-8.6)}" rx="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
@@ -1097,7 +1147,7 @@ function drawBg(){
     h+=br?`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="5.4"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#a0612b" stroke-width="4.2"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="4.2" stroke-dasharray=".4 1.6"/>`
       :`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#2a2340':'#b08850'}" stroke-width="4.4" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#6b5b95':'#f3dca4'}" stroke-width="3.2" stroke-linecap="round"/>`}
   // 地方の名前（地面に書く）
-  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218],['砂の王国',X(25.5),X(2.2)],['竜の島',X(15),X(16.4)]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
+  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218],['砂の王国',X(25.5),X(2.2)],['竜の島',X(15),X(16.4)],['モグモグお菓子平原',X(36),X(3.7)],['ツルツル氷原',X(36),X(13.7)]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
   $('bgL').innerHTML=h;
   $('cloudL').innerHTML=`<g class="cloud c1"><ellipse cx="0" cy="0" rx="22" ry="9" fill="#1e3a5f" opacity=".09"/><ellipse cx="14" cy="-4" rx="14" ry="7" fill="#1e3a5f" opacity=".09"/></g><g class="cloud c2"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#1e3a5f" opacity=".08"/></g>`;
 }
@@ -1115,6 +1165,10 @@ function buildStatic(){
     else if(kind==='lava')dp(x,y,[-4,-3.6,8,6.4],lavaRock(),{s});
     else if(kind==='cactus')dp(x,y,[-3.4,-6.6,6.8,9.6],cactus(),{s});
     else if(kind==='pyr')dp(x,y,[-9,-9,18,13.6],pyramid(),{s:s*.9});
+    else if(kind==='lolli')dp(x,y,[-3.5,-8,7,10.4],lolli(seedR(i)),{s});
+    else if(kind==='mallow')dp(x,y,[-4,-4,8,6.6],mallow(seedR(i)),{s});
+    else if(kind==='cake')dp(x,y,[-5,-8,10,10.6],cake(),{s});
+    else if(kind==='peng')dp(x,y,[-3,-6.4,6,8.8],penguin(),{s});
     else if(kind==='bones')dp(x,y,[-4,-3.6,8,6.4],bones(),{s});
   };
   for(const r of Object.keys(LAND_FILL))for(const [a,b,c,d] of LAND_FILL[r]){
@@ -1122,8 +1176,8 @@ function buildStatic(){
       const x=gx+(seedR(gx*3+gy)-.5)*4,y=gy+(seedR(gx+gy*7)-.5)*4;
       if(near(x,y,7.5)||nearEdge(x,y,4.4))continue;
       const k=seedR(x*13+y*17);
-      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3,desert:.22,dragon:.5}[r];if(k>dens)continue;
-      put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):r==='desert'?(k<.05?'pyr':'cactus'):r==='dragon'?(k<.1?'bones':k<.2?'lava':k<.3?'mount':'pine'):'palm');
+      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3,desert:.22,dragon:.5,candy:.26,ice:.4}[r];if(k>dens)continue;
+      put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):r==='desert'?(k<.05?'pyr':'cactus'):r==='candy'?(k<.12?'cake':k<.26?'mallow':'lolli'):r==='ice'?(k<.08?'mount':k<.2?'peng':'snow'):r==='dragon'?(k<.1?'bones':k<.2?'lava':k<.3?'mount':'pine'):'palm');
     }
   }
   // 火山・洞窟の入口・洞窟の岩
@@ -1400,7 +1454,7 @@ function dmgPop(side,n,huge){
 function fx(el,cls){el.classList.remove('hurt','windA','windB','cast','win');void el.offsetWidth;el.classList.add(cls)}
 const phys=(a,d,m)=>Math.max(1,Math.round((a.at*1.6-d.df)*m*(.85+R()*.3)));
 const magic=(a,d,m)=>Math.max(1,Math.round((a.mg*1.8-d.mg*.8)*m*(.85+R()*.3)));
-const SK_MAG={'魔法使い':1,'お天気博士':1};
+const SK_MAG={'魔法使い':1,'お天気博士':1,'カラクリ博士':1};
 function resolve(aC,dC,a,d){
   const r=resolve0(aC,dC,a,d);
   if(dC==='mguard'&&d.dm==='song'&&!d.monster){r.dheal=Math.round(d.maxHp*.25);r.text+=' 回復の歌でHPが回復！'}
@@ -1418,6 +1472,12 @@ function resolve0(aC,dC,a,d){
     if(c==='鉄壁ガードマン'){a.iron=2;return {to:'def',dmg:phys(a,d,.8*gk),text:'カチコチ宣言！ 体が鋼のように固くなった！'}}
     if(c==='お天気博士')return {to:'def',dmg:magic(a,d,dC==='mguard'?1.1:1.8),text:'ドカ雨カミナリ！',again:R()<.5};
     if(c==='影の怪盗')return {to:'def',dmg:phys(a,d,1.1*gk),text:'ポッケの掃除屋！',steal:'item'};
+    if(c==='モグモグ料理人')return {to:'def',dmg:phys(a,d,1.4*gk),text:'ジュージュー・フランベ！ おいしい匂いで元気回復！',heal:Math.round(a.maxHp*.25)};
+    if(c==='トントン大工')return {to:'def',dmg:phys(a,d,1.5*gk),text:'ガツンとリフォーム！ トンテンカン！',gold:50,crit:true};
+    if(c==='ムキムキ・シェフ')return {to:'def',dmg:phys(a,d,1.4*gk),text:'ドカンと満漢全席！ 相手はおなかいっぱい！',again:true,heal:Math.round(a.maxHp*.15),crit:true};
+    if(c==='カラクリ博士')return {to:'def',dmg:magic(a,d,dC==='mguard'?.8:1.2)+phys(a,d,.9*gk),text:'ウィーン・ガシャン！ 段ボールロボのパンチ！'};
+    if(c==='チョキチョキ美容師')return {to:'def',dmg:phys(a,d,1.1*gk),text:'シャキーンと大変身！ へんてこな髪型になった！',shobo:true};
+    if(c==='ド派手・不動産王')return {to:'def',dmg:phys(a,d,1*gk),text:'チャリーン！地上げフィーバー！',steal:'gold15'};
     if(c==='王国の大スター')return {to:'def',dmg:phys(a,d,.9*gk)+phys(a,d,.9*gk),text:'アンコール乱舞！ 2連続攻撃！',heal:Math.round(a.maxHp*.2),crit:true};
   }
   if(aC==='atk'){
@@ -1470,7 +1530,7 @@ async function playHit(r,aC,dC,att,def,side){
     fx($('fg'+side(att)),'cast');await magicFx(side(att),side(def),magCol);shieldFx(side(def),true);onoma(side(def),'キラーン!','#e0f2fe');await sleep(200);await magicFx(side(def),side(att),magCol);
   }else if(aC==='sk'&&!SK_MAG[att.cls]){
     fx(sf,sS==='A'?'windA':'windB');await sleep(190);
-    onoma(tS,{'戦士':'ガツーン!!','盗賊':'スリッ!','行商人':'チャリーン!','鉄壁ガードマン':'カチーン!','影の怪盗':'シュバッ!','王国の大スター':'ジャジャーン!'}[att.cls]||'ドカッ!','#FFE082');
+    onoma(tS,{'戦士':'ガツーン!!','盗賊':'スリッ!','行商人':'チャリーン!','モグモグ料理人':'ジュージュー!','トントン大工':'トンテンカン!','ムキムキ・シェフ':'ドカーン!!','チョキチョキ美容師':'シャキーン!','ド派手・不動産王':'チャリリーン!','鉄壁ガードマン':'カチーン!','影の怪盗':'シュバッ!','王国の大スター':'ジャジャーン!'}[att.cls]||'ドカッ!','#FFE082');
     slashFx(tS,true);if(att.cls==='王国の大スター'){await sleep(260);slashFx(tS,false)}
     if(att.cls==='鉄壁ガードマン')shieldFx(sS,false);
   }else if(aC==='sk'){
@@ -1536,6 +1596,9 @@ async function battle(A,B,o={}){
     tgt.hp=Math.max(0,tgt.hp-r.dmg);dealt.set(src,dealt.get(src)+r.dmg);
     if(r.heal)att.hp=Math.min(att.maxHp,att.hp+r.heal);
     if(r.dheal&&def.hp>0)def.hp=Math.min(def.maxHp,def.hp+r.dheal);
+    if(r.gold&&att.ref){att.ref.gold+=r.gold;r.text+=` お駄賃${r.gold}G！`}
+    if(r.shobo&&def.hp>0){def.at=Math.round(def.at*.7);def.mg=Math.round(def.mg*.7);if(def.ref)def.ref.curse=Math.max(def.ref.curse||0,3)}
+    if(r.steal==='gold15'){if(att.ref&&def.ref){const g=Math.round(def.ref.gold*.15);def.ref.gold-=g;att.ref.gold+=g;r.text+=` ${g}Gを取り立てた！`}else if(att.ref){att.ref.gold+=60;r.text+=' 60Gを取り立てた！'}}
     if(r.steal==='gold'){if(att.ref&&def.ref){const g=Math.round(def.ref.gold*.1);def.ref.gold-=g;att.ref.gold+=g;r.text+=` ${g}Gをスった！`}else if(att.ref){att.ref.gold+=40;r.text+=' 40Gをスった！'}}
     if(r.steal==='item'){if(att.ref&&def.ref&&def.ref.items.length&&att.ref.items.length<6){const k=def.ref.items.splice(ri(0,def.ref.items.length-1),1)[0];att.ref.items.push(k);r.text+=` 「${ITEMS[k].n}」を奪った！`}else if(att.ref){att.ref.gold+=60;r.text+=' 60Gを奪った！'}}
     if(r.again&&def.hp>0)r.text+=' 相手はしびれて動けない！';
@@ -1584,7 +1647,7 @@ async function fightMonster(p,m,o={}){
   render();
   if(res.fled){log(`${p.name}は${m.name}から逃げた`);return 'fled'}
   if(res.winner===A){
-    const mg=Math.round(m.gold*(p.cls==='行商人'?1.25:1));
+    const mg=Math.round(m.gold*(p.cls==='行商人'?1.25:1)*(p.neko>0?2:1));
     p.exp+=m.exp;p.gold+=mg;render();
     const n=NODES[p.node];floatText(n.x,n.y-5,`+${mg}G`,'#F59E0B');
     log(`${p.name}が${m.name}を倒した！ +${m.exp}EXP +${mg}G`);
@@ -1678,7 +1741,11 @@ const EVENTS=[
   async p=>{const r=S.players.filter(o=>o!==p&&!o.ko);if(!r.length)return EVENTS[0](p);const o=pick(r);o.skip=Math.max(o.skip,1);await note(p,'いたずら妖精',`妖精が${o.name}に眠り粉をかけた！ ${o.name}は1回休み。`)}
 ];
 async function land(p){
-  const n=NODES[p.node];
+  let n=NODES[p.node];
+  if(S.jelly&&S.jelly[n.id]!==undefined&&S.jelly[n.id]!==p.id){const by=S.players[S.jelly[n.id]];delete S.jelly[n.id];renderNodes();
+    const opts=[...nearIds(p.node,4)].filter(id=>id!==p.node&&NODES[id].reg!=='cave'&&NODES[id].t!=='castle');const d=NODES[opts.length?pick(opts):p.node];
+    shake();floatText(n.x,n.y-6,'ボヨーン!','#f472b6');await note(p,'プルプルゼリーの壁',`${by.name}のゼリーにぶつかって、${spaceName(d)}までボヨーンと飛ばされた！`);
+    p.node=d.id;render();dust(d.x,d.y);n=d;}
   const others=S.players.filter(o=>o!==p&&o.node===p.node&&!o.ko);
   if(others.length){
     let tgt=null;
@@ -1723,10 +1790,10 @@ async function land(p){
       break;
     }
     case 'spring':{const h=Math.round(p.maxHp*.5);p.hp=Math.min(p.maxHp,p.hp+h);floatText(n.x,n.y-5,`+${h}HP`,'#10B981');await note(p,'回復の泉',`HPが${h}回復した！`);break}
-    case 'gold':{const g=ri(40,120)+S.day*5;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#F59E0B');await note(p,'お金マス',`${g}Gを手に入れた！`);break}
+    case 'gold':{const g=(ri(40,120)+S.day*5)*(p.neko>0?2:1);p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#F59E0B');await note(p,'お金マス',`${g}Gを手に入れた！`);break}
     case 'item':{
       if(p.items.length>=6){p.gold+=60;await note(p,'宝箱','持ち物がいっぱい…中の60Gだけもらった。');break}
-      const k=wpick({heal:5,full:2,shoe:3,wing:2,sleep:2,glove:2,bomb:2,scroll:1,elixir:n.reg==='desert'||n.reg==='dragon'?3:.5});p.items.push(k);
+      const k=wpick({heal:5,full:2,shoe:3,wing:2,sleep:2,glove:2,bomb:2,scroll:1,imo:2,mop:1,neko:.6,laugh:1,jelly:1,sock:1,tag:1,bell:.6,elixir:n.reg==='desert'||n.reg==='dragon'?3:.5});p.items.push(k);
       floatText(n.x,n.y-5,ITEMS[k].n,'#fff');
       await note(p,'宝箱',`「${ITEMS[k].n}」を手に入れた！`);break;
     }
@@ -1822,13 +1889,18 @@ async function shop(p){
 // ===== アイテム =====
 async function useItem(p,idx,target){
   const k=p.items[idx];
-  if(k==='heal'||k==='full'){p.items.splice(idx,1);const h=k==='heal'?30:p.maxHp;p.hp=Math.min(p.maxHp,p.hp+h);log(`${p.name}は${ITEMS[k].n}を使った`);render();const n=NODES[p.node];floatText(n.x,n.y-5,'回復！','#10B981');if(!p.human){toast(`${p.name}が${ITEMS[k].n}を使った`);await sleep(600)}return}
+  if(k==='heal'||k==='full'){p.items.splice(idx,1);const h=k==='heal'?(isCook(p.cls)?45:30):p.maxHp;p.hp=Math.min(p.maxHp,p.hp+h);log(`${p.name}は${ITEMS[k].n}を使った`);render();const n=NODES[p.node];floatText(n.x,n.y-5,'回復！','#10B981');if(!p.human){toast(`${p.name}が${ITEMS[k].n}を使った`);await sleep(600)}return}
   if(k==='shoe'){p.items.splice(idx,1);p.shoe=true;log(`${p.name}は俊足の靴をはいた`);if(!p.human){toast(`${p.name}が俊足の靴を使った`);await sleep(600)}return}
   if(k==='elixir'){p.items.splice(idx,1);p.hp=p.maxHp;p.curse=0;p.glue=false;log(`${p.name}は万能薬を使った`);render();const n=NODES[p.node];floatText(n.x,n.y-5,'全快！','#10B981');if(!p.human){toast(`${p.name}が万能薬を使った`);await sleep(600)}return}
   if(k==='scroll'){
     const ts=S.towns.map(t=>NODES[t.node]);
     const d=p.human?await ask('転移の巻物','<p>どの町へワープする？</p>',ts.map(n=>({t:S.towns[n.town].n,v:n,s:S.towns[n.town].owner===p.id?'自分の町':S.towns[n.town].owner!==null?S.players[S.towns[n.town].owner].name+'の町':'未占領'})).concat([{t:'やめる',v:null}])):pick(ts.filter(n=>S.towns[n.town].owner!==p.id));
     if(!d)return;p.items.splice(idx,1);flash('#c084fc');dust(NODES[p.node].x,NODES[p.node].y);p.node=d.id;render();dust(d.x,d.y);log(`${p.name}は転移の巻物で${S.towns[d.town].n}へ`);if(!p.human){toast(`${p.name}が${S.towns[d.town].n}へワープ`);await sleep(600)}return 'warp'}
+  if(k==='imo'){p.items.splice(idx,1);const h=Math.round(p.maxHp*(isCook(p.cls)?.75:.5));p.hp=Math.min(p.maxHp,p.hp+h);p.imo=true;log(`${p.name}は焼きイモを食べた`);render();const n=NODES[p.node];floatText(n.x,n.y-5,'ホカホカ！','#f59e0b');if(!p.human){toast(`${p.name}が焼きイモを食べた`);await sleep(600)}return}
+  if(k==='mop'){p.items.splice(idx,1);p.curse=0;p.glue=false;let c=0;if(S.cursed)for(const id of nearIds(p.node,4))if(S.cursed[id]){delete S.cursed[id];c++}renderNodes();log(`${p.name}はお掃除モップでゴシゴシ`);const n=NODES[p.node];floatText(n.x,n.y-5,'ピカピカ！','#7dd3fc');if(p.human)await ask('ピカピカお掃除モップ',`<p>ゴシゴシ！ 呪いやネバネバがきれいになった。${c?`<br>近くの真っ黒マスも${c}個ピカピカに！`:''}</p>`,[{t:'OK',v:1}]);else{toast(`${p.name}がお掃除モップを使った`);await sleep(600)}return}
+  if(k==='neko'){p.items.splice(idx,1);p.neko=3;log(`${p.name}は招き猫を飾った`);const n=NODES[p.node];floatText(n.x,n.y-5,'お金2倍！','#F59E0B');if(p.human)await ask('ニコニコ招き猫',`<p>3日間、お金マスと魔物から手に入るお金が<b>2倍</b>！</p>`,[{t:'やった！',v:1}]);else{toast(`${p.name}が招き猫を飾った`);await sleep(600)}return}
+  if(k==='laugh'){p.items.splice(idx,1);const os=S.players.filter(o=>o!==p&&!o.ko);os.forEach(o=>o.laugh=true);log(`${p.name}のガハハ笑い袋！`);flash('#FFE082');for(const o of os){const n=NODES[o.node];floatText(n.x,n.y-6,'ガハハ!','#f59e0b')}await note(p,'ガハハ笑い袋',`ライバル全員が笑い転げた！ 次のルーレットは-2。`);return}
+  if(k==='jelly'){if(NODES[p.node].t==='castle'){if(p.human)await ask('プルプルゼリーの壁','<p>お城にはゼリーを置けないよ。</p>',[{t:'OK',v:1}]);return}p.items.splice(idx,1);S.jelly=S.jelly||{};S.jelly[p.node]=p.id;renderNodes();log(`${p.name}がゼリーの壁を置いた`);if(!p.human){toast(`${p.name}がゼリーの壁を置いた`);await sleep(600)}else await ask('プルプルゼリーの壁','<p>このマスにゼリーを置いた！ ライバルが止まるとボヨーンと飛ばされるよ。</p>',[{t:'OK',v:1}]);return}
   if(k==='wing'){p.items.splice(idx,1);p.node=0;log(`${p.name}は帰還の羽で城へ戻った`);flash('#fff');render();if(!p.human){toast(`${p.name}が城へワープ`);await sleep(600)}return 'warp'}
   const rivals=S.players.filter(o=>o!==p&&!o.ko&&(k!=='glove'||o.items.length));
   if(!rivals.length){if(p.human)await ask(ITEMS[k].n,'<p>使える相手がいない…</p>',[{t:'OK',v:1}]);return}
@@ -1838,7 +1910,7 @@ async function useItem(p,idx,target){
   if(k==='sleep'){o.skip=Math.max(o.skip,1);await note(p,'眠りの札',`${o.name}を眠らせた！ 次のターンは休み。`);if(o.human&&!p.human)await ask('眠らされた！',`<p>${esc(p.name)}の眠りの札で、次のターンは休み…</p>`,[{t:'ぐぬぬ',v:1}])}
   if(ITEMS[k].fm||ITEMS[k].tg){
     const it=ITEMS[k];
-    const col={glue:'#a3e635',bliz:'#7dd3fc',tor:'#22d3ee',curse:'#7c3aed',swap:'#f472b6',meteor:'#f97316',bomb:'#3A2628'}[k];
+    const col={glue:'#a3e635',bliz:'#7dd3fc',tor:'#22d3ee',curse:'#7c3aed',swap:'#f472b6',meteor:'#f97316',bomb:'#3A2628',sock:'#84cc16',tag:'#facc15',bell:'#f59e0b'}[k];
     await fieldFx(p,o,col,it.n);
     let m='';
     if(k==='glue'){o.glue=true;m=`${o.name}の足がネバネバ！ 次のルーレットは1〜2しか出ない。`}
@@ -1848,6 +1920,9 @@ async function useItem(p,idx,target){
     if(k==='meteor'){const h=Math.floor(o.hp/2);o.hp-=h;o.skip=Math.max(o.skip,1);shake();m=`空から隕石がズドーン！ ${o.name}のHPが${h}へって1回休み！`}
     if(k==='bomb'){const h=Math.min(o.hp-1,Math.round(o.maxHp*.3));o.hp-=h;shake();m=`ドッカーン！ ${o.name}のHPが${h}へった！`}
     if(k==='swap'){[p.node,o.node]=[o.node,p.node];render();m=`${p.name}と${o.name}の場所が入れ替わった！`}
+    if(k==='sock'){o.sock=true;m=`${o.name}は鼻をつまんだ！ 次のルーレットは1しか進めない。`}
+    if(k==='tag'){o.sealed=true;m=`${o.name}の持ち物にペタペタ！ 次のターンはアイテムが使えない。`}
+    if(k==='bell'){o.node=p.node;render();dust(NODES[p.node].x,NODES[p.node].y);m=`ポチッ！ ${o.name}が${p.name}のマスに呼び出された！`}
     log(`${p.name}が${o.name}に${it.n}を使った`);render();
     await note(p,it.n,m);
     if(o.human&&!p.human)await ask(it.n+'をくらった！',`<p>${esc(p.name)}のしわざ！<br>${esc(m)}</p>`,[{t:'ぐぬぬ',v:1}]);
@@ -1857,6 +1932,7 @@ async function useItem(p,idx,target){
   render();
 }
 async function humanField(p){
+  if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
     const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
@@ -1875,10 +1951,12 @@ async function cpuMagic(p){
   return await useItem(p,i,leader);
 }
 async function cpuField(p){
+  if(p.sealed){p.sealed=false;return}
   const has=k=>p.items.indexOf(k);
   if(p.hp<p.maxHp*.45){
     if(has('elixir')>=0)await useItem(p,has('elixir'));
     else if(has('full')>=0)await useItem(p,has('full'));
+    else if(has('imo')>=0)await useItem(p,has('imo'));
     else if(has('heal')>=0)await useItem(p,has('heal'));
     else if(p.hp<p.maxHp*.3&&has('wing')>=0)return await useItem(p,has('wing'));
   }
@@ -1888,6 +1966,10 @@ async function cpuField(p){
   const rich=rivals.filter(o=>o.items.length>=2);
   if(rich.length&&has('glove')>=0&&R()<.6)await useItem(p,has('glove'),pick(rich));
   if(has('shoe')>=0&&R()<.4)await useItem(p,has('shoe'));
+  if(has('neko')>=0)await useItem(p,has('neko'));
+  if(has('mop')>=0&&(p.curse>0||p.glue))await useItem(p,has('mop'));
+  if(has('laugh')>=0&&R()<.5)await useItem(p,has('laugh'));
+  if(has('jelly')>=0&&NODES[p.node].t!=='castle'&&R()<.35)await useItem(p,has('jelly'));
   await cpuMagic(p);
   if(p.dark>0&&R()<.8){await darkPower(p);if(p.ko||p.skip>0)return 'stop'}
 }
@@ -1896,7 +1978,7 @@ async function cpuField(p){
 function kingSvg(mood){
   return `<svg viewBox="0 0 64 64" class="cs"><g stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="59.4" rx="15" ry="3" fill="#0003" stroke="none"/><path d="M14 58q0-20 18-22t18 22z" fill="#E11D48"/><path d="M14 58q4-14 10-18l2 18zM50 58q-4-14-10-18l-2 18z" fill="#fff"/><g fill="${INK}" stroke="none"><circle cx="18" cy="52" r=".9"/><circle cx="46" cy="52" r=".9"/></g><circle cx="32" cy="24" r="13" fill="${SK}"/><path d="M19 27q2 14 13 14t13-14q-4 4-13 4t-13-4z" fill="#f5f5f5"/><path d="M26 30q6-3 12 0" fill="none" stroke="#e0e0e0" stroke-width="2.4"/>${face(32,22,mood||'idle')}<path d="M20 13l-1-9 6 5 7-7 7 7 6-5-1 9z" fill="#FFD54F"/><path d="M20 13h24v3.4H20z" fill="#F59E0B"/><circle cx="32" cy="8" r="2" fill="#E11D48"/><circle cx="25" cy="10" r="1.1" fill="#2f80ed" stroke-width=".7"/><circle cx="39" cy="10" r="1.1" fill="#10B981" stroke-width=".7"/><g class="wpn"><path d="M52 58V30" stroke-width="3.4"/><path d="M52 58V30" stroke="#FFD54F" stroke-width="1.6"/><circle cx="52" cy="27" r="3.6" fill="#E11D48"/></g></g></svg>`;
 }
-const QREG=['plain','forest','snow','volcano','island','desert'];
+const QREG=['plain','forest','snow','volcano','island','desert','candy','ice'];
 function qText(q){
   if(!q)return '';
   if(q.t==='hunt')return `${REG[q.reg].n}で魔物を${q.need}匹たおせ`;
@@ -1994,6 +2076,7 @@ function cpuJob(p){
   return mates.length?pick(mates):null;
 }
 async function jobWin(p){
+  if(isCook(p.cls)&&p.hp<p.maxHp&&!p.ko){const h=Math.min(p.maxHp-p.hp,Math.round(p.maxHp*.2));p.hp+=h;log(`${p.name}はお弁当を食べてHP${h}回復`);const n=NODES[p.node];floatText(n.x,n.y-6,'お弁当！','#10B981')}
   const before=jlv(p,p.cls);p.jw[p.cls]=(p.jw[p.cls]||0)+1;const after=jlv(p,p.cls);
   if(after>before){
     const n=NODES[p.node];floatText(n.x,n.y-12,`${p.cls}${jobStars(p,p.cls)}`,'#c084fc');log(`${p.name}の${p.cls}の職業レベルが★${after}に！`);
@@ -2004,7 +2087,7 @@ async function jobWin(p){
 }
 
 // --- お店 ---
-const disc=(p,kind)=>(p.cls==='行商人'?.9:1)*(kind==='M'&&p.cls==='お天気博士'?.8:1);
+const disc=(p,kind)=>(p.cls==='行商人'||p.cls==='ド派手・不動産王'?.9:1)*(kind==='M'&&p.cls==='お天気博士'?.8:kind==='M'&&p.cls==='カラクリ博士'?.9:1);
 const pr=(p,base,kind)=>Math.round(base*disc(p,kind));
 const robChance=(p,it)=>clamp(.38+SPD(p)*.025+(p.cls==='盗賊'?.2:p.cls==='影の怪盗'?.3:0)-it.c/3000,.12,.9);
 function giveGood(p,it){
@@ -2055,9 +2138,9 @@ async function sellGoods(p){
 const STATF={at:p=>AT(p),df:p=>DF(p),mg:p=>MG(p),sp:p=>SPD(p)};
 const SHOP_SLOTS={W:['W','M'],S:['S','A','R']};
 function shopItems(kind,t){
-  const b=kind==='W'?['heal','full','shoe','wing',...(t>=1?['bomb']:[]),...(t>=2?['elixir']:[])]
-    :kind==='S'?['heal','full','shoe','wing','sleep','glove',...(t>=1?['scroll']:[]),...(t>=2?['elixir']:[])]
-    :['heal',...['glue','bliz'],...(t>=1?['tor','curse']:[]),...(t>=2?['swap']:[]),...(t>=3?['meteor']:[]),...(t>=2?['elixir']:[])];
+  const b=kind==='W'?['heal','full','shoe','wing','imo',...(t>=1?['bomb','jelly']:[]),...(t>=2?['elixir','neko']:[])]
+    :kind==='S'?['heal','full','shoe','wing','sleep','glove','mop',...(t>=1?['scroll','laugh']:[]),...(t>=2?['elixir','neko']:[])]
+    :['heal',...['glue','bliz','sock'],...(t>=1?['tor','curse','tag']:[]),...(t>=2?['bell']:[]),...(t>=2?['swap']:[]),...(t>=3?['meteor']:[]),...(t>=2?['elixir']:[])];
   return b;
 }
 function shopGoods(p,kind,t){
@@ -2252,6 +2335,7 @@ async function lottery(p){
 }
 
 // ===== 移動 =====
+function nearIds(st,k){const d=new Map([[st,0]]),q=[st];while(q.length){const x=q.shift();if(d.get(x)>=k)continue;for(const y of ADJ[x])if(!d.has(y)){d.set(y,d.get(x)+1);q.push(y)}}return [...d.keys()]}
 function reach(start,n){
   const out=new Map();
   const dfs=(node,prev,left,path)=>{
@@ -2274,7 +2358,8 @@ async function rollDice(p){
     const pr=actAsk(html(),[{t:'ストップ！',v:1,main:true}]);spin();
     await pr;
   }
-  const vals=Array.from({length:k},()=>glue?ri(1,2):ri(1,6)),v=vals.reduce((a,b)=>a+b,0);
+  const vals=Array.from({length:k},()=>glue?ri(1,2):ri(1,6));let v=vals.reduce((a,b)=>a+b,0);
+  const mods=[];if(p.imo){v+=2;mods.push('焼きイモ+2')}if(p.laugh){v-=2;mods.push('笑いすぎ-2')}if(p.sock){v=1;mods.push('クサイ靴下で1')}v=Math.max(1,v);p.imo=p.laugh=p.sock=false;if(mods.length)toast(`${p.name}：${mods.join('・')}`);
   vals.forEach((x,i)=>setTimeout(()=>dieStop(i,x),i*140));
   await sleep(650+(k-1)*140);
   const lab=$('msg').lastElementChild;if(lab)lab.innerHTML=`<div class="who">${esc(p.name)}</div><span class="dsum">${v}</span> マス進める！`;
@@ -2358,9 +2443,11 @@ async function takeTurn(p){
   await land(p);
 }
 async function endDay(){
+  for(const p of S.players)if(p.eq&&p.eq.R>=0&&EQUIP.R.l[p.eq.R][0].startsWith('チャリンチャリン')){p.gold+=40;log(`${p.name}の黄金の指輪から40Gがチャリン`)}
+  for(const p of S.players)if(p.neko>0)p.neko--;
   if(S.day%7===0){
     const lines=[];
-    for(const p of S.players){const g=Math.round(townsOf(p).reduce((s,t)=>s+t.val,0)*.1);if(g){p.gold+=g;lines.push(`${p.name} +${g}G`)}}
+    for(const p of S.players){const g=Math.round(townsOf(p).reduce((s,t)=>s+t.val,0)*.1*(p.cls==='トントン大工'?1.3:p.cls==='ド派手・不動産王'?2:1));if(g){p.gold+=g;lines.push(`${p.name} +${g}G`)}}
     log(`週末の税収！ ${lines.join(' / ')||'町を持つ人はいない'}`);render();
     if(S.players.some(p=>p.human))await rankDialog(`第${S.day/7}週 終了！`,`<p>町の税収：${esc(lines.join(' ／ ')||'まだ誰も町を持っていない')}</p>${S.quest&&!S.quest.done?`<p><small>今週の王様の依頼は、誰も達成できなかった…</small></p>`:''}`,'次の週へ');
   }
@@ -2559,7 +2646,7 @@ drawBg();
 window.claude?.hot?.snapshot?.(()=>S&&!S.over?S:{});
 const boot=d=>{if(d&&d.players&&!d.over){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}if(!TEST)title()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster};
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP};
 }
 </script>
 </body>
