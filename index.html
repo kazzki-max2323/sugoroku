@@ -476,6 +476,8 @@ svg .chr *,svg .mon *{vector-effect:none}
 #mBox.titleM #mB{padding:0 14px}
 #mBox.titleM #mBtns{padding:0 14px}
 .hero{margin:0 -14px 6px;height:min(34dvh,230px);position:relative;overflow:hidden;border-bottom:4px solid var(--ink);border-radius:16px 16px 0 0;background:linear-gradient(#5ab8ff,#c8ecff)}
+.tIntro{text-align:center;font-weight:800}
+.tIntro small{font-weight:600;color:var(--mute)}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
 .logo{position:absolute;left:0;right:0;top:8%;text-align:center;font:400 clamp(26px,7.4vw,40px)/1.05 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);z-index:2}
 .logo small{display:block;font-size:.55em;color:var(--amber)}
@@ -2418,6 +2420,10 @@ function heroSvg(){
   <g class="parade r" style="animation-delay:.5s"><g transform="translate(330 124) scale(-1.5 1.5)">${charArt('魔法使い','#E11D48')}</g></g>
   <g class="parade r" style="animation-delay:.65s"><g transform="translate(258 150) scale(.9)">${monArt(0,'#7fd6ff')}</g></g></svg>`;
 }
+const HELP=`<p>CPU3人と、王国一の大富豪を目指すすごろくRPG！</p>
+  <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる<br>・最後に<b>資産</b>が一番多い人の勝ち</p>
+  <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>
+  <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・不運・ワープのマス<br>・最下位は差に応じて変身！ 大差なら<b>ムカムカ大魔王</b>、僅差なら小悪魔や黒猫に</p>`;
 async function title(){
   $('ps').innerHTML='';$('tokL').innerHTML='';$('tok3').innerHTML='';camAll();for(const k in prevG)delete prevG[k];
   renderNodes();renderTop();setMsg('<div class="who">ドタバタ王国すごろく</div>');$('btns').innerHTML='';
@@ -2426,11 +2432,12 @@ async function title(){
   if(sv)opts.unshift({t:`つづきから（${sv.day}日目）`,v:'cont',main:true});
   const logo=[...'ドタバタ王国'].map((c,i)=>`<span style="animation-delay:${i*.07}s,${i*.12}s">${c}</span>`).join('')+'<small>'+[...'すごろく'].map((c,i)=>`<span style="animation-delay:${.45+i*.07}s,${i*.12+.6}s">${c}</span>`).join('')+'</small>';
   openModal('ドタバタ王国すごろく','');$('mBox').className='titleM';
-  $('mB').innerHTML=`<div class="hero">${heroSvg()}<div class="logo">${logo}</div></div><p>CPU3人と、王国一の大富豪を目指すすごろくRPG！</p>
-  <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる<br>・最後に<b>資産</b>が一番多い人の勝ち</p>
-  <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>
-  <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・不運・ワープのマス<br>・最下位が大差になると<b>ムカムカ大魔王</b>に変身して大暴れ！</p>`;
-  const v=await choose(opts);closeModal();$('mBox').className='';
+  opts.push({t:'📖 あそびかた',v:'help'});
+  $('mB').innerHTML=`<div class="hero">${heroSvg()}<div class="logo">${logo}</div></div><p class="tIntro">CPU3人と、王国一の大富豪を目指すすごろくRPG！<br><small>町を取り返し、ライバルと勝負して、資産トップを目指そう</small></p>`;
+  let v;for(;;){v=await choose(opts);if(v!=='help')break;
+    const keep=$('mB').innerHTML,kb=opts;$('mBox').className='';$('mT').textContent='📖 あそびかた';$('mB').innerHTML=HELP;$('mBox').scrollTop=0;
+    await choose([{t:'もどる',v:1,main:true}]);$('mBox').className='titleM';$('mB').innerHTML=keep}
+  closeModal();$('mBox').className='';
   if(v==='cont'){S=sv;S.players.forEach(fixPlayer);S.cursed=S.cursed||{};$('log').innerHTML=S.log.map(x=>`<p>${esc(x)}</p>`).join('')}
   else{clearSave();await setup()}
   camMode=null;camBtn();initTokens();render();gameLoop();
