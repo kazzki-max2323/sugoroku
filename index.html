@@ -20,6 +20,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== 新システム ===== */
+.qpin{width:110px;height:150px;z-index:3;--s:var(--qz,1)}
+#btns button.qT{background:#fff1c1;border-color:#E11D48}
+.qpin .qb{position:absolute;inset:0;animation:qbob 1.4s ease-in-out infinite;transform-origin:50% 100%}
+.qpin svg{width:100%;height:100%;display:block;overflow:visible}
+.qpin span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);white-space:nowrap;font:400 30px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:7px #E11D48;paint-order:stroke fill}
+@keyframes qbob{50%{transform:translateY(-10px)}}
+
 #qB{display:flex;align-items:center;gap:4px;max-width:min(40vw,250px,calc(100vw - 272px));padding:2px 8px;font-size:11px;line-height:1.2;text-align:left;min-height:0;cursor:pointer;background:#fff7d6;box-shadow:none}
 #qB svg{width:18px;height:14px;flex:none}
 #qB span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -903,6 +910,9 @@ function renderNodes(){
     }else h+=tileSvg(n);
     if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="7" fill="#fff" fill-opacity=".01"/>`;
   }
+  for(const id of (S?qNodes(S.quest):[])){const n=NODES[id];
+    h+=`<g transform="translate(${n.x} ${n.y})"><ellipse rx="${n.t==='town'?8:6}" ry="${n.t==='town'?5:4.6}" fill="none" stroke="#FFD54F" stroke-width="1.1" stroke-dasharray="2 1.2"/><ellipse rx="${n.t==='town'?8:6}" ry="${n.t==='town'?5:4.6}" fill="none" stroke="${INK}" stroke-width=".3"/></g>`;
+    sv+=`<div class="s3 qpin" style="left:${n.x*SC+(n.t==='town'?60:40)}px;top:${n.y*SC}px"><div class="qb">${QPIN}<span>依頼</span></div></div>`}
   $('nodeL').innerHTML=h;$('spr').innerHTML=sv;
 }
 // ===== コマ =====
@@ -1059,6 +1069,7 @@ function camZoom(){const w=$('mapW').clientWidth,h=$('mapW').clientHeight;return
 function cam(x,y,z){if(camMode!=='all')document.documentElement.style.removeProperty('--tilt');
   camLast=[x,y];
   const Z=z||camZoom();camZ=Z;
+  document.documentElement.style.setProperty('--qz',Math.min(3.2,Math.max(1,.8/Z)).toFixed(2));
   $('plane').style.transform=`scale(${Z}) rotateX(var(--tilt)) translate(${-x*SC}px,${-y*SC}px)`;
 }
 function camFit(ids){
@@ -1789,6 +1800,17 @@ function qText(q){
   if(q.t==='duel')return `資産トップの${S.players[q.tgt].name}に対決で勝て`;
   return '';
 }
+function qNodes(q){
+  if(!S||!q||q.done)return [];
+  const me=S.players.find(p=>p.human);
+  if(q.t==='town')return [S.towns[q.town].node];
+  if(q.t==='stamp')return q.nodes.filter(id=>!me||!(q.v[me.id]||[]).includes(id));
+  if(q.t==='hunt')return NODES.filter(n=>n.t==='battle'&&n.reg===q.reg).map(n=>n.id);
+  if(q.t==='boss')return NODES.filter(n=>n.t==='boss'&&!(S.boss&&S.boss[n.id]&&S.day-S.boss[n.id]<7)).map(n=>n.id);
+  if(q.t==='duel'){const t=S.players[q.tgt];return t&&!(me&&me.id===q.tgt)?[t.node]:[]}
+  return [];
+}
+const QPIN=`<svg viewBox="-16 -40 32 44"><g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cy="2" rx="9" ry="2.6" fill="#0003" stroke="none"/><path d="M0 2V-22" stroke-width="2.4"/><path d="M0 2V-22" stroke="#a0612b" stroke-width="1"/><g class="qflag"><path d="M0-36h14l-3 5 3 5H0z" fill="#E11D48"/><path d="M3-33.4l1.4 3 2.2-2.4 2.2 2.4 1.4-3v4.6H3z" fill="#FFD54F" stroke-width=".9"/></g><circle cy="-37" r="2" fill="#FFD54F"/></g></svg>`;
 async function newQuest(){
   const week=Math.ceil(S.day/7),kinds=['hunt','town','stamp','boss','rich','duel'];
   const top=[...S.players].sort((a,b)=>assets(b)-assets(a))[0];
@@ -1799,11 +1821,13 @@ async function newQuest(){
   if(t==='stamp'){const c=NODES.filter(n=>['spring','shop','gold','item','lot'].includes(n.t));const a=pick(c),far=c.filter(n=>Math.hypot(n.x-a.x,n.y-a.y)>80);q.nodes=[a.id,pick(far.length?far:c).id];q.rew+=100}
   if(t==='rich'){q.need=500+week*60;S.players.forEach(p=>q.base[p.id]=p.gold)}
   if(t==='duel'){q.tgt=top.id;q.rew+=150}
-  S.quest=q;renderQuest();
+  S.quest=q;renderQuest();renderNodes();
   log(`王様の依頼（第${week}週）：${qText(q)}　ほうび${q.rew}G`);
   if(S.players.some(p=>p.human)){
     mCls='kingT';
+    const ids=qNodes(q);
     await ask(`第${week}週 王様の依頼`,`<div class="king">${kingSvg('win')}<div class="kq"><small>王様より</small><b>${esc(qText(q))}</b><span>いちばん先にやりとげた者に <b>${q.rew}G</b> をとらせよう！</span></div></div>`,[{t:'まかせて！',v:1}]);
+    if(ids.length&&!TEST){camFit(ids);camBtn();await sleep(1800);camMode=null;camBtn();placeTokens()}
   }
 }
 function renderQuest(){
@@ -2077,7 +2101,7 @@ function t_ok(p,n){const t=S.towns[n.town];return t.owner!==p.id&&pPower(p)>powe
 function canUpgrade(p){return Object.entries(EQUIP).some(([s,E])=>{const nx=p.eq[s]+1;return nx<E.l.length&&p.gold>=E.l[nx][2]})}
 async function pickNode(p,paths){
   HL.clear();for(const [id,path] of paths)HL.set(id,path);renderNodes();camFit([p.node,...paths.keys()]);
-  const opts=[...paths.keys()].map(id=>{const n=NODES[id];return {t:n.t==='town'?S.towns[n.town].n:tName(n),v:id,cls:'sub'}});$('btns').classList.add('pick');
+  const qn=qNodes(S.quest);const opts=[...paths.keys()].map(id=>{const n=NODES[id];return {t:(qn.includes(id)?'👑':'')+(n.t==='town'?S.towns[n.town].n:tName(n)),v:id,cls:'sub'+(qn.includes(id)?' qT':'')}});$('btns').classList.add('pick');
   const v=await new Promise(res=>{
     pickRes=res;
     actAsk(`<div><div class="who">止まるマスを選んでね</div>光っているマスをタップ（下のボタンでもOK）</div>`,opts).then(res);
@@ -2305,7 +2329,7 @@ $('sndB').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('dotabata-sfx',sfxO
 sndUI();
 addEventListener('resize',()=>{if(camMode==='all')camAll();else if(camLast)cam(camLast[0],camLast[1],camMode==='free'?camZ:undefined)});
 $('fastB').onclick=()=>{fast=!fast;$('fastB').classList.toggle('on',fast);$('fastB').setAttribute('aria-pressed',fast)};
-$('qB').onclick=()=>{if(!S||!S.quest||$('modal').classList.contains('show'))return;const q=S.quest;mCls='kingT';ask('王様の依頼',`<div class="king">${kingSvg()}<div class="kq"><small>第${q.week}週の依頼</small><b>${esc(qText(q))}</b><span>${q.done?`${esc(q.by)}が達成した！`:`ほうび <b>${q.rew}G</b>`}${q.t==='hunt'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${q.cnt[p.id]||0}/${q.need}`).join('・')}</small>`:''}${q.t==='stamp'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${(q.v[p.id]||[]).length}/2`).join('・')}</small>`:''}${q.t==='rich'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${p.gold-(q.base[p.id]??p.gold)>=0?'+':''}${p.gold-(q.base[p.id]??p.gold)}G`).join('・')}</small>`:''}</span></div></div>`,[{t:'閉じる',v:1}])};
+$('qB').onclick=()=>{if(!S||!S.quest||$('modal').classList.contains('show'))return;const q=S.quest;mCls='kingT';ask('王様の依頼',`<div class="king">${kingSvg()}<div class="kq"><small>第${q.week}週の依頼</small><b>${esc(qText(q))}</b><span>${q.done?`${esc(q.by)}が達成した！`:`ほうび <b>${q.rew}G</b>`}${q.t==='hunt'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${q.cnt[p.id]||0}/${q.need}`).join('・')}</small>`:''}${q.t==='stamp'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${(q.v[p.id]||[]).length}/2`).join('・')}</small>`:''}${q.t==='rich'&&!q.done?`<br><small>${S.players.map(p=>`${esc(p.name)} ${p.gold-(q.base[p.id]??p.gold)>=0?'+':''}${p.gold-(q.base[p.id]??p.gold)}G`).join('・')}</small>`:''}</span></div></div>${qNodes(q).length?'<p><small>マップの赤い旗「依頼」が目的地だよ。</small></p>':''}`,[{t:'マップで場所を見る',v:'map',dis:!qNodes(q).length},{t:'閉じる',v:1,main:true}]).then(v=>{if(v==='map'){camFit(qNodes(S.quest));camMode='free';camBtn()}})};
 $('logB').onclick=()=>{if(!S)return;const open=$('modal').classList.contains('show');if(open)return;ask('これまでの出来事',S.log.slice(0,25).map(x=>`<p>${esc(x)}</p>`).join('')||'<p>まだ何もない</p>',[{t:'閉じる',v:1}])};
 
 drawBg();
