@@ -2305,7 +2305,7 @@ async function fieldFx(p,o,col,txt){
 
 // --- 大魔王 ---
 const DFORM={
-  demon:{n:'ムカムカ大魔王',sh:'大魔王',mul:1.5,dice:1,col:'#7c3aed',pw:['tax','black','tackle'],bounty:1,d:'能力1.5倍・ルーレット+1個。毎ターン「税金がっぽり／マスを真っ黒に／道連れタックル」で大暴れ'},
+  demon:{n:'ムカムカ大魔王',sh:'大魔王',mul:2,dice:2,col:'#7c3aed',pw:['tax','black','tackle'],bounty:1,d:'能力2倍・ルーレット+2個。毎ターン「税金がっぽり／マスを真っ黒に／道連れタックル」で大暴れ'},
   witch:{n:'イジワル魔女',sh:'魔女',mul:1.2,dice:0,col:'#65a30d',pw:['curse','glue','tax4'],bounty:.6,d:'能力1.2倍。毎ターン「ショボショボ呪い／ネバネバ足止め／ちょっと税金」でイジワル'},
   bandit:{n:'あばれ山賊',sh:'山賊',mul:1.25,dice:0,col:'#dc2626',pw:['rob','tackle'],bounty:.6,d:'能力1.25倍。毎ターン「ぶんどり（1人から15%）／道連れタックル」'},
   imp:{n:'いたずら小悪魔',sh:'小悪魔',mul:1.1,dice:0,col:'#ec4899',pw:['glue','tax4'],bounty:.4,d:'能力1.1倍。毎ターン「ネバネバ足止め／ちょっと税金（4%）」'},
@@ -2313,7 +2313,7 @@ const DFORM={
 };
 const dkF=p=>p&&p.dark>0?(p.dform||'demon'):false;
 const DPW={tax:['税金がっぽり','ライバル全員から所持金の8%を取り立てる'],tax4:['ちょっと税金','ライバル全員から所持金の4%をいただく'],black:['マスを真っ黒に','まわり2マス以内を1週間「呪いマス」に'],tackle:['道連れタックル','ライバル1人を引き寄せて強制バトル'],curse:['ショボショボ呪い','ライバル1人の攻撃と魔力を3ターン3割ダウン'],glue:['ネバネバ足止め','ライバル1人の次のルーレットを1〜2に'],rob:['ぶんどり','ライバル1人から所持金の15%を奪う'],luck:['招き猫','足元からお金がわいてくる']};
-function pickForm(r){return r<.35?'demon':r<.55?pick(['witch','bandit']):pick(['imp','cat'])}
+function pickForm(r,gap){return gap>=3000?'demon':r<.55?pick(['witch','bandit']):pick(['imp','cat'])}
 async function darkBegin(p,form='demon'){
   p.dark=7;p.dform=form;const F=DFORM[form];initTokens();render();
   log(`最下位の${p.name}が「${F.n}」になった！`);flash(F.col);if(form==='demon')shake();sfx('bad');
@@ -2544,7 +2544,8 @@ async function endDay(){
   if(S.day>=13&&(S.day-13)%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0)){
     const rank=[...S.players].sort((a,b)=>assets(a)-assets(b)),low=rank[0],top=rank[rank.length-1];
     const r=assets(low)/Math.max(1,assets(top));
-    if(r<.75&&(low.darkN||0)<2){low.darkN=(low.darkN||0)+1;await darkBegin(low,pickForm(r))}
+    const gap=assets(top)-assets(low);
+    if((r<.75||gap>=3000)&&(low.darkN||0)<2){low.darkN=(low.darkN||0)+1;await darkBegin(low,pickForm(r,gap))}
   }
   S.day++;
   if(S.day>S.max){await finish();return}
