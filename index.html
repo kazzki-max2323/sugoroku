@@ -40,6 +40,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #robM{font-size:20px;font-weight:900;text-align:center}
 .robT{background:#1e293b!important;color:#fff}
 .pc .tag.wt{background:#b91c1c}
+.prs{display:inline-block;color:#fff;font-size:10px;line-height:1.5;border-radius:6px;padding:0 5px;margin-left:4px;font-weight:800;vertical-align:1px}.prsL{color:#7c3aed;font-weight:800}
+.rivR{display:flex;gap:10px;align-items:center;background:#fff8ec;border:2px solid #e7dcc6;border-radius:12px;padding:4px 8px;margin:4px 0;font-size:13px;line-height:1.35}.rivR>svg{width:56px;height:56px;flex:none}.rivR i{color:#7c6f5f;font-size:12px}
 .trI{width:100%;height:100%;display:block}.trI .trSh{animation:trTw 1.6s ease-in-out infinite;transform-origin:16px 16px}@keyframes trTw{50%{opacity:.2}}
 .trBig{width:120px;height:120px;margin:4px auto 6px;animation:trPop .6s cubic-bezier(.3,1.6,.5,1)}.trBig .trI{filter:drop-shadow(0 4px 0 #0002)}@keyframes trPop{0%{transform:scale(.2) rotate(-30deg)}100%{transform:none}}
 .newB{background:#E11D48;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}.trStar{letter-spacing:1px}.trStar.r3{color:#a855f7}.trStar.r4{color:#f59e0b}.trStar.r1{color:#94a3b8}.trStar.r2{color:#3b82f6}
@@ -1371,7 +1373,7 @@ function renderTop(){
   const d=Math.min(S.day,S.max),w=Math.ceil(d/7);
   $('dayB').innerHTML=`第${w}週<b>${d}日目</b>`;
   const cur=S.players[S.turn],n=NODES[cur.node];
-  $('info').innerHTML=`<b>${d}日目 / 全${S.max}日</b>　週末まであと${7-((d-1)%7)-1}日<br>${esc(cur.name)}がいる場所：<b>${esc(spaceName(n))}</b>`+(n.t==='town'?`（価値${S.towns[n.town].val}G${S.towns[n.town].owner!==null?'・'+esc(S.players[S.towns[n.town].owner].name)+'の町':'・未占領'}）`:'');
+  $('info').innerHTML=`<b>${d}日目${S.goal?`　目標 ${S.goal}G`:` / 全${S.max}日`}</b>　週末まであと${7-((d-1)%7)-1}日<br>${esc(cur.name)}がいる場所：<b>${esc(spaceName(n))}</b>`+(n.t==='town'?`（価値${S.towns[n.town].val}G${S.towns[n.town].owner!==null?'・'+esc(S.players[S.towns[n.town].owner].name)+'の町':'・未占領'}）`:'');
 }
 function renderPlayers(){
   if(!S)return;
@@ -1380,7 +1382,7 @@ function renderPlayers(){
   for(const p of S.players){
     const el=$('pc'+p.id),r=p.hp/p.maxHp;
     el.className='pc'+(p===cur?' cur':'');
-    el.innerHTML=`<div class="top"><div class="av" style="--pcol:${p.dark>0?'#c4b5fd':shade(p.col,.7)}">${charFace(p.cls,p.col,dkF(p))}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}・${p.cls}</div></div></div>
+    el.innerHTML=`<div class="top"><div class="av" style="--pcol:${p.dark>0?'#c4b5fd':shade(p.col,.7)}">${charFace(p.cls,p.col,dkF(p))}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}・${p.cls}${p.pers?`<span class="prs" style="background:${PERS[p.pers].c}">${PERS[p.pers].n}</span>`:''}</div></div></div>
       <div class="hp${r<.35?' low':''}"><i style="width:${Math.round(r*100)}%"></i></div>
       <div class="g">${p.gold}G</div>
       <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${SPD(p)}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
@@ -1850,7 +1852,7 @@ async function land(p){
     if(p.human)tgt=await ask('ライバルがいる！',`<p>同じマスにライバルがいる。勝負を挑む？</p>`,others.map(o=>({t:`${o.name}に挑む`,v:o,s:`Lv${o.lv} HP${o.hp}/${o.maxHp} 攻${AT(o)} 防${DF(o)} 魔${MG(o)}`})).concat([{t:'やめておく',v:null}]));
     else{
       const c=others.filter(o=>pPower(p)*(.85+R()*.3)>pPower(o)&&p.hp>p.maxHp*.4);
-      if(c.length&&R()<.75)tgt=c.reduce((a,b)=>assets(a)>assets(b)?a:b);
+      if(c.length&&R()<persV(p,'duel',.75)){tgt=persTarget(p,c);persSay(p,'duel')}
     }
     if(tgt){await pvp(p,tgt);return}
   }
@@ -1884,7 +1886,7 @@ async function land(p){
       }else await note(p,'王様の城',m);
       if(p.wanted>0){const g=Math.min(p.gold,Math.round(bounty(p)*.6));let pay=1;
         if(p.human)pay=await ask('王様のおしかり',`<div class="king">${kingSvg()}<div class="kq"><small>王様より</small><b>悪さをしたそうじゃな！</b><span>懸賞金 ${bounty(p)}G</span></div></div>`,[{t:`罰金${g}Gを払って許してもらう`,v:1},{t:'知らんぷりして逃げる',v:0,s:'お尋ね者のまま（懸賞金は増えていく）'}]);
-        else pay=!(EVIL_BASE[p.cls]>.4)||R()<.3;
+        else pay=p.pers==='seigi'||p.pers==='nonbiri'?true:p.pers==='akutou'?false:!(EVIL_BASE[p.cls]>.4)||R()<.3;
         if(pay){p.gold-=g;p.wanted=0;p.bnty=0;render();await note(p,'王様のおしかり',`罰金${g}Gを払って、お尋ね者を許してもらった。`,'bad')}}
       await kingBuy(p);
       if(p.human){const any=Object.keys(CLASSES).some(c=>canJob(p,c)&&(CLASSES[c].adv||jlv(p,p.cls)>=1));if(any&&await ask('王様の城',`<div class="king">${kingSvg()}<div class="kq"><small>王様より</small><b>転職していくか？</b><span>今は${esc(p.cls)} ${jobStars(p,p.cls)}</span></div></div>`,[{t:'転職の間へ',v:1},{t:'また今度',v:0,main:true}]))await jobOffice(p)}
@@ -2088,10 +2090,10 @@ async function humanField(p){
   }
 }
 async function cpuMagic(p){
-  const fm=p.items.map((k,i)=>[k,i]).filter(([k])=>ITEMS[k].fm||ITEMS[k].tg);if(!fm.length||R()>.6)return;
+  const fm=p.items.map((k,i)=>[k,i]).filter(([k])=>ITEMS[k].fm||ITEMS[k].tg);if(!fm.length||R()>persV(p,'mag',.6))return;
   const rivals=S.players.filter(o=>o!==p&&!o.ko);if(!rivals.length)return;
-  const leader=rivals.reduce((a,b)=>assets(a)>assets(b)?a:b);
-  const [k,i]=pick(fm);
+  const leader=p.pers==='ijiwaru'&&R()<.6&&rivals.find(o=>o.human)||rivals.reduce((a,b)=>assets(a)>assets(b)?a:b);
+  const [k,i]=pick(fm);if(p.pers)persSay(p,'mean');
   if(k==='swap'&&!(NODES[leader.node].t==='town'||assets(leader)>assets(p)*1.3))return;
   return await useItem(p,i,leader);
 }
@@ -2322,7 +2324,7 @@ async function shop2(p){
     return;
   }
   if(!p.human){
-    if(!p.wanted&&p.hp>p.maxHp*.6&&R()<((p.cls==='盗賊'||p.cls==='影の怪盗')?.3:p.dark>0?.35:.06)){await robShop(p,kind,t);return}
+    if(!p.wanted&&p.hp>p.maxHp*.6&&R()<((p.cls==='盗賊'||p.cls==='影の怪盗')?.3:p.dark>0?.35:.06)+(p.pers==='akutou'?.35:p.pers==='gametsui'?.08:0)&&p.pers!=='seigi'&&p.pers!=='nonbiri'){await robShop(p,kind,t);return}
     const goods=shopGoods(p,kind,t);let bought=null;
     const prefer=kind==='W'?(isMag(p.cls)?['M','W']:['W','M']):['S','A','R'];
     for(const s of prefer){
@@ -2566,6 +2568,7 @@ function cpuPick(p,paths){
       case 'town':{const t=S.towns[n.town],g=power(monster(guardLv(t)));
         if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=p.gold>400?14:2;else s+=pw>g*.9&&hr>.6?48+t.val/40:5;break}
     }
+    s+=persPick(p,n,id,hr);
     for(const o of S.players)if(o!==p&&o.node===id&&!o.ko&&pw>pPower(o)*1.05&&hr>.5)s+=25+assets(o)/200+(o.dark>0?40:0)+(o.wanted>0?30+bounty(o)/25:0);
     for(const o of S.players)if(o!==p&&o.node===id&&o.dark>0&&pw<pPower(o))s-=40;
     if(S.cursed&&S.cursed[id]>=S.day&&!(p.dark>0))s-=35;
@@ -2636,7 +2639,7 @@ async function takeTurn(p){
   if(p.curse>0){p.curse--;if(!p.curse)log(`${p.name}の呪いがとけた`)}
   let warped;
   if(p.human)warped=await humanField(p);
-  else{setMsg(`<div><div class="who">${esc(p.name)}</div>考え中…</div>`);$('btns').innerHTML='';await sleep(350);warped=await cpuField(p)}
+  else{setMsg(`<div><div class="who">${esc(p.name)}</div>${p.pers&&R()<.45?`<span class="prsL">「${esc(pick(PERS[p.pers].say.turn))}」</span>`:'考え中…'}</div>`);$('btns').innerHTML='';await sleep(350);warped=await cpuField(p)}
   if(warped==='stop'||p.ko||p.skip>0&&p.node===0&&p.hp===0)return;
   if(warped==='warp'){await land(p);return}
   const n=await rollDice(p);
@@ -2645,9 +2648,11 @@ async function takeTurn(p){
   const tgt=p.human?await pickNode(p,paths):cpuPick(p,paths);
   setMsg(`<div><div class="who">${esc(p.name)}</div>${esc(spaceName(NODES[tgt]))}へ移動中…</div>`);
   await moveAlong(p,paths.get(tgt));
+  if(goalOK(p)&&paths.get(tgt).includes(0)){p.node=0;render();await finish(p);return}
   await land(p);
 }
 async function endDay(){
+  if(S.goal)for(const p of S.players)if(!p.goalHit&&assets(p)>=S.goal){p.goalHit=1;log(`${p.name}の資産が目標${S.goal}Gに届いた！ 城へ急げ！`);flash('#F59E0B');if(p.human)await note(p,'目標達成！',`資産が${S.goal}Gをこえた！ 王様の城に一番乗りすれば優勝だ！ 城を通りぬけるだけでもOK。`);else if(S.players.some(x=>x.human))await ask('ライバルが目標達成！',`<p>${esc(p.name)}の資産が${S.goal}Gをこえた！<br>先に城に帰られたら負け…じゃましよう！</p>`,[{t:'急がなきゃ',v:1}])}
   for(const p of S.players)if(p.eq&&p.eq.R>=0&&EQUIP.R.l[p.eq.R][0].startsWith('チャリンチャリン')){p.gold+=40;log(`${p.name}の黄金の指輪から40Gがチャリン`)}
   for(const p of S.players)if(p.neko>0)p.neko--;
   if(S.day%7===0){
@@ -2669,8 +2674,8 @@ async function endDay(){
   if((S.day-1)%7===0)await newQuest();
 }
 const CROWN='<svg class="crown" viewBox="0 0 26 20"><path d="M2 17l-1-12 6 5 6-8 6 8 6-5-1 12z" fill="#F59E0B" stroke="#3A2628" stroke-width="1.8" stroke-linejoin="round"/><circle cx="13" cy="12" r="2" fill="#E11D48"/></svg>';
-async function rankDialog(title,pre,btn){
-  const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)),top=Math.max(1,assets(rank[0]));
+async function rankDialog(title,pre,btn,win){
+  const rank=[...S.players].sort((a,b)=>(b===win)-(a===win)||assets(b)-assets(a)),top=Math.max(1,assets(rank[0]));
   openModal(title,pre+rank.map((p,i)=>`<div class="rank">${charSvg(p.cls,p.col,i===0?'win':'idle',dkF(p))}<span>${i===0?CROWN:''}${i+1}位 ${esc(p.name)}${p.human?'（あなた）':''}<br><small>Lv${p.lv}・町${townsOf(p).length}</small></span><span>${assets(p)}G</span><div class="rb"><i data-w="${assets(p)/top*100}" style="background:${p.col}"></i></div></div>`).join('')+'<p><small>資産＝所持金＋町の価値＋装備の下取り額＋お宝の価値</small></p>');
   setTimeout(()=>document.querySelectorAll('.rb i').forEach(i=>i.style.width=i.dataset.w+'%'),60);
   const v=await choose([{t:btn,v:1}]);closeModal();return v;
@@ -2679,12 +2684,13 @@ function rainConfetti(){
   if(TEST)return;const cols=['#F59E0B','#E11D48','#10B981','#2f80ed','#fff','#a855f7'];
   for(let i=0;i<60;i++){const c=document.createElement('i');c.className='rainC';c.style.left=R()*100+'vw';c.style.background=cols[i%6];c.style.animationDuration=(2+R()*2.5)+'s';c.style.animationDelay=R()*2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}
 }
-async function finish(){
+async function finish(win){
   S.over=true;save();
-  const rank=[...S.players].sort((a,b)=>assets(b)-assets(a));
+  const rank=[...S.players].sort((a,b)=>(b===win)-(a===win)||assets(b)-assets(a));
   const me=S.players.find(p=>p.human),pos=rank.indexOf(me)+1;
   if(pos===1){flash('#F59E0B');confetti(0);rainConfetti()}
-  await rankDialog(pos===1?'優勝！ 王国一の大富豪！':`ゲーム終了！ あなたは${pos}位`,titlesHtml(),`もう一度遊ぶ`);
+  const pre=win?`<div class="king">${kingSvg('win')}<div class="kq"><small>王様より</small><b>${esc(win.name)}が目標${S.goal}Gを達成して、城に一番乗り！</b><span>資産 ${assets(win)}G・${S.day}日目</span></div></div>`:'';
+  await rankDialog(pos===1?'優勝！ 王国一の大富豪！':`ゲーム終了！ あなたは${pos}位`,pre+titlesHtml(),`もう一度遊ぶ`,win);
   clearSave();S=null;title();
 }
 async function gameLoop(){
@@ -2711,14 +2717,16 @@ async function setup(){
   $('mBox').classList.add('wideM');
   const cls=await choose(Object.entries(CLASSES).filter(([k,c])=>!c.adv).map(([k,c])=>({html:`<span style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:40px;flex:none">${charSvg(k,PCOL[0])}</span><span>${k}<br><small>${c.d}（HP${c.hp} 攻${c.at} 防${c.df} 魔${c.mg} 速${c.sp}）<br>必殺技「${c.sk}」</small></span></span>`,v:k})));
   const name=($('nm').value||'').trim().slice(0,8)||'ゆうしゃ';$('mBox').classList.remove('wideM');
-  $('mT').textContent='ゲームの長さ';$('mB').innerHTML='<p>何日間遊ぶ？</p>';
-  const len=await choose([{t:'短め（21日・3週）',v:21},{t:'ふつう（35日・5週）',v:35},{t:'じっくり（56日・8週）',v:56}]);
+  $('mT').textContent='勝ちの条件';$('mB').innerHTML='<p>資産（所持金＋町＋装備＋お宝）が<b>目標</b>に届いた状態で、<b>王様の城に一番乗り</b>した人が優勝！<br>目標はいくらにする？</p>';
+  const goal=await choose([{t:'3000G（短め）',v:3000,s:'さくっと遊びたいとき'},{t:'5000G（ふつう）',v:5000,s:'おすすめ',main:true},{t:'8000G（じっくり）',v:8000,s:'長く遊びたいとき'}]);const len=999;
   closeModal();
   const pool=BASE_CLS.filter(c=>c!==cls).sort(()=>R()-.5);const cpu=[['ガルド',pool[0]],['ミレイ',pool[1]],['ボンゾ',pool[2]]];
-  S={day:1,max:len,turn:0,over:false,log:[],
+  S={day:1,max:len,goal,turn:0,over:false,log:[],
      players:[newPlayer(0,name,cls,true),...cpu.map(([n,c],i)=>newPlayer(i+1,n,c,false))],
      cursed:{},quest:null,
      towns:TOWN_DEF.map(([n,lv,val],i)=>({n,lv,val,owner:null,node:NODES.find(x=>x.town===i).id}))};
+  const pk=Object.keys(PERS).sort(()=>R()-.5);S.players.filter(p=>!p.human).forEach((p,i)=>p.pers=pk[i]);
+  if(!TEST){openModal('今回のライバル',S.players.filter(p=>!p.human).map(p=>`<div class="rivR">${charSvg(p.cls,p.col)}<div><b style="color:${p.col}">${esc(p.name)}</b>　${esc(p.cls)} <span class="prs" style="background:${PERS[p.pers].c}">${PERS[p.pers].n}</span><br><small>${esc(PERS[p.pers].d)}</small><br><i>「${esc(PERS[p.pers].say.turn[0])}」</i></div></div>`).join(''));await choose([{t:'かかってこい！',v:1}]);closeModal()}
   S.players.sort(()=>R()-.5);
   log('冒険のはじまり！ 順番はランダムで決まった。');
 }
@@ -2735,7 +2743,7 @@ function heroSvg(){
   <g class="parade r" style="animation-delay:.65s"><g transform="translate(258 150) scale(.9)">${monArt(0,'#7fd6ff')}</g></g></svg>`;
 }
 const HELP=`<p>CPU3人と、王国一の大富豪を目指すすごろくRPG！</p>
-  <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる<br>・最後に<b>資産</b>が一番多い人の勝ち</p>
+  <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる<br>・<b>資産</b>（所持金＋町＋装備＋お宝）が目標に届いたら、<b>王様の城に一番乗り</b>した人の勝ち！（通りぬけでもOK）</p>
   <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>
   <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・不運・ワープのマス<br>・最下位は差に応じて変身！ 大差なら<b>ムカムカ大魔王</b>、僅差なら小悪魔や黒猫に</p>`;
 async function title(){
@@ -3183,17 +3191,21 @@ async function humanEvil(p){
 const EVIL_BASE={'盗賊':.55,'影の怪盗':.65,'シュシュッと忍者':.45,'チョキチョキ美容師':.3};
 async function cpuEvil(p){
   if(p.evilD===S.day||p.hp<p.maxHp*.5)return;
-  const ev=(EVIL_BASE[p.cls]||.14)+(p.dark>0?.3:0)+(p.wanted>0?.15:0);
+  if(p.pers==='seigi'||p.pers==='nonbiri')return;
+  const ev=(EVIL_BASE[p.cls]||.14)+(p.dark>0?.3:0)+(p.wanted>0?.15:0)+(PERS[p.pers]?.evil||0);
   if(R()>ev*.6)return;
   const o=evilOpts(p).map(x=>x.v);if(!o.length)return;
   const w={};if(o.includes('king')&&pPower(p)>power(royalGuard(p))*.8)w.king=3;if(o.includes('town'))w.town=3;if(o.includes('smash'))w.smash=1.5;if(o.includes('bridge'))w.bridge=1;if(o.includes('pit'))w.pit=1.5;if(o.includes('rumor'))w.rumor=.35;
+  if(p.pers==='ijiwaru'){for(const k of ['pit','bridge','rumor','smash'])if(w[k])w[k]*=3}
+  if(p.pers==='akutou'||p.pers==='gametsui'){for(const k of ['king','town'])if(w[k])w[k]*=3}
   if(!Object.keys(w).length)return;
-  await doEvil(p,wpick(w));
+  persSay(p,'evil');await doEvil(p,wpick(w));
 }
 // 落とし穴：landの前に判定
 const _land=land;
 land=async function(p){
   const n=NODES[p.node];
+  if(p.node===0&&goalOK(p)){await finish(p);return}
   if(S.pit&&S.pit[n.id]!==undefined&&S.pit[n.id]!==p.id&&p.cls!=='シュシュッと忍者'){
     const by=S.players[S.pit[n.id]];delete S.pit[n.id];renderNodes();
     const h=Math.min(p.hp-1,Math.round(p.maxHp*.2)),g=Math.min(p.gold,Math.round(p.gold*.1)+20);p.hp-=h;p.gold-=g;by.gold+=g;shake();dust(n.x,n.y);floatText(n.x,n.y-6,'ズボッ!','#a16207');
@@ -3201,6 +3213,44 @@ land=async function(p){
   }
   return _land(p);
 };
+const goalOK=p=>S&&S.goal&&!S.over&&assets(p)>=S.goal;
+const _cpuPick=cpuPick;
+cpuPick=function(p,paths){
+  if(!goalOK(p))return _cpuPick(p,paths);
+  let best=null,bd=1e9;for(const [id,pt] of paths){const d=pt.includes(0)?-1:DIST[id];if(d<bd){bd=d;best=id}}return best;
+};
+
+// ===== CPUの性格 =====
+const PERS={
+  ijiwaru:{n:'いじわる',c:'#7c3aed',d:'じゃまアイテムやわなが大好き。とくにあなたをねらってくる',mag:.95,duel:.85,evil:.25,say:{turn:['ケケケ、じゃましてやる！','あなたの困った顔が見たいな～','どこにわなを仕掛けようかな'],duel:['ちょっかい出しちゃお！','ケケッ、勝負だ！'],mean:['これでもくらえ～！','ケケケ！'],evil:['ないしょのいたずら～']},pick:{}},
+  gametsui:{n:'がめつい',c:'#ca8a04',d:'お金と町が命。お金持ちをねらう',mag:.5,duel:.7,evil:.1,say:{turn:['お金お金～！','チャリンって音が好き','まだまだ足りない！'],duel:['その財布、いただき！'],mean:['金持ちは許さん！'],evil:['ちょっと借りるだけさ']},pick:{gold:22,lot:12,town:20,shop:-6}},
+  sentou:{n:'戦闘狂',c:'#dc2626',d:'強い敵とライバルに向かっていく',mag:.4,duel:.97,evil:0,say:{turn:['強いやつはどこだ！','うおおお、暴れたい！','腕がなるぜ！'],duel:['勝負だ！逃がさん！'],mean:['小細工は好かんが…'],evil:['ちょっと暴れるぜ']},pick:{battle:22,cbattle:25,boss:35,legend:45}},
+  collector:{n:'コレクター',c:'#0891b2',d:'お宝集めに夢中。魔物とたたかってレアをねらう',mag:.4,duel:.6,evil:0,say:{turn:['お宝ちゃん、どこかな～','図鑑をうめたいなあ','あのレア、ほしい…'],duel:['そのお宝、見せて！'],mean:['じゃまはしないでね'],evil:['お宝のためなら…']},pick:{battle:18,cbattle:18,ctreasure:25,item:10}},
+  akutou:{n:'大悪党',c:'#111827',d:'盗み・強奪・橋こわし、なんでもやる。懸賞金が高くなりがち',mag:.7,duel:.8,evil:.6,say:{turn:['ワルこそ最強！','王様の宝物庫…ククク','手配書？勲章だな'],duel:['身ぐるみはがしてやる！'],mean:['ヒッヒッヒ'],evil:['いただいていくぜ！']},pick:{shop:8,town:10,castle:6}},
+  seigi:{n:'正義の味方',c:'#2563eb',d:'悪いことはしない。お尋ね者や悪者を追いかける',mag:.35,duel:.6,evil:0,say:{turn:['悪は許さん！','困っている人はいないか？','正義は勝つ！'],duel:['正々堂々、勝負！'],mean:['これも正義のため…'],evil:['']},pick:{}},
+  nonbiri:{n:'のんびり屋',c:'#16a34a',d:'あまりケンカしない、やさしいCPU',mag:.2,duel:.3,evil:0,say:{turn:['ゆっくりいこ～','いい天気だねえ','ふわぁ…ねむい'],duel:['えっと…勝負する？'],mean:['ごめんね～'],evil:['']},pick:{spring:15,event:12,gold:6}}
+};
+const persV=(p,k,d)=>p.pers&&PERS[p.pers]?PERS[p.pers][k]:d;
+function persTarget(p,c){
+  if(p.pers==='ijiwaru'){const h=c.find(o=>o.human);if(h)return h}
+  if(p.pers==='seigi'){const w=c.find(o=>o.wanted>0||o.dark>0);if(w)return w}
+  if(p.pers==='sentou')return c.reduce((a,b)=>pPower(a)>pPower(b)?a:b);
+  return c.reduce((a,b)=>assets(a)>assets(b)?a:b);
+}
+function persPick(p,n,id,hr){
+  const P=PERS[p.pers];if(!P)return 0;let s=(P.pick[n.t]||0)*(hr>.45||n.t==='spring'||n.t==='gold'?1:.2);
+  for(const o of S.players){if(o===p||o.node!==id||o.ko)continue;
+    if(p.pers==='seigi'&&(o.wanted>0||o.dark>0))s+=60;
+    if(p.pers==='ijiwaru'&&o.human)s+=25;
+    if(p.pers==='sentou')s+=20;
+    if(p.pers==='nonbiri')s-=25;
+    if(p.pers==='gametsui')s+=o.gold/60;}
+  return s;
+}
+function persSay(p,k){
+  const P=PERS[p.pers];if(!P||!P.say[k])return;const l=pick(P.say[k]);if(!l)return;
+  toast(`${p.name}「${l}」`);
+}
 function evilMarks(){
   let h='';if(!S)return h;
   if(S.broken)for(const id in S.broken){if(S.broken[id]<S.day){delete S.broken[id];continue}const n=NODES[id];h+=`<g transform="translate(${n.x} ${n.y})" stroke="${INK}" stroke-width=".4" stroke-linejoin="round"><path d="M-6-2.4l3.2-.6 1 2.2-2 1.8-3.4-.4z" fill="#8b5a2b"/><path d="M6 2l-3.6.8-.8-2.4 2.2-1.4 3 .6z" fill="#8b5a2b"/><path d="M-1.6-3.6l1.4 2-1.4 1.6 1.2 2.4" fill="none" stroke="#E11D48" stroke-width=".9"/><circle cx="0" cy="-6" r="2.6" fill="#E11D48"/><path d="M-1.2-6h2.4" stroke="#fff" stroke-width=".9"/></g>`}
@@ -3252,7 +3302,7 @@ drawBg();
 window.claude?.hot?.snapshot?.(()=>S&&!S.over?S:{});
 const boot=d=>{if(d&&d.players&&!d.over){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}if(!TEST)title()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy};
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy};
 }
 </script>
 </body>
