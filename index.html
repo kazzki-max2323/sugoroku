@@ -22,6 +22,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* ===== 新システム ===== */
 .darkBig{background:radial-gradient(circle,color-mix(in srgb,var(--dc,#7c3aed) 45%,transparent),transparent 70%)!important}
 .darkT.f-witch{background:linear-gradient(90deg,#365314,#65a30d,#365314)!important}.darkT.f-bandit{background:linear-gradient(90deg,#7f1d1d,#dc2626,#7f1d1d)!important}.darkT.f-imp{background:linear-gradient(90deg,#9d174d,#ec4899,#9d174d)!important}.darkT.f-cat{background:linear-gradient(90deg,#1f2937,#d97706,#1f2937)!important}
+.pactTop{display:flex;gap:8px;align-items:center}.pactTop .pactSvg{width:120px;flex:none}.pactTop p{margin:0}
+.pactShow{position:relative;display:flex;justify-content:center;height:130px}.pactShow .pactSvg{position:absolute;height:130px;opacity:.9}.pactShow .pactChar{position:relative;height:130px;animation:pkPop .7s .9s both}.pactShow .pactChar svg{height:130px}
+.pactSvg .pkSign{stroke-dasharray:40;stroke-dashoffset:40;animation:pkDraw .6s .2s forwards}.pactSvg .pkSeal{transform-box:fill-box;transform-origin:center;animation:pkStamp .35s .75s both}.pactSvg .pkDemon{animation:pkFloat 1.6s ease-in-out infinite alternate}.pactSvg .pkFire{animation:pkFl .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+.pactT .pactShow .pkScroll{animation:pkBurn .5s 1.1s forwards}
+@keyframes pkDraw{to{stroke-dashoffset:0}}@keyframes pkStamp{0%{transform:scale(3);opacity:0}70%{transform:scale(.85);opacity:1}100%{transform:scale(1)}}@keyframes pkFloat{to{transform:translateY(-3px)}}@keyframes pkFl{to{transform:scaleY(1.15)}}@keyframes pkPop{0%{transform:scale(0) rotate(-20deg);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}@keyframes pkBurn{to{opacity:0;transform:translateY(-6px)}}
+#mBtns button.pactB{background:#4c1d95;color:#fff}#mBtns button.pactB small{color:#ddd6fe}
 .dkScale{display:flex;justify-content:center;align-items:center;gap:3px;flex-wrap:wrap;font-size:12px;font-weight:800}
 .dkScale span{border:2px solid var(--ink);border-radius:8px;padding:0 5px;background:#fff;opacity:.5}.dkScale span.on{opacity:1;background:#FFE082;transform:scale(1.15)}.dkScale i{font-style:normal;color:var(--mute)}
 #bBtns .skipB{grid-column:1/-1;background:#fff;font-size:13px;opacity:.9}
@@ -2126,7 +2132,7 @@ async function useItem(p,idx,target){
 async function humanField(p){
   if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:Object.keys(p.evils||{}).length?'わるさ':'わるさ（闇市で覚えてね）',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:pactOn(p)?'わるさ（契約中・全部使える）':Object.keys(p.evils||{}).length?'わるさ':'わるさ（闇市で覚えてね）',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='evil'){await humanEvil(p);if(p.ko)return 'stop';continue}
     if(v==='gear'){await gearMenu(p);continue}
@@ -2455,7 +2461,7 @@ const dkF=p=>p&&p.dark>0?(p.dform||'demon'):false;
 const DPW={tax:['税金がっぽり','ライバル全員から所持金の8%を取り立てる'],tax4:['ちょっと税金','ライバル全員から所持金の4%をいただく'],black:['マスを真っ黒に','まわり2マス以内を1週間「呪いマス」に'],tackle:['道連れタックル','ライバル1人を引き寄せて強制バトル'],curse:['ショボショボ呪い','ライバル1人の攻撃と魔力を3ターン3割ダウン'],glue:['ネバネバ足止め','ライバル1人の次のルーレットを1〜2に'],rob:['ぶんどり','ライバル1人から所持金の15%を奪う'],luck:['招き猫','足元からお金がわいてくる']};
 function pickForm(r,gap){return gap>=3000?'demon':r<.55?pick(['witch','bandit']):pick(['imp','cat'])}
 const dkBonus=V=>Math.min(1,Math.round(V/2000*10)/10),dkDice=V=>V>=2500?1:0;
-async function darkOffer(p,form){
+async function darkOffer(p,form,pact){
   const F=DFORM[form],tw=townsOf(p);
   const iV=p.items.reduce((a,k)=>a+ITEMS[k].p,0),tV=tw.reduce((a,t)=>a+t.val,0),gV=Math.floor(p.gold/2);
   const mk=(V)=>`→ 能力${(F.mul+dkBonus(V)).toFixed(1)}倍${F.dice+dkDice(V)?`・ルーレット+${F.dice+dkDice(V)}個`:''}`;
@@ -2468,9 +2474,10 @@ async function darkOffer(p,form){
       {t:'町を全部差し出す',v:'towns',s:`${tw.length}つ（価値${tV}G）${mk(tV)}`,dis:!tw.length},
       {t:'所持金の半分を差し出す',v:'gold',s:`${gV}G ${mk(gV)}`,dis:!gV},
       {t:'ぜんぶ差し出す！',v:'all',s:`アイテム・町・所持金半分（${O.all}G分）${mk(O.all)}`,dis:!O.all,main:true},
-      {t:'変身しない',v:'no',s:'今週は人間のままでがんばる'}]);
-  }else c=form==='demon'?'all':p.items.length>=3?'items':tw.length&&R()<.3?'towns':gV?'gold':'no';
+      pact?{t:'代償なしで契約',v:'none',s:'契約金だけ。強さはそのまま',main:false}:{t:'変身しない',v:'no',s:'今週は人間のままでがんばる'}]);
+  }else c=pact?(R()<.5&&p.items.length>=2?'items':'none'):form==='demon'?'all':p.items.length>=3?'items':tw.length&&R()<.3?'towns':gV?'gold':'no';
   if(c==='no'){log(`${p.name}はやみの力をことわった`);if(!p.human)toast(`${p.name}は変身をことわった`);return false}
+  if(c==='none'){p.dbonus=p.ddice=0;return true}
   const V=O[c],got=[];
   if(c==='items'||c==='all'){if(p.items.length)got.push(`アイテム${p.items.length}個`);p.items=[]}
   if(c==='towns'||c==='all'){if(tw.length)got.push(`町${tw.length}つ`);tw.forEach(t=>t.owner=null);renderNodes()}
@@ -2717,11 +2724,11 @@ async function endDay(){
   }
   for(const p of S.players){if(p.lucky>0)p.lucky--;if(p.mask>0)p.mask--;if(p.wanted>0){p.wanted--;p.bnty=Math.round(bounty(p)*1.06);if(!p.wanted){p.bnty=0;log(`${p.name}のお尋ね者がとけた`)}}}
   for(const p of S.players)if(p.dark>0){p.dark--;if(!p.dark)await darkEnd(p,'1週間がたった')}
-  if(S.day>=13&&(S.day-13)%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0)){
+  if(S.day>=13&&(S.day-13)%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0&&!p.pact)){
     const rank=[...S.players].sort((a,b)=>assets(a)-assets(b)),low=rank[0],top=rank[rank.length-1];
     const r=assets(low)/Math.max(1,assets(top));
     const gap=assets(top)-assets(low);
-    if((r<.75||gap>=3000)&&(low.darkN||0)<2){low.darkN=(low.darkN||0)+1;await darkBegin(low,pickForm(r,gap))}
+    if((r<.75||gap>=3000)&&(low.darkN||0)<2&&!(low.dark>0)){low.darkN=(low.darkN||0)+1;await darkBegin(low,pickForm(r,gap))}
   }
   S.day++;
   if(S.day>S.max){await finish();return}
@@ -3181,6 +3188,7 @@ useItem=async function(p,idx,target){
 };
 // ===== 悪さ・懸賞金 =====
 function crime(p,g,what){
+  if(pactOn(p))g=Math.round(g*.5);
   p.bnty=Math.round((p.wanted>0?p.bnty||0:0)+g);p.wanted=7;p.crimeG=(p.crimeG||0)+g;
   const n=NODES[p.node];floatText(n.x,n.y-10,`懸賞金 ${p.bnty}G`,'#E11D48');
   if(what)log(`${p.name}が${what}！ 懸賞金${p.bnty}Gのお尋ね者に`);render();
@@ -3195,7 +3203,7 @@ async function catchWanted(w,l,how=''){
 }
 const thfLv=p=>Math.min(8,p.thf||0);
 function evilOpts(p){
-  const n=NODES[p.node],o=[],E=p.evils||{};
+  const n=NODES[p.node],o=[],E=pactOn(p)?Object.fromEntries(Object.keys(EVILS).map(k=>[k,1])):p.evils||{};
   const near=S.players.filter(x=>x!==p&&!x.ko&&nearIds(p.node,3).includes(x.node));
   if(E.suri&&near.length)o.push({t:'スリ',v:'suri',s:`3マス以内のライバルから所持金の15%をスる（${near.map(x=>x.name).join('・')}）`});
   if(E.graffiti&&n.t==='town'&&S.towns[n.town].owner!==null&&S.towns[n.town].owner!==p.id)o.push({t:'町に落書き',v:'graffiti',s:'町の価値-15%、週末まで金庫にお金がたまらない'});
@@ -3398,7 +3406,8 @@ const EVILS={
   forge:{n:'にせ金づくり',p:500,d:'お金を作る（そのかわり懸賞金がドカンと上がる）'},
   king:{n:'王宮しのびこみ',p:900,d:'王様の宝物庫から王家の秘宝やお金を盗む'}
 };
-const hasEvil=(p,k)=>!!(p.evils&&p.evils[k]);
+const hasEvil=(p,k)=>!!(p.evils&&p.evils[k])||pactOn(p);
+const pactOn=p=>!!(p&&p.pact&&p.dark>0);
 function usePick(p){const i=p.items.indexOf('lockpick');if(i<0)return false;p.items.splice(i,1);toast(`${p.name}：万能ピッキングでカチャリ！`);return true}
 Object.assign(ITEMS,{
   smoke:{n:'ドロンけむり玉',p:220,d:'持っているだけで、つかまりそうな時に1回にげられる',bad:1},
@@ -3406,13 +3415,15 @@ Object.assign(ITEMS,{
   lockpick:{n:'万能ピッキング',p:260,d:'次の盗み（店・町・王宮）が必ず成功する',bad:1},
   blackmail:{n:'ゆすりの手紙',p:240,d:'相手1人から所持金の15%をゆすり取る（悪さ）',tg:1,bad:1},
   doll:{n:'のろい人形',p:300,d:'相手1人を5ターン呪い＋次のルーレット-2',tg:1,bad:1},
-  stink:{n:'ドクダミ悪臭爆弾',p:260,d:'近く（5マス以内）のライバル全員のHP-15%＋次のルーレット-2',bad:1}
+  stink:{n:'ドクダミ悪臭爆弾',p:260,d:'近く（5マス以内）のライバル全員のHP-15%＋次のルーレット-2',bad:1},
+  pact:{n:'悪魔の契約書',p:350,d:'どこでも悪魔と契約できる（契約金は別。5日間変身して悪さが全部使える）',bad:1}
 });
-const BAD_IT=['smoke','mask','lockpick','blackmail','doll','stink'];
+const BAD_IT=['smoke','mask','lockpick','blackmail','doll','stink','pact'];
 const _useItem2=useItem;
 useItem=async function(p,idx,target){
   const k=p.items[idx];if(!BAD_IT.includes(k))return _useItem2(p,idx,target);
   const n=NODES[p.node];
+  if(k==='pact'){if(!pactCan(p)){if(p.human)await ask(ITEMS[k].n,`<p>${esc(pactWhy(p))}</p>`,[{t:'OK',v:1}]);return}if(await pactMenu(p,'契約書'))p.items.splice(p.items.indexOf('pact'),1);return}
   if(k==='smoke'){if(p.human)await ask(ITEMS[k].n,'<p>持っているだけで効くよ。お尋ね者としてつかまりそうになったら、自動でドロン！</p>',[{t:'OK',v:1}]);return}
   if(k==='lockpick'){if(p.human)await ask(ITEMS[k].n,'<p>持っているだけで効くよ。次に盗むとき（店・町の金庫・王宮）に自動で使って、必ず成功する。</p>',[{t:'OK',v:1}]);return}
   if(k==='mask'){p.items.splice(idx,1);p.mask=3;floatText(n.x,n.y-6,'変装！','#a78bfa');await note(p,'変装マスク','つけヒゲとメガネで別人に！ 3日間はお尋ね者でもお店に入れる。');return}
@@ -3447,7 +3458,8 @@ async function darkShop(p){
     const lines=[];
     const want=Object.entries(EVILS).filter(([k,e])=>!p.evils[k]&&dc(e.p)<=p.gold-150).sort(()=>R()-.5);
     if(want.length&&R()<ev+.25){const [k,e]=want[0];p.gold-=dc(e.p);p.evils[k]=1;lines.push(`悪さ「${e.n}」を覚えた`)}
-    if(p.items.length<5&&R()<ev+.1){const k=pick(BAD_IT);if(p.gold>=dc(ITEMS[k].p)+100){p.gold-=dc(ITEMS[k].p);p.items.push(k);lines.push(`「${ITEMS[k].n}」を買った`)}}
+    if(pactCan(p)&&(p.pers==='akutou'||p.pers==='ijiwaru'||p.pers==='gametsui'&&R()<.4)&&R()<.45+ev&&p.gold>=PACT.imp.c+250){await pactMenu(p,'闇市');return}
+    if(p.items.length<5&&R()<ev+.1){const k=pick(BAD_IT.filter(x=>x!=='pact'));if(p.gold>=dc(ITEMS[k].p)+100){p.gold-=dc(ITEMS[k].p);p.items.push(k);lines.push(`「${ITEMS[k].n}」を買った`)}}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0&&TR[k].s!=='king'&&!setDone(p,TR[k].s)&&R()<.25){p.tr[k]--;const g=Math.round(TR[k].v*1.3);p.gold+=g;lines.push(`${TR[k].n}を${g}Gで売った`)}
     render();lines.forEach(l=>log(`${p.name}（闇市）：${l}`));
     if(lines.length){toast(`${p.name}が闇市で${lines[0]}`);await sleep(TEST?0:fast?250:900)}
@@ -3458,16 +3470,48 @@ async function darkShop(p){
     for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　→ ${Math.round(c/2)}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2)},s:'覚えている悪さ：'+e.d,cls:'eqOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
     for(const k of BAD_IT){const c=dc(ITEMS[k].p);opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#84cc16"></i>${esc(ITEMS[k].n)}　${c}G</span>`,v:{buyI:k,c},s:'悪いアイテム：'+ITEMS[k].d,dis:p.gold<c||p.items.length>=6})}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0)opts.push({t:`${TR[k].n}${p.tr[k]>1?' ×'+p.tr[k]:''}　→ ${Math.round(TR[k].v*1.3)}G`,v:{tr:k},s:`お宝をこっそり高く買い取り（${stars(TR[k].r)}）`,cls:'eqBag'});
+    opts.unshift({t:'😈 悪魔と契約する',v:{pact:1},s:pactCan(p)?'だれでもOK！ 契約金を払って5日間変身。悪さの技が全部使えて、懸賞金は半分':pactWhy(p),dis:!pactCan(p),cls:'pactB'});
     opts.push({t:'闇市を出る',v:null,main:true});
     mCls='darkT';
     const v=await ask('ヒミツの闇市',`<div class="shopH">${darkKeeper()}<p><b>「${esc(pick(DARK_SAY))}」</b><br>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${p.wanted>0?`・懸賞金 ${bounty(p)}G`:''}<br><small>悪さの技を覚えると、ターン中の「わるさ」で使えるよ（覚えた技は半額で売れる）。${p.cls==='盗賊'||p.cls==='影の怪盗'?'<b>盗賊は2割引き！</b>':''}</small></p></div>`,opts);
     if(!v)return;
+    if(v.pact){if(await pactMenu(p,'闇市'))return;noPin=true;continue}
     if(v.buyE){p.gold-=v.c;p.evils[v.buyE]=1;sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.buyE].n}」を覚えた`);render();await buyFx(p,{n:EVILS[v.buyE].n,evil:1},v.c,0);noPin=true;keepScroll=lastScroll}
     else if(v.sellE){delete p.evils[v.sellE];p.gold+=v.g;sfx('coin');log(`${p.name}が悪さ「${EVILS[v.sellE].n}」を${v.g}Gで売った`);render();noPin=true;keepScroll=lastScroll}
     else if(v.buyI){p.gold-=v.c;p.items.push(v.buyI);render();await buyFx(p,{n:ITEMS[v.buyI].n,k:v.buyI},v.c,0);noPin=true;keepScroll=lastScroll}
     else if(v.tr){p.tr[v.tr]--;const g=Math.round(TR[v.tr].v*1.3);p.gold+=g;sfx('coin');log(`${p.name}が闇市で${TR[v.tr].n}を${g}Gで売った`);render();noPin=true;keepScroll=lastScroll}
   }
 }
+// ===== 悪魔の契約（だれでも） =====
+const PACT={imp:{c:300},cat:{c:400},witch:{c:700},bandit:{c:700},demon:{c:2500}};
+const pactCost=(p,f)=>Math.round((PACT[f].c+S.day*(f==='demon'?30:6))*(p.cls==='盗賊'||p.cls==='影の怪盗'?.8:1));
+function pactWhy(p){return p.dark>0?'もう変身中だよ':(p.pactOK||0)>S.day?`悪魔はまだ休んでいる（${p.pactOK}日目から契約できる）`:S.day<3?'3日目から契約できるよ':''}
+const pactCan=p=>!pactWhy(p);
+function pactArt(col){return `<svg class="pactSvg" viewBox="-60 -44 120 88"><defs><radialGradient id="pkG"><stop offset="0" stop-color="${col}" stop-opacity=".75"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle r="44" fill="url(#pkG)"/><g class="pkDemon"><path d="M-34-30q-6-12 2-16q-2 8 8 12zM34-30q6-12-2-16q2 8-8 12z" fill="#1e1b4b" stroke="${INK}" stroke-width="1.6"/><path d="M-30-24q30-22 60 0q8 20-6 30h-48q-14-10-6-30z" fill="#1e1b4b" stroke="${INK}" stroke-width="1.6"/><path d="M-16-14l8 4-8 2zM16-14l-8 4 8 2z" fill="#facc15"/><path d="M-8 2q8 5 16 0" stroke="#facc15" stroke-width="1.6" fill="none"/></g><g class="pkScroll"><path d="M-26-6h52v40h-52z" fill="#fef3c7" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-30-10q4-4 8 0v6h-8zM30 30q-4 4-8 0v-6h8z" fill="#fde68a" stroke="${INK}" stroke-width="1.6"/><g stroke="#a16207" stroke-width="1.4" stroke-linecap="round"><path d="M-18 2h36M-18 8h30M-18 14h34"/></g><path class="pkSign" d="M-18 24q4-6 8 0t8 0 8-2" stroke="#b91c1c" stroke-width="2" fill="none" stroke-linecap="round"/><g class="pkSeal"><circle cx="16" cy="24" r="7" fill="#dc2626" stroke="${INK}" stroke-width="1.6"/><path d="M13 21l3 6 3-6" stroke="#fee2e2" stroke-width="1.4" fill="none"/></g></g><g class="pkFire" fill="#a855f7" stroke="${INK}" stroke-width="1.2"><path d="M-44 40q-4-12 4-18q-2 8 4 10q2-8 8-10q-6 10-2 18z"/><path d="M44 40q4-12-4-18q2 8-4 10q-2-8-8-10q6 10 2 18z"/></g></svg>`}
+async function pactMenu(p,where){
+  let form;
+  const FS=['imp','cat','witch','bandit','demon'];
+  if(p.human){
+    mCls='darkT';
+    form=await ask('悪魔と契約する',`<div class="pactTop">${pactArt('#7c3aed')}<p><b>「ケケケ…どの姿になりたい？」</b><br>契約すると<b>5日間</b>変身！ 変身中は<b>悪さの技が全部使えて、懸賞金は半分</b>（悪魔のせいにできる）。<br><small>ただし対決で倒されると、相手に懸賞金が入って変身がとける。所持金 ${p.gold}G</small></p></div>`,FS.map(f=>{const F=DFORM[f],c=pactCost(p,f);return {t:`${F.n}　契約金${c}G`,v:f,s:F.d,dis:p.gold<c}}).concat([{t:'やっぱりやめる',v:null,main:true}]));
+    if(!form)return false;
+  }else{
+    const ok=FS.filter(f=>pactCost(p,f)<=p.gold-200);if(!ok.length)return false;
+    form=ok.includes('demon')&&p.pers==='akutou'&&R()<.5?'demon':pick(ok.filter(f=>f!=='demon'))||ok[0];
+  }
+  const c=pactCost(p,form);p.gold-=c;render();
+  if(!await darkOffer(p,form,true)){p.gold+=c;render();return false}
+  p.dark=5;p.dform=form;p.pact=1;p.pactN=(p.pactN||0)+1;p.pactOK=S.day+10;
+  const F=DFORM[form];initTokens();render();
+  log(`${p.name}が${where}で悪魔と契約！ ${c}G払って「${F.n}」になった`);flash(F.col);if(form==='demon')shake();sfx('bad');
+  if(S.players.some(o=>o.human)){
+    mCls='darkT f-'+form+' pactT';
+    await ask(`悪魔と契約成立！`,`<div class="pactShow">${pactArt(F.col)}<div class="pactChar darkBig" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div></div><p><b>${esc(p.name)}</b>は契約書にサイン！ <b>${esc(F.n)}</b>に変身した！（5日間）<br><b>能力${(F.mul+(p.dbonus||0)).toFixed(1)}倍${F.dice+(p.ddice||0)?`・ルーレット+${F.dice+(p.ddice||0)}個`:''}・悪さが全部使える・懸賞金半分</b><br><small>${esc(F.d)}</small></p>`,[{t:p.human?'ワルの時間だ！':'あいつ、契約しやがった…',v:1}]);
+  }else toast(`${p.name}が悪魔と契約した！`);
+  return true;
+}
+const _darkEnd=darkEnd;
+darkEnd=async function(p,why){const pc=p.pact;p.pact=0;await _darkEnd(p,pc&&why==='1週間がたった'?'悪魔との契約期間が終わった':why)};
 const bankRate=o=>.025*(o&&o.cls==='トントン大工'?1.3:o&&o.cls==='ド派手・不動産王'?2:1);
 const suriBankChance=(p,t)=>clamp(.45+thfLv(p)*.05+SPD(p)*.015-(t?bl(t,'tower')*.12:0),.1,.9);
 function coinBurst(id){if(TEST)return;const n=NODES[id];for(let i=0;i<8;i++)setTimeout(()=>floatText(n.x+(R()*10-5),n.y-4-R()*4,'💰','#F59E0B'),i*60)}
@@ -3580,7 +3624,7 @@ drawBg();
 window.claude?.hot?.snapshot?.(()=>S&&!S.over?S:{});
 const boot=d=>{if(d&&d.players&&!d.over){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}if(!TEST)title()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy};
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
 }
 </script>
 </body>
