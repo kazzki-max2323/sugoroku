@@ -22,6 +22,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* ===== 新システム ===== */
 .darkBig{background:radial-gradient(circle,color-mix(in srgb,var(--dc,#7c3aed) 45%,transparent),transparent 70%)!important}
 .darkT.f-witch{background:linear-gradient(90deg,#365314,#65a30d,#365314)!important}.darkT.f-bandit{background:linear-gradient(90deg,#7f1d1d,#dc2626,#7f1d1d)!important}.darkT.f-imp{background:linear-gradient(90deg,#9d174d,#ec4899,#9d174d)!important}.darkT.f-cat{background:linear-gradient(90deg,#1f2937,#d97706,#1f2937)!important}
+#stkM{position:fixed;inset:0;background:#0b1726c0;display:none;align-items:center;justify-content:center;padding:14px;z-index:40}#stkM.show{display:flex}
+#stkBox{background:var(--cream);border:4px solid var(--ink);border-radius:20px;width:min(100%,860px);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;padding:0 14px 12px;box-shadow:0 6px 0 var(--ink);animation:pin .25s cubic-bezier(.3,1.5,.5,1)}
+#stkBox h2{margin:0 -14px 6px;padding:8px 14px;background:linear-gradient(90deg,#15803d,#0e7490);color:#fff;border-radius:15px 15px 0 0;font-size:18px}
+.stkInfo{margin:0 0 6px;font-size:13px}.stkInfo small{display:block;color:var(--mute)}
+.stkL{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.stkR{display:grid;grid-template-columns:minmax(0,1fr) 90px 70px 64px 230px;align-items:center;gap:6px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:4px 8px}
+.stkR.mine{background:#ecfdf5}
+.stkN{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:13px;min-width:0}.stkN small{width:100%;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stkN .sw{width:12px;height:12px;border:2px solid var(--ink);border-radius:4px}.dots{display:flex;gap:2px}.dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
+.spk{width:90px;height:26px}
+.stkP{text-align:right;font-size:15px;line-height:1.1}.stkP small{display:block;font-size:11px}.stkP .up{color:#16a34a}.stkP .dn{color:#dc2626}
+.stkMy{text-align:center;font-size:12px;line-height:1.15}
+.stkA{display:grid;grid-template-columns:1fr 1fr;gap:3px}.stkA button{font-size:11px;padding:3px 2px;min-height:26px;border:2px solid var(--ink);border-radius:8px;background:#fef3c7;font-weight:800;cursor:pointer}.stkA button:nth-child(n+3){background:#e0f2fe}.stkA button:disabled{opacity:.35;cursor:default}
+#stkX{margin-top:8px;min-height:40px;border:3px solid var(--ink);border-radius:12px;background:#F59E0B;font-weight:900;font-size:15px;cursor:pointer}
+#btns button.stB{background:#dcfce7!important}
 .pactSum{text-align:center;font-weight:800;margin:4px 0}
 .pactTop{display:flex;gap:8px;align-items:center}.pactTop .pactSvg{width:120px;flex:none}.pactTop p{margin:0}
 .pactShow{position:relative;display:flex;justify-content:center;height:130px}.pactShow .pactSvg{position:absolute;height:130px;opacity:.9}.pactShow .pactChar{position:relative;height:130px;animation:pkPop .7s .9s both}.pactShow .pactChar svg{height:130px}
@@ -223,7 +238,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #btns button{flex:none;min-height:36px;font-size:13px;padding:4px 6px}
   #btns button.main,#btns button:only-child{grid-column:1/-1;min-height:44px;font-size:15px}
   #side #btns.pick{grid-template-columns:1fr 1fr;max-height:40dvh}
-  #btns button.evB{grid-column:1/-1}
+  #btns button.evB{grid-column:auto}
   #side{padding:10px}
   #msg{min-height:70px;font-size:13px}#msg .who{font-size:15px}
   #info{font-size:12px}
@@ -621,7 +636,7 @@ svg .chr *,svg .mon *{vector-effect:none}
   <section id="ps" aria-label="プレイヤー"></section>
   <section id="mapW">
     <div id="hudL"><div class="badge" id="dayB">準備中</div><button class="badge" id="qB" style="display:none"></button></div>
-    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
+    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
     <div id="stage"><div id="plane">
     <canvas id="bgC"></canvas>
     <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
@@ -657,6 +672,7 @@ svg .chr *,svg .mon *{vector-effect:none}
   </div>
 </div>
 <div id="modal"><div id="mBox"><h2 id="mT"></h2><div id="mB"></div><div id="mBtns"></div></div></div>
+<div id="stkM"><div id="stkBox"></div></div>
 <div id="flash"></div>
 <div id="toast"></div>
 <div id="pd" role="dialog" aria-label="プレイヤーの詳細"><div id="pdBox"></div></div>
@@ -668,7 +684,8 @@ const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TEST=!!globalThis.__TEST;
 let fast=false;
-const sleep=ms=>new Promise(r=>setTimeout(r,TEST?0:ms*(fast?.35:1)));
+let stkHold=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,TEST?0:ms*(fast?.35:1))).then(()=>stkHold);
 const raf=f=>TEST?setTimeout(()=>f(performance.now()+1e6),0):requestAnimationFrame(f);
 
 // ===== ワールドマップ =====
@@ -824,7 +841,7 @@ const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const PB=id=>S.players.find(x=>x.id===id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
-const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p));
+const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p)+stkWorth(p));
 const power=c=>(c.at+c.df+c.mg*.6+c.maxHp/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
@@ -2138,10 +2155,11 @@ async function useItem(p,idx,target){
 async function humanField(p){
   if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:pactOn(p)?'わるさ（契約中・全部使える）':Object.keys(p.evils||{}).length?'わるさ':'わるさ（闇市で覚えてね）',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'株',v:'stock',cls:'sub stB'},{t:pactOn(p)?'わるさ（全部）':'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='evil'){await humanEvil(p);if(p.ko)return 'stop';continue}
     if(v==='gear'){await gearMenu(p);continue}
+    if(v==='stock'){await stockMenu(p);continue}
     if(v==='dark'){p.darkUsed=S.day;await darkPower(p);if(p.ko||p.node===0&&p.skip>0)return 'stop';continue}
     const i=await ask('アイテム','<p>どれを使う？</p>',p.items.map((k,i)=>({t:ITEMS[k].n,v:i,s:ITEMS[k].d})).concat([{t:'やめる',v:-1}]));
     if(i<0)continue;
@@ -3590,7 +3608,7 @@ const BLD={
   tower:{n:'見張り塔',c:[150,300,600],d:l=>`スリ・金庫やぶりの成功率-${l*12}%`},
   inn:{n:'宿屋',c:[200,450,900],d:l=>`ライバルが止まると宿代（${l}×(30+日数×2)G）を金庫に`},
   bank:{n:'銀行',c:[250,500,1000],d:l=>`金庫にたまるお金 毎日+${l}%・金庫の上限アップ`},
-  shop:{n:'名産品工房',c:[300,600,1200],d:l=>`毎週その地方のお宝を1つ作る（${['','★1〜2','★1〜3','★2〜4'][l]}）`}
+  shop:{n:'名産品工房',c:[300,600,1200],d:l=>`毎週その地方のお宝を1つ作る（${['','★1〜2','★1〜3','★2〜4'][Math.min(3,l)]}）`}
 };
 const bl=(t,k)=>(t&&t.b&&t.b[k])||0;
 const tLv=t=>t.b?Object.values(t.b).reduce((a,b)=>a+b,0):0;
@@ -3602,23 +3620,23 @@ async function takeGoods(p,t){
 async function townBuild(p,t){
   t.b=t.b||{};
   if(!p.human){
-    const ks=Object.keys(BLD).filter(k=>bl(t,k)<3&&BLD[k].c[bl(t,k)]<=p.gold-250);
+    const ks=Object.keys(BLD).filter(k=>bl(t,k)<bCap(t)&&BLD[k].c[bl(t,k)]<=p.gold-250);
     if(ks.length&&R()<.75){const pref=p.pers==='gametsui'?['bank','inn','shop']:p.pers==='collector'?['shop','bank']:p.pers==='sentou'?['wall','tower']:Object.keys(BLD);const k=ks.find(x=>pref.includes(x))||pick(ks);await build(p,t,k)}
-    else if(p.gold>700){p.gold-=300;t.val+=420;await note(p,t.n,`300G投資して、町の価値が${t.val}Gになった！`)}
+    else if(p.gold>700){p.gold-=300;t.val+=Math.round(420*monoX(t));await note(p,t.n,`300G投資して、町の価値が${t.val}Gになった！`)}
     return;
   }
   while(true){
-    const opts=Object.entries(BLD).map(([k,B])=>{const l=bl(t,k);return l>=3?{t:`${B.n}　Lv3（最大）`,v:0,dis:true,s:B.d(3),cls:'bOn'}:{t:`${B.n}　Lv${l}→${l+1}　${B.c[l]}G`,v:k,s:B.d(l+1),dis:p.gold<B.c[l],cls:l?'bOn':''}});
-    opts.push({t:'100Gで投資（価値 +130）',v:100,dis:p.gold<100,cls:'sub'},{t:'300Gで投資（価値 +420）',v:300,dis:p.gold<300,cls:'sub'},{t:'町を出る',v:null,main:true});
+    const cap=bCap(t);const opts=Object.entries(BLD).map(([k,B])=>{const l=bl(t,k);return l>=cap?{t:`${B.n}　Lv${l}（最大）`,v:0,dis:true,s:B.d(l),cls:'bOn'}:{t:`${B.n}　Lv${l}→${l+1}　${B.c[l]}G`,v:k,s:B.d(l+1),dis:p.gold<B.c[l],cls:l?'bOn':''}});
+    opts.push({t:`100Gで投資（価値 +${Math.round(130*monoX(t))}）`,v:100,dis:p.gold<100,cls:'sub'},{t:`300Gで投資（価値 +${Math.round(420*monoX(t))}）`,v:300,dis:p.gold<300,cls:'sub'},{t:'町を出る',v:null,main:true});
     mCls='kingT';
-    const v=await ask(`${t.n}を発展させる`,`<div class="tBox"><svg viewBox="-16 -18 32 24" class="tPrev">${townArt(TOWN_DEF[NODES[t.node].town][3])}${bldArt(t)}</svg><p>町レベル <b>★${tLv(t)}</b>　価値 <b>${t.val}G</b>　所持金 <b>${p.gold}G</b><br><small>建物を建てると町の価値も上がる。毎日、価値の${Math.round((bankRate(p)+bl(t,'bank')*.01)*1000)/10}%が金庫にたまるよ。</small></p></div>`,opts);
+    const v=await ask(`${t.n}を発展させる`,`<div class="tBox"><svg viewBox="-16 -18 32 24" class="tPrev">${townArt(TOWN_DEF[NODES[t.node].town][3])}${bldArt(t)}</svg><p>町レベル <b>★${tLv(t)}</b>　価値 <b>${t.val}G</b>　所持金 <b>${p.gold}G</b><br><small>${monoTxt(t)}建物を建てると町の価値と${esc(REG[tReg(t)]?.n||'')}の株価が上がる。毎日、価値の${Math.round((bankRate(p)+bl(t,'bank')*.01)*1000)/10}%が金庫にたまるよ。</small></p></div>`,opts);
     if(!v)return;
-    if(v===100||v===300){p.gold-=v;t.val+=v===100?130:420;floatText(NODES[t.node].x,NODES[t.node].y-6,`価値${t.val}G`,'#F59E0B');sfx('coin');render();noPin=true;keepScroll=lastScroll;continue}
+    if(v===100||v===300){const p0=stkPrice(tReg(t));p.gold-=v;t.val+=Math.round((v===100?130:420)*monoX(t));floatText(NODES[t.node].x,NODES[t.node].y-6,`価値${t.val}G`,'#F59E0B');stkUpFx(t,p0);sfx('coin');render();noPin=true;keepScroll=lastScroll;continue}
     await build(p,t,v);noPin=true;keepScroll=lastScroll;
   }
 }
 async function build(p,t,k){
-  const l=bl(t,k),c=BLD[k].c[l];p.gold-=c;t.b=t.b||{};t.b[k]=l+1;t.val+=Math.round(c*.6);
+  const l=bl(t,k),c=BLD[k].c[l],p0=stkPrice(tReg(t));p.gold-=c;t.b=t.b||{};t.b[k]=l+1;t.val+=Math.round(c*.6*monoX(t));stkUpFx(t,p0);
   const n=NODES[t.node];dust(n.x,n.y);floatText(n.x,n.y-9,`${BLD[k].n} Lv${l+1}！`,'#FFE082');sfx('clang');renderNodes();render();
   log(`${p.name}が${t.n}に${BLD[k].n}（Lv${l+1}）を建てた`);
   if(p.human){if(!TEST){await buildFx(t,k,l+1)}}else{toast(`${p.name}が${t.n}に${BLD[k].n}を建てた！`);await sleep(TEST?0:fast?250:800)}
@@ -3692,7 +3710,73 @@ drawBg();
 window.claude?.hot?.snapshot?.(()=>S&&!S.over?S:{});
 const boot=d=>{if(d&&d.players&&!d.over){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}if(!TEST)title()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
+
+// ===== 株：エリアごとの株価 =====
+const tReg=t=>NODES[t.node].reg;
+const regTowns=r=>S.towns.filter(t=>tReg(t)===r);
+function stkRegs(){if(!S.stkR){const o=[];for(const t of S.towns){const r=tReg(t);if(REG[r]&&!o.includes(r))o.push(r)}S.stkR=o}return S.stkR}
+function stkInit(){S.stk=S.stk||{};for(const r of stkRegs())if(!S.stk[r])S.stk[r]={m:1,h:[]};return S.stk}
+const regOwn=(id,r)=>id===null||id===undefined?0:regTowns(r).filter(t=>t.owner===id).length;
+const monoK=t=>t.owner===null?0:regOwn(t.owner,tReg(t));
+const monoX=t=>1+Math.min(.45,.15*Math.max(0,monoK(t)-1));
+const bCap=t=>{const k=monoK(t),n=regTowns(tReg(t)).length;return Math.min(5,3+(k>=3?1:0)+(n>=2&&k===n?1:0))};
+function monoTxt(t){const k=monoK(t),n=regTowns(tReg(t)).length;return `<b>${esc(REG[tReg(t)]?.n||'')}の町 ${k}/${n}つ所持</b>：発展ボーナス+${Math.round((monoX(t)-1)*100)}%・建物は最大Lv${bCap(t)}${bCap(t)<5?`（${k<3?'3つ以上でLv4':'エリア独占でLv5'}）`:''}<br>`}
+Object.values(BLD).forEach(B=>{B.c.push(B.c[2]*2,Math.round(B.c[2]*3.5))});
+function stkBase(r){
+  const ts=regTowns(r);if(!ts.length)return 10;
+  const avg=ts.reduce((a,t)=>a+t.val,0)/ts.length,L=ts.reduce((a,t)=>a+tLv(t),0);
+  const own={};ts.forEach(t=>{if(t.owner!==null)own[t.owner]=(own[t.owner]||0)+1});const k=Math.max(0,...Object.values(own));
+  return avg/10*(1+L*.05)*(1+.15*Math.max(0,k-1));
+}
+function stkPrice(r){stkInit();return Math.max(3,Math.round(stkBase(r)*S.stk[r].m))}
+function stkWorth(p){if(!p.stk||!S)return 0;let v=0;for(const [r,n] of Object.entries(p.stk))if(n>0)v+=n*stkPrice(r);return Math.round(v)}
+const stkCap=r=>Math.max(800,regTowns(r).reduce((a,t)=>a+t.val,0)*5);
+function stkTrade(p,r,n){
+  stkInit();const st=S.stk[r],pr0=stkPrice(r);p.stk=p.stk||{};
+  if(n>0){const imp=n*pr0/stkCap(r);const avg=Math.round(pr0*(1+imp/2));const cost=avg*n;if(cost>p.gold)return 0;p.gold-=cost;p.stk[r]=(p.stk[r]||0)+n;st.m=clamp(st.m*(1+imp),.5,2.2);log(`${p.name}が${REG[r].n}の株を${n}株買った（${cost}G）`);return cost}
+  n=Math.min(-n,p.stk[r]||0);if(!n)return 0;const imp=n*pr0/stkCap(r);const g=Math.round(pr0*(1-Math.min(.45,imp/2)))*n;p.gold+=g;p.stk[r]-=n;if(!p.stk[r])delete p.stk[r];st.m=clamp(st.m*(1-Math.min(.45,imp)),.5,2.2);log(`${p.name}が${REG[r].n}の株を${n}株売った（${g}G）`);return g;
+}
+function stkUpFx(t,p0){const r=tReg(t),p1=stkPrice(r);if(p1>p0){const n=NODES[t.node];setTimeout(()=>floatText(n.x,n.y-14,`📈${REG[r].n}株 ${p0}→${p1}G`,'#16a34a'),500)}}
+function spark(h,w=86,hh=26){if(h.length<2)h=[h[0]||1,h[0]||1];const mn=Math.min(...h),mx=Math.max(...h),d=mx-mn||1;const pts=h.map((v,i)=>`${(i/(h.length-1)*w).toFixed(1)},${(hh-3-(v-mn)/d*(hh-6)).toFixed(1)}`).join(' ');const up=h[h.length-1]>=h[0];return `<svg class="spk" viewBox="0 0 ${w} ${hh}"><polyline points="${pts}" fill="none" stroke="${up?'#16a34a':'#dc2626'}" stroke-width="2" stroke-linejoin="round"/><circle cx="${w}" cy="${pts.split(' ').pop().split(',')[1]}" r="2.4" fill="${up?'#16a34a':'#dc2626'}"/></svg>`}
+let stkSel=null;
+function stkRender(p){
+  stkInit();const box=$('stkBox');
+  const rows=stkRegs().map(r=>{
+    const st=S.stk[r],pr=stkPrice(r),prev=st.h.length?st.h[st.h.length-1]:pr,d=pr-prev,my=(p.stk||{})[r]||0;
+    const ts=regTowns(r),dots=ts.map(t=>`<i style="background:${t.owner===null?'#d6d3d1':PB(t.owner).col}" title="${esc(t.n)}"></i>`).join('');
+    const holders=S.players.filter(o=>(o.stk||{})[r]>0).map(o=>`<b style="color:${o.col}">${esc(o.name)}${o.stk[r]}</b>`).join(' ');
+    const b10=Math.round(pr*(1+10*pr/stkCap(r)/2))*10;
+    return `<div class="stkR${my?' mine':''}"><div class="stkN"><span class="sw" style="background:${REG[r].g}"></span><b>${esc(REG[r].n)}</b><span class="dots">${dots}</span><small>${holders||'まだ誰も持っていない'}</small></div>${spark(st.h.slice(-14).concat([pr]))}<div class="stkP"><b>${pr}G</b><small class="${d>0?'up':d<0?'dn':''}">${d>0?'▲':d<0?'▼':'±'}${Math.abs(d)}</small></div><div class="stkMy">${my?`${my}株<br><small>${my*pr}G</small>`:'<small>0株</small>'}</div><div class="stkA"><button data-r="${r}" data-n="10"${p.gold<b10?' disabled':''}>10株買う</button><button data-r="${r}" data-n="max"${p.gold<b10?' disabled':''}>半分で買う</button><button data-r="${r}" data-n="-10"${my<10?' disabled':''}>10株売る</button><button data-r="${r}" data-n="-all"${!my?' disabled':''}>全部売る</button></div></div>`}).join('');
+  box.innerHTML=`<h2>📈 ドタバタ株式市場</h2><p class="stkInfo">所持金 <b>${p.gold}G</b>・株の価値 <b>${stkWorth(p)}G</b>　<small>町を発展させるとエリアの株価が上がる／同じエリアの町を多く持つほど大きく伸びる／毎週末に株の価値の3%が配当／いつでも売り買いOK</small></p><div class="stkL">${rows}</div><button id="stkX" class="main">とじる</button>`;
+  box.querySelectorAll('.stkA button').forEach(b=>b.onclick=()=>{const r=b.dataset.r,n=b.dataset.n,sc=box.querySelector('.stkL').scrollTop;let q;
+    if(n==='max'){const pr=stkPrice(r);q=Math.max(1,Math.floor(p.gold/2/pr/(1+.5*p.gold/2/stkCap(r))));q=Math.max(10,Math.floor(q/10)*10)}else if(n==='-all')q=-(p.stk[r]||0);else q=+n;
+    const g=stkTrade(p,r,q);if(g){sfx('coin');toast(q>0?`${REG[r].n}株を${q}株 買った（-${g}G）`:`${REG[r].n}株を${-q}株 売った（+${g}G）`)}render();stkRender(p);box.querySelector('.stkL').scrollTop=sc});
+  $('stkX').onclick=()=>stkClose();
+}
+let stkRes=null;
+function stockMenu(p){if(!p||$('stkM').classList.contains('show'))return Promise.resolve();$('stkM').classList.add('show');stkHold=new Promise(r=>stkRes=r);stkRender(p);return stkHold}
+function stkClose(){$('stkM').classList.remove('show');const r=stkRes;stkRes=null;stkHold=null;if(r)r()}
+$('stkB').onclick=()=>{if(!S||!S.players)return;const me=S.players.find(p=>p.human);if(me)stockMenu(me)};
+function cpuStock(p){
+  stkInit();p.stk=p.stk||{};
+  for(const [r,n] of Object.entries(p.stk)){const st=S.stk[r],pr=stkPrice(r),h=st.h,old=h.length>3?h[h.length-4]:pr;if(p.gold<120||pr<old*.85&&R()<.5||pr>old*1.35&&R()<.4){const g=stkTrade(p,r,-n);if(g){toast(`${p.name}が${REG[r].n}株を${n}株 売った`)}}}
+  const want={gametsui:.75,collector:.2,nonbiri:.15,akutou:.3,seigi:.3,ijiwaru:.45,sentou:.2}[p.pers]??.35;if(p.gold<350||R()>want)return;
+  const sc=r=>regOwn(p.id,r)*3+(S.stk[r].h.length>2?(stkPrice(r)/(S.stk[r].h[S.stk[r].h.length-3]||1)-1)*10:0)+R();
+  const bud=(p.gold-200)*(.25+R()*.2),ok=stkRegs().filter(r=>stkPrice(r)*10<=bud);if(!ok.length)return;
+  const r=ok.reduce((a,b)=>sc(a)>=sc(b)?a:b),pr=stkPrice(r);
+  let q=Math.floor(bud/pr/10)*10;if(q<10)return;
+  const g=stkTrade(p,r,q);if(g){toast(`${p.name}が${REG[r].n}株を${q}株 買った！`);render()}
+}
+const _endDay=endDay;
+endDay=async function(){
+  stkInit();
+  if(S.day%7===0){for(const p of S.players){const v=stkWorth(p);if(v>0){const g=Math.round(v*.03);p.gold+=g;log(`${p.name}に株の配当${g}G`)}}}
+  for(const r of stkRegs()){const st=S.stk[r];st.h.push(stkPrice(r));if(st.h.length>30)st.h.shift();st.m=1+(st.m-1)*.88+(R()-.5)*.04}
+  return _endDay();
+};
+const _cpuMagic=cpuMagic;
+cpuMagic=async function(p){try{cpuStock(p)}catch(e){console.error(e)}return _cpuMagic(p)};
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
 }
 </script>
 </body>
