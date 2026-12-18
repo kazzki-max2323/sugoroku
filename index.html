@@ -40,7 +40,29 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #robM{font-size:20px;font-weight:900;text-align:center}
 .robT{background:#1e293b!important;color:#fff}
 .pc .tag.wt{background:#b91c1c}
-.gearCur{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;background:#fff8ec;border:2px solid #e7dcc6;border-radius:10px;padding:6px 8px}
+#mBtns button.eqOn{background:#d1fae5;border-color:#047857;position:relative}#mBtns button.eqOn::after{content:"装備中";position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#047857;color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px}#mBtns button.eqBag{background:#f1f5f9}
+
+#mBox.noPin{animation:none}
+#buyFx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#0006,#000a);animation:bfIn .18s ease-out;cursor:pointer}#buyFx.out{opacity:0;transition:opacity .18s}
+@keyframes bfIn{from{opacity:0}}
+.bfBox{position:relative;width:300px;display:flex;flex-direction:column;align-items:center;color:#fff;text-align:center}
+.bfRays{position:absolute;top:-40px;width:300px;height:300px;border-radius:50%;background:repeating-conic-gradient(#FFE08266 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:bfSpin 4s linear infinite,bfPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bfSpin{to{transform:rotate(360deg)}}
+.bfArt{position:relative;width:150px;height:150px;filter:drop-shadow(0 6px 0 #0005);animation:bfDrop .55s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes bfDrop{0%{transform:translateY(-140px) scale(.3) rotate(-40deg);opacity:0}60%{transform:translateY(8px) scale(1.12,.9)}100%{transform:none}}
+@keyframes bfPop{from{transform:scale(0)}}
+.bfName{position:relative;font-size:24px;font-weight:900;margin-top:6px;text-shadow:0 2px 0 #3A2628,0 0 12px #F59E0B;animation:bfUp .35s .25s both}
+.bfSub{position:relative;font-size:15px;margin-top:2px;background:#3A2628cc;border-radius:10px;padding:2px 10px;animation:bfUp .35s .4s both}.bfSub b{color:#6ee7b7;font-size:18px}
+.bfPrice{position:absolute;right:-6px;top:30px;font-size:22px;font-weight:900;color:#FFD54F;text-shadow:0 2px 0 #3A2628;animation:bfPrice 1s .2s both}
+@keyframes bfPrice{0%{opacity:0;transform:translateY(10px)}30%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes bfUp{from{opacity:0;transform:translateY(12px)}}
+.bfStamp{position:absolute;left:-10px;top:8px;font-size:22px;font-weight:900;color:#E11D48;border:4px solid #E11D48;border-radius:12px;padding:2px 10px;background:#fff;transform:rotate(-14deg);animation:bfStamp .3s .7s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes bfStamp{from{transform:rotate(-14deg) scale(2.6);opacity:0}}
+.bfCoin{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c2,#FFD54F 45%,#e0a100);border:2px solid #8a5a00;animation:bfCoin .8s ease-out both}
+@keyframes bfCoin{0%{transform:translate(0,0) scale(.4)}50%{transform:translate(var(--dx),var(--dy)) scale(1) rotateY(360deg)}100%{transform:translate(calc(var(--dx)*1.2),calc(var(--dy) + 160px)) rotateY(720deg);opacity:0}}
+.bfSpk{position:fixed;left:50%;top:44%;width:6px;height:22px;margin:-11px -3px;border-radius:3px;background:#FFE082;transform:rotate(var(--a)) translateY(-70px);animation:bfSpk .6s .3s ease-out both}
+@keyframes bfSpk{from{transform:rotate(var(--a)) translateY(-30px) scaleY(.2);opacity:1}to{transform:rotate(var(--a)) translateY(-150px) scaleY(1);opacity:0}}
+.gearCur b{color:#047857}.gearCur{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;background:#fff8ec;border:2px solid #e7dcc6;border-radius:10px;padding:6px 8px}
 .prs{display:inline-block;color:#fff;font-size:10px;line-height:1.5;border-radius:6px;padding:0 5px;margin-left:4px;font-weight:800;vertical-align:1px}.prsL{color:#7c3aed;font-weight:800}
 .rivR{display:flex;gap:10px;align-items:center;background:#fff8ec;border:2px solid #e7dcc6;border-radius:12px;padding:4px 8px;margin:4px 0;font-size:13px;line-height:1.35}.rivR>svg{width:56px;height:56px;flex:none}.rivR i{color:#7c6f5f;font-size:12px}
 .trI{width:100%;height:100%;display:block}.trI .trSh{animation:trTw 1.6s ease-in-out infinite;transform-origin:16px 16px}@keyframes trTw{50%{opacity:.2}}
@@ -1436,12 +1458,13 @@ async function banner(p){
 
 // ===== ダイアログ =====
 let mCls='';
-function openModal(title,body){$('mT').textContent=title;$('mT').className=mCls;mCls='';$('mBox').className='';$('mB').innerHTML=body;$('mBtns').innerHTML='';$('modal').classList.add('show')}
+let noPin=false,keepScroll=null,lastScroll=0;
+function openModal(title,body){$('mT').textContent=title;$('mT').className=mCls;mCls='';$('mBox').className=noPin?'noPin':'';noPin=false;if(keepScroll!==null){const y=keepScroll;keepScroll=null;requestAnimationFrame(()=>{$('mBox').scrollTop=y})}$('mB').innerHTML=body;$('mBtns').innerHTML='';$('modal').classList.add('show')}
 function closeModal(){$('modal').classList.remove('show')}
 function choose(opts,box=$('mBtns')){
   return new Promise(res=>{
     box.innerHTML=opts.map((o,i)=>`<button data-i="${i}"${o.dis?' disabled':''} class="${opts.length===1||o.main?'main':''} ${o.cls||''}">${o.html||esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('');
-    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.innerHTML='';res(opts[+b.dataset.i].v)});
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(box.id==='mBtns')lastScroll=$('mBox').scrollTop;box.innerHTML='';res(opts[+b.dataset.i].v)});
     if(!TEST)box.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   });
 }
@@ -2278,10 +2301,10 @@ async function sellGoods(p){
   while(true){
     const opts=[];
     p.items.forEach((k,i)=>opts.push({t:`${ITEMS[k].n}　→ ${Math.round(ITEMS[k].p/2)}G`,v:{k,i},s:'アイテム'}));
-    for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`})}
-    if(p.am)opts.push({t:`${AMAG[p.am].n}　→ ${Math.round(AMAG[p.am].p/2)}G`,v:{am:1},s:'攻撃魔法（売ると使えなくなる）'});
-    if(p.dm)opts.push({t:`${DMAG[p.dm].n}　→ ${Math.round(DMAG[p.dm].p/2)}G`,v:{dm:1},s:'防御魔法（売ると使えなくなる）'});
-    (p.bag||[]).forEach((b,i)=>opts.push({t:`${bagName(b)}　→ ${bagPrice(b)}G`,v:{bag:i+1},s:`装備袋の${bagSlot(b)}`}));
+    for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`,cls:'eqOn'})}
+    if(p.am)opts.push({t:`${AMAG[p.am].n}　→ ${Math.round(AMAG[p.am].p/2)}G`,v:{am:1},s:'装備中の攻撃魔法（売ると使えなくなる）',cls:'eqOn'});
+    if(p.dm)opts.push({t:`${DMAG[p.dm].n}　→ ${Math.round(DMAG[p.dm].p/2)}G`,v:{dm:1},s:'装備中の防御魔法（売ると使えなくなる）',cls:'eqOn'});
+    (p.bag||[]).forEach((b,i)=>opts.push({t:`${bagName(b)}　→ ${bagPrice(b)}G`,v:{bag:i+1},s:`装備袋の${bagSlot(b)}（装備していない）`,cls:'eqBag'}));
     opts.push({t:'売るのをやめる',v:null,main:true});
     const v=await ask('持ち物を売る',`<p>所持金 <b>${p.gold}G</b><br><small>買った値段の半分で買い取るよ。</small></p>`,opts);
     if(!v)return;
@@ -2372,12 +2395,13 @@ async function shop2(p){
     if(!v)break;
     if(v.act==='sell'){await sellGoods(p);continue}
     if(v.act==='rob'){await robShop(p,kind,t);break}
-    const g=v.g;p.gold-=v.c;
+    const g=v.g,sy=lastScroll,before=g.eq?STATF[EQUIP[g.eq].k](p):0;p.gold-=v.c;
     if(g.k){p.items.push(g.k);log(`${p.name}は${g.n}を買った`)}
     else if(g.am){equipNew(p,{am:g.am});log(`${p.name}は${g.n}を覚えた`);sfx('magic')}
     else if(g.dm){equipNew(p,{dm:g.dm});log(`${p.name}は${g.n}を覚えた`);sfx('mshield')}
     else{equipNew(p,{s:g.eq,i:g.i});log(`${p.name}は${g.n}を装備した`);sfx('clang')}
     render();
+    await buyFx(p,g,v.c,before);noPin=true;keepScroll=sy;
   }
 }
 function shopSign(kind,t=0){
@@ -3292,6 +3316,33 @@ async function gearMenu(p){
 function cpuGear(p){
   if(!p.bag||!p.bag.length)return;
   for(let j=p.bag.length-1;j>=0;j--){const b=p.bag[j],c=curOf(p,b);if(!c||bagPow(b)>bagPow(c)){p.bag.splice(j,1);wear(p,b);if(c)p.bag.push(c)}}
+}
+
+// ===== お買い物の演出 =====
+function goodsArt(g){
+  const L=`stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+  if(g.eq==='W')return `<g ${L}><path d="M18 46L44 14l6 0 0 6-32 26z" fill="#e5eef5"/><path d="M22 42l22-24" stroke="#fff" stroke-width="1.6"/><path d="M12 40l12 12" stroke-width="5"/><path d="M12 40l12 12" stroke="#F59E0B" stroke-width="2.6"/><path d="M16 48l-6 6" stroke-width="5"/><path d="M16 48l-6 6" stroke="#8b5a2b" stroke-width="2.6"/></g>`;
+  if(g.eq==='S')return `<g ${L}><path d="M32 8l20 6v14q0 18-20 28Q12 46 12 28V14z" fill="#60a5fa"/><path d="M32 14l14 4v10q0 12-14 20z" fill="#bfdbfe" stroke="none"/><path d="M32 18v30M20 28h24" stroke="#F59E0B" stroke-width="3"/></g>`;
+  if(g.eq==='A')return `<g ${L}><path d="M20 10l12 6 12-6 10 8-6 10v26H16V28l-6-10z" fill="#94a3b8"/><path d="M24 30h16M24 38h16M24 46h16" stroke="#e2e8f0" stroke-width="2"/><path d="M26 14l6 6 6-6" fill="none" stroke="#F59E0B" stroke-width="2"/></g>`;
+  if(g.eq==='M')return `<g ${L}><path d="M22 56l16-36" stroke-width="5"/><path d="M22 56l16-36" stroke="#8b5a2b" stroke-width="2.8"/><circle cx="41" cy="14" r="8" fill="#c084fc"/><circle cx="38.5" cy="11.5" r="2.4" fill="#fff" stroke="none"/><path d="M50 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#FFE082" stroke-width="1.2"/></g>`;
+  if(g.eq==='R')return `<g ${L}><circle cx="32" cy="38" r="15" fill="none" stroke-width="9"/><circle cx="32" cy="38" r="15" fill="none" stroke="#FFD54F" stroke-width="5"/><path d="M24 20l8-10 8 10-8 6z" fill="#34d399"/></g>`;
+  if(g.am)return `<g ${L}><circle cx="32" cy="32" r="18" fill="${AMAG[g.am].c}"/><path d="M32 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" stroke-width="1.6"/></g>`;
+  if(g.dm)return `<g ${L}><circle cx="32" cy="32" r="20" fill="#7dd3fc" fill-opacity=".55"/><path d="M32 16l12 4v9q0 11-12 17-12-6-12-17v-9z" fill="#e0f2fe"/><ellipse cx="25" cy="22" rx="5" ry="3" fill="#fff" stroke="none" transform="rotate(-30 25 22)"/></g>`;
+  const it=ITEMS[g.k]||{};
+  if(it.fm||it.tg)return `<g ${L}><path d="M16 12h32v40H16z" fill="#fef9c3"/><path d="M16 12q-6 0-6 6h6M48 52q6 0 6-6h-6" fill="#fde68a"/><circle cx="32" cy="32" r="10" fill="none" stroke="#a3e635" stroke-width="3"/><path d="M32 22v20M22 32h20" stroke="#65a30d" stroke-width="2"/></g>`;
+  return `<g ${L}><path d="M24 10h16v8l8 10v20q0 8-8 8H24q-8 0-8-8V28l8-10z" fill="#f87171"/><path d="M22 10h20" stroke-width="4"/><path d="M20 34h24v10q0 6-6 6H26q-6 0-6-6z" fill="#fecaca" stroke="none"/><path d="M27 28v12M21 34h12" stroke="#fff" stroke-width="3"/></g>`;
+}
+async function buyFx(p,g,cost,before){
+  if(TEST)return;
+  const sub=g.eq?`${STN[EQUIP[g.eq].k]} ${before} ⇒ <b>${STATF[EQUIP[g.eq].k](p)}</b>`:g.am?'攻撃魔法を覚えた！':g.dm?'防御魔法を覚えた！':`持ち物 ${p.items.length}/6`;
+  const d=document.createElement('div');d.id='buyFx';
+  d.innerHTML=`<div class="bfBox"><div class="bfRays"></div><svg class="bfArt" viewBox="0 0 64 64">${goodsArt(g)}</svg><div class="bfName">${esc(g.n)}</div><div class="bfSub">${sub}</div><div class="bfPrice">-${cost}G</div><div class="bfStamp">まいどあり！</div></div>`;
+  document.body.appendChild(d);sfx('coin');
+  for(let i=0;i<Math.min(10,3+Math.floor(cost/80));i++){const c=document.createElement('i');c.className='bfCoin';c.style.setProperty('--dx',(R()*240-120)+'px');c.style.setProperty('--dy',(-60-R()*90)+'px');c.style.animationDelay=(i*40)+'ms';d.appendChild(c)}
+  for(let i=0;i<12;i++){const c=document.createElement('i');c.className='bfSpk';c.style.setProperty('--a',(i*30)+'deg');d.appendChild(c)}
+  setTimeout(()=>sfx(g.am?'magic':g.dm?'mshield':g.eq?'clang':'heal'),380);setTimeout(()=>sfx('flip'),760);
+  await new Promise(r=>{const t=setTimeout(r,1500);d.onclick=()=>{clearTimeout(t);r()}});
+  d.classList.add('out');await sleep(180);d.remove();
 }
 function evilMarks(){
   let h='';if(!S)return h;
