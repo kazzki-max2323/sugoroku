@@ -64,6 +64,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bfSpk{position:fixed;left:50%;top:44%;width:6px;height:22px;margin:-11px -3px;border-radius:3px;background:#FFE082;transform:rotate(var(--a)) translateY(-70px);animation:bfSpk .6s .3s ease-out both}
 @keyframes bfSpk{from{transform:rotate(var(--a)) translateY(-30px) scaleY(.2);opacity:1}to{transform:rotate(var(--a)) translateY(-150px) scaleY(1);opacity:0}}
 .gearCur b{color:#047857}.gearCur{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;background:#fff8ec;border:2px solid #e7dcc6;border-radius:10px;padding:6px 8px}
+.bankL{display:block;font-style:normal;font-size:.85em;color:#b45309;background:#fff7d6;border-radius:6px;padding:0 4px;margin-top:1px}
 .prs{display:inline-block;color:#fff;font-size:10px;line-height:1.5;border-radius:6px;padding:0 5px;margin-left:4px;font-weight:800;vertical-align:1px}.prsL{color:#7c3aed;font-weight:800}
 .rivR{display:flex;gap:10px;align-items:center;background:#fff8ec;border:2px solid #e7dcc6;border-radius:12px;padding:4px 8px;margin:4px 0;font-size:13px;line-height:1.35}.rivR>svg{width:56px;height:56px;flex:none}.rivR i{color:#7c6f5f;font-size:12px}
 .trI{width:100%;height:100%;display:block}.trI .trSh{animation:trTw 1.6s ease-in-out infinite;transform-origin:16px 16px}@keyframes trTw{50%{opacity:.2}}
@@ -728,7 +729,7 @@ const CLASSES={
   'お天気博士':{hp:34,at:5,df:6,mg:13,sp:5,adv:['魔法使い','行商人'],d:'魔法が強い・魔法屋20%引き',sk:'ドカ雨カミナリ',sd:'魔力×1.8の雷。相手がしびれたらもう1回攻撃'},
   '影の怪盗':{hp:34,at:9,df:6,mg:6,sp:12,adv:['盗賊','魔法使い'],d:'素早さ最強・必ず逃げられる',sk:'ポッケの掃除屋',sd:'攻撃しながら相手のアイテムを1つ奪う'},
   'モグモグ料理人':{hp:33,at:6,df:5,mg:5,sp:5,d:'回復アイテムの効き目1.5倍・勝つとお弁当でHP回復',sk:'ジュージュー・フランベ',sd:'炎のフライパン（攻撃1.4倍）＋おいしい匂いでHP25%回復'},
-  'トントン大工':{hp:36,at:8,df:6,mg:2,sp:3,d:'自分の町の税収1.3倍',sk:'ガツンとリフォーム',sd:'木槌で1.5倍の一撃＋お駄賃50G'},
+  'トントン大工':{hp:36,at:8,df:6,mg:2,sp:3,d:'自分の町の金庫にたまるお金1.3倍',sk:'ガツンとリフォーム',sd:'木槌で1.5倍の一撃＋お駄賃50G'},
   'ピロロン吟遊詩人':{hp:30,at:5,df:4,mg:7,sp:6,d:'歌で人気者・魔物からもらうお金1.2倍',sk:'ララバイ子守歌',sd:'魔法1.1倍の歌で相手はうとうと、もう1回攻撃できる'},
   'ワンワン猛獣使い':{hp:34,at:8,df:5,mg:3,sp:6,d:'相棒ワンコがときどき追撃してくれる',sk:'ガブッと突撃',sd:'自分の一撃（1.2倍）＋ワンコのかみつき'},
   'ドスコイ力士':{hp:42,at:9,df:7,mg:1,sp:2,d:'体が大きくタフ・防御するとダメージを大きくカット',sk:'ドスコイ張り手',sd:'防御もカウンターも押し出す1.7倍の張り手'},
@@ -736,7 +737,7 @@ const CLASSES={
   'ムキムキ・シェフ':{hp:48,at:12,df:7,mg:4,sp:4,adv:['戦士','モグモグ料理人'],d:'力持ち・回復アイテム1.5倍・勝つとお弁当',sk:'ドカンと満漢全席',sd:'1.4倍の一撃で相手は満腹で動けず、もう1回攻撃＋HP15%回復'},
   'カラクリ博士':{hp:36,at:7,df:7,mg:12,sp:4,adv:['魔法使い','トントン大工'],d:'魔法とメカの二刀流・魔法屋10%引き',sk:'ウィーン・ガシャン！ロボ召喚',sd:'魔法1.2倍＋段ボールロボのパンチが同時にヒット'},
   'チョキチョキ美容師':{hp:34,at:8,df:5,mg:7,sp:10,adv:['盗賊','モグモグ料理人'],d:'素早い・相手をショボショボにする',sk:'シャキーンと大変身',sd:'攻撃しながら髪型をイメチェン！相手は3ターン攻撃と魔力3割ダウン'},
-  'ド派手・不動産王':{hp:40,at:9,df:8,mg:6,sp:5,adv:['行商人','トントン大工'],d:'自分の町の税収2倍・買い物10%引き',sk:'チャリーン！地上げフィーバー',sd:'攻撃しながら相手のお金を15%取り立てる'},
+  'ド派手・不動産王':{hp:40,at:9,df:8,mg:6,sp:5,adv:['行商人','トントン大工'],d:'自分の町の金庫にたまるお金2倍・買い物10%引き',sk:'チャリーン！地上げフィーバー',sd:'攻撃しながら相手のお金を15%取り立てる'},
   '王国の大スター':{hp:40,at:10,df:7,mg:7,sp:8,adv:['戦士','盗賊'],d:'バランス型・くじ運が良い',sk:'アンコール乱舞',sd:'2回連続攻撃してHPも少し回復'}
 };
 const BASE_CLS=Object.keys(CLASSES).filter(k=>!CLASSES[k].adv);
@@ -814,7 +815,7 @@ const DK=p=>p.dark>0?DFORM[p.dform||'demon'].mul+(p.dbonus||0):1,CU=p=>p.curse>0
 const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A'))*DK(p)),SPD=p=>p.sp+eqv(p,'R'),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
-const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val,0)+eqWorth(p)+trWorth(p));
+const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p));
 const power=c=>(c.at+c.df+c.mg*.6+c.maxHp/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
@@ -1110,7 +1111,7 @@ function renderNodes(){
       h+=`<g transform="translate(${n.x} ${n.y})"><ellipse cy="1.4" rx="6.4" ry="3.6" fill="${own?shade(own,-.35):'#5b4a6e'}" stroke="${INK}" stroke-width=".5"/><ellipse rx="6.4" ry="3.6" fill="${own||'#b8a9c9'}" stroke="${INK}" stroke-width=".5"/><ellipse rx="4.8" ry="2.5" fill="#fff" opacity=".35"/></g>`;
       const flag=own?`<g class="${n.id===justTown?'rise':''}"><line x1="7" y1="3" x2="7" y2="-9" stroke="${INK}" stroke-width=".5"/><path class="flag" d="M7.2-9h5l-1.3 1.6 1.3 1.6h-5z" fill="${own}" stroke="${INK}" stroke-width=".4"/></g>`
         :`<g class="peek"><circle cx="8" cy="0" r="2.6" fill="#7c3aed" stroke="${INK}" stroke-width=".5"/><path d="M6-2.2l-.5-2 1.5 1.1M10-2.2l.5-2-1.5 1.1" fill="#7c3aed" stroke="${INK}" stroke-width=".4"/><circle cx="7.2" cy="-.3" r=".55" fill="#fff"/><circle cx="8.8" cy="-.3" r=".55" fill="#fff"/></g>`;
-      sv+=sp(n.x,n.y+1,[-13,-15,26,20],`<g class="bld${n.id===justTown?' cap':''}">${townArt(TOWN_DEF[n.town][3])}</g>${flag}`,{s:.62,lbl:t?`<span class="lbl">${esc(t.n)}</span>`:''});
+      sv+=sp(n.x,n.y+1,[-13,-15,26,20],`<g class="bld${n.id===justTown?' cap':''}">${townArt(TOWN_DEF[n.town][3])}</g>${flag}`,{s:.62,lbl:t?`<span class="lbl">${esc(t.n)}${t.bank>0?`<em class="bankL">💰${t.bank}G</em>`:''}</span>`:''});
     }else h+=tileSvg(n);
     if(!HL.has(n.id))h+=`<circle class="nh" data-nid="${n.id}" cx="${n.x}" cy="${n.y}" r="${n.t==='town'||n.t==='castle'?7:5}" fill="#fff" fill-opacity=".01"/>`;
     if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="7" fill="#fff" fill-opacity=".01"/>`;
@@ -2018,9 +2019,10 @@ async function legendSpace(p,n){
 }
 async function townSpace(p,t){
   if(t.owner===p.id){
+    if(t.bank>0){const g=t.bank;t.bank=0;p.gold+=g;const N=NODES[t.node];floatText(N.x,N.y-8,`+${g}G`,'#F59E0B');coinBurst(t.node);sfx('coin');renderNodes();await note(p,`${t.n}の金庫`,`金庫にたまっていた<b>${g}G</b>を回収した！`)}
     let v;
     const opts=[{t:'100Gで投資（価値 +130）',v:100,dis:p.gold<100},{t:'300Gで投資（価値 +420）',v:300,dis:p.gold<300},{t:'何もしない',v:0}];
-    if(p.human)v=await ask(t.n,`<p>あなたの町だ。今の価値は <b>${t.val}G</b>。週末ごとに価値の10%が税収として入るよ。</p>`,opts);
+    if(p.human)v=await ask(t.n,`<p>あなたの町だ。今の価値は <b>${t.val}G</b>。毎日、価値の${Math.round(bankRate(p)*1000)/10}%が金庫にたまるよ（止まると回収）。</p>`,opts);
     else v=p.gold>700?300:p.gold>350?100:0;
     if(v){p.gold-=v;t.val+=v===100?130:420;floatText(NODES[t.node].x,NODES[t.node].y-6,`価値${t.val}G`,'#F59E0B');await note(p,t.n,`${v}G投資して、町の価値が${t.val}Gになった！`)}
     return;
@@ -2029,9 +2031,14 @@ async function townSpace(p,t){
   const rival=t.owner!==null?S.players[t.owner]:null;
   let go;
   const desc=rival?`<p>${esc(rival.name)}の町だ！ 守りの番人（Lv${L}）を倒せば奪い取れる。</p>`:`<p>魔物に占領された町だ。番人（Lv${L}）を倒せば自分の町になる！<br>価値 <b>${t.val}G</b></p>`;
-  if(p.human)go=await ask(t.n,desc,[{t:'戦う',v:1,s:`番人 Lv${L} HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},{t:'やめておく',v:0}]);
-  else go=pPower(p)*(.85+R()*.3)>power(m)*.85&&p.hp>p.maxHp*.5;
+  const bk=rival&&t.bank>0?t.bank:0,canSuri=bk&&hasEvil(p,'suri'),sc=suriBankChance(p);
+  if(p.human)go=await ask(t.n,desc+(bk?`<p>金庫には <b>${bk}G</b> たまっている！</p>`:''),[{t:'戦って町を奪う',v:1,s:`番人 Lv${L} HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},...(bk?[{t:`金庫をおそう（${bk}G）`,v:'bank',s:'番人に勝てば金庫のお金を全部いただき（町はそのまま）'}]:[]),...(canSuri?[{t:'金庫からスる',v:'suri',s:`成功率${Math.round(sc*100)}%・バトルなしで金庫の半分を抜き取る（失敗するとお尋ね者）`}]:[]),{t:'やめておく',v:0}]);
+  else{const ok=pPower(p)*(.85+R()*.3)>power(m)*.85&&p.hp>p.maxHp*.5;go=canSuri&&bk>150&&(!ok||R()<.5)?'suri':ok?(bk>t.val*.6&&R()<.5?'bank':1):0;if(p.pers==='seigi'&&go==='suri')go=ok?1:0}
   if(!go)return;
+  if(go==='suri'){p.evilD=S.day;const ok=R()<sc;await sneakFx(p,ok,'金庫どろぼうだーっ！');if(!ok){crime(p,150,`${t.n}の金庫からスろうとして失敗`);await note(p,'スリ失敗！',`見つかった！ 懸賞金${bounty(p)}G`,'bad');return}
+    const g=Math.round(t.bank*.5);t.bank-=g;p.gold+=g;p.thf=(p.thf||0)+1;crime(p,Math.round(g*.5)+80,`${t.n}の金庫からスった`);renderNodes();await note(p,'スった！',`${t.n}の金庫から${g}Gをこっそり抜き取った！`,'bad');
+    if(rival.human&&!p.human)await ask('金庫をスられた！',`<p>${esc(p.name)}に${esc(t.n)}の金庫から${g}Gスられた！</p>`,[{t:'ぐぬぬ',v:1}]);return}
+  if(go==='bank'){const r=await fightMonster(p,m,{title:`${t.n}の金庫番 ${m.name}！`});if(r!=='win')return;const g=t.bank;t.bank=0;p.gold+=g;coinBurst(t.node);renderNodes();await note(p,'金庫をおそった！',`${rival.name}の${t.n}の金庫から${g}Gを奪った！`);if(rival.human&&!p.human)await ask('金庫をおそわれた！',`<p>${esc(p.name)}に${esc(t.n)}の金庫の${g}Gを奪われた！</p>`,[{t:'ゆるさん！',v:1}]);return}
   const r=await fightMonster(p,m,{title:`${t.n}の番人が現れた！`});
   if(r==='win'){
     t.owner=p.id;justTown=t.node;render();captureFx(t.node,p.col);justTown=-1;
@@ -2611,7 +2618,7 @@ function cpuPick(p,paths){
       case 'unlucky':s+=-25+(p.gold<60?25:0);break;
       case 'warp':s+=10;break;
       case 'town':{const t=S.towns[n.town],g=power(monster(guardLv(t)));
-        if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=p.gold>400?14:2;else s+=pw>g*.9&&hr>.6?48+t.val/40:5;break}
+        if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=(p.gold>400?14:2)+(t.bank||0)/8;else s+=(pw>g*.9&&hr>.6?48+t.val/40:5)+(pw>g*.9&&hr>.6||hasEvil(p,'suri')?(t.bank||0)/10:0);break}
     }
     s+=persPick(p,n,id,hr);
     for(const o of S.players)if(o!==p&&o.node===id&&!o.ko&&pw>pPower(o)*1.05&&hr>.5)s+=25+assets(o)/200+(o.dark>0?40:0)+(o.wanted>0?30+bounty(o)/25:0);
@@ -2697,15 +2704,16 @@ async function takeTurn(p){
   await land(p);
 }
 async function endDay(){
+  for(const t of S.towns)if(t.owner!==null&&!t.graf){const o=S.players[t.owner];t.bank=Math.min(Math.round(t.val*2),(t.bank||0)+Math.round(t.val*bankRate(o)))}renderNodes();
   if(S.goal)for(const p of S.players)if(!p.goalHit&&assets(p)>=S.goal){p.goalHit=1;log(`${p.name}の資産が目標${S.goal}Gに届いた！ 城へ急げ！`);flash('#F59E0B');if(p.human)await note(p,'目標達成！',`資産が${S.goal}Gをこえた！ 王様の城に一番乗りすれば優勝だ！ 城を通りぬけるだけでもOK。`);else if(S.players.some(x=>x.human))await ask('ライバルが目標達成！',`<p>${esc(p.name)}の資産が${S.goal}Gをこえた！<br>先に城に帰られたら負け…じゃましよう！</p>`,[{t:'急がなきゃ',v:1}])}
   for(const p of S.players)if(p.eq&&p.eq.R>=0&&EQUIP.R.l[p.eq.R][0].startsWith('チャリンチャリン')){p.gold+=40;log(`${p.name}の黄金の指輪から40Gがチャリン`)}
   for(const p of S.players)if(p.neko>0)p.neko--;
   if(S.day%7===0){
     const lines=[];
-    for(const p of S.players){const g=Math.round(townsOf(p).reduce((s,t)=>s+(t.graf?0:t.val),0)*.1*(p.cls==='トントン大工'?1.3:p.cls==='ド派手・不動産王'?2:1));if(g){p.gold+=g;lines.push(`${p.name} +${g}G`)}}
+    for(const p of S.players){const g=townsOf(p).reduce((s,t)=>s+(t.bank||0),0);if(g)lines.push(`${p.name}の金庫 ${g}G`)}
     S.towns.forEach(t=>delete t.graf);
-    log(`週末の税収！ ${lines.join(' / ')||'町を持つ人はいない'}`);render();
-    if(S.players.some(p=>p.human))await rankDialog(`第${S.day/7}週 終了！`,`<p>町の税収：${esc(lines.join(' ／ ')||'まだ誰も町を持っていない')}</p>${S.quest&&!S.quest.done?`<p><small>今週の王様の依頼は、誰も達成できなかった…</small></p>`:''}`,'次の週へ');
+    log(`週末：町の金庫 ${lines.join(' / ')||'町を持つ人はいない'}`);render();
+    if(S.players.some(p=>p.human))await rankDialog(`第${S.day/7}週 終了！`,`<p>町の金庫（止まると回収できる）：${esc(lines.join(' ／ ')||'まだ誰も町を持っていない')}</p>${S.quest&&!S.quest.done?`<p><small>今週の王様の依頼は、誰も達成できなかった…</small></p>`:''}`,'次の週へ');
   }
   for(const p of S.players){if(p.lucky>0)p.lucky--;if(p.mask>0)p.mask--;if(p.wanted>0){p.wanted--;p.bnty=Math.round(bounty(p)*1.06);if(!p.wanted){p.bnty=0;log(`${p.name}のお尋ね者がとけた`)}}}
   for(const p of S.players)if(p.dark>0){p.dark--;if(!p.dark)await darkEnd(p,'1週間がたった')}
@@ -3190,7 +3198,7 @@ function evilOpts(p){
   const n=NODES[p.node],o=[],E=p.evils||{};
   const near=S.players.filter(x=>x!==p&&!x.ko&&nearIds(p.node,3).includes(x.node));
   if(E.suri&&near.length)o.push({t:'スリ',v:'suri',s:`3マス以内のライバルから所持金の15%をスる（${near.map(x=>x.name).join('・')}）`});
-  if(E.graffiti&&n.t==='town'&&S.towns[n.town].owner!==null&&S.towns[n.town].owner!==p.id)o.push({t:'町に落書き',v:'graffiti',s:'町の価値-15%、次の週末その町の税金が入らない'});
+  if(E.graffiti&&n.t==='town'&&S.towns[n.town].owner!==null&&S.towns[n.town].owner!==p.id)o.push({t:'町に落書き',v:'graffiti',s:'町の価値-15%、週末まで金庫にお金がたまらない'});
   if(E.fake&&n.t==='shop'&&!(S.fake&&S.fake[n.id]!==undefined))o.push({t:'にせ看板を立てる',v:'fake',s:'次にこの店に止まったライバルから「入場料」をだまし取る'});
   if(E.poison&&n.t==='spring'&&!(S.poison&&S.poison[n.id]!==undefined))o.push({t:'泉に毒を入れる',v:'poison',s:'次に止まったライバルはHP-35%＋呪い'});
   if(E.forge)o.push({t:'にせ金づくり',v:'forge',s:`${200+S.day*10}Gを作る（懸賞金+400）`});
@@ -3377,7 +3385,7 @@ async function buyFx(p,g,cost,before){
 const EVILS={
   rumor:{n:'悪いうわさ',p:150,d:'資産トップの町の価値を15%下げる'},
   pit:{n:'落とし穴ほり',p:200,d:'止まったライバルはHPとお金を落とす'},
-  graffiti:{n:'落書きスプレー',p:220,d:'ライバルの町の価値-15%、次の週末の税金をゼロに'},
+  graffiti:{n:'落書きスプレー',p:220,d:'ライバルの町の価値-15%、週末まで金庫にお金がたまらない'},
   smash:{n:'大暴れ',p:250,d:'ライバルの町の価値を25%下げる'},
   bribe:{n:'ワイロの渡し方',p:250,d:'お尋ね者のとき、お金で懸賞金を半分にする（悪さに数えない）'},
   bridge:{n:'橋こわし',p:300,d:'3日間その橋を通れなくする'},
@@ -3420,7 +3428,7 @@ async function doEvil2(p,v,n){
     const ok=R()<clamp(.55+thfLv(p)*.05+SPD(p)*.015,.3,.92);await sneakFx(p,ok,'あっ、スリだ！');
     if(!ok){crime(p,120,'スリに失敗した');await note(p,'スリ失敗！',`${o.name}に気づかれた！ 懸賞金${bounty(p)}G`,'bad');return}
     p.thf=(p.thf||0)+1;const g=Math.round(o.gold*.15);o.gold-=g;p.gold+=g;crime(p,g+120,`${o.name}の財布をスった`);await note(p,'スった！',`${o.name}の財布から${g}Gをスった！ 懸賞金${bounty(p)}G`,'bad');if(o.human&&!p.human)await ask('スられた！',`<p>${esc(p.name)}に${g}Gスられた！</p>`,[{t:'ぐぬぬ',v:1}]);return}
-  if(v==='graffiti'){const t=S.towns[n.town],ow=S.players[t.owner];t.val=Math.max(60,Math.round(t.val*.85));t.graf=1;dust(n.x,n.y);crime(p,200,`${t.n}に落書きした`);await note(p,'落書き！',`${t.n}の壁じゅうに落書き！ 価値が${t.val}Gに下がって、次の週末は税金が入らない。懸賞金${bounty(p)}G`,'bad');if(ow.human&&!p.human)await ask('町に落書き！',`<p>${esc(p.name)}が${esc(t.n)}に落書きした！</p>`,[{t:'ゆるさん！',v:1}]);return}
+  if(v==='graffiti'){const t=S.towns[n.town],ow=S.players[t.owner];t.val=Math.max(60,Math.round(t.val*.85));t.graf=1;dust(n.x,n.y);crime(p,200,`${t.n}に落書きした`);await note(p,'落書き！',`${t.n}の壁じゅうに落書き！ 価値が${t.val}Gに下がって、週末まで金庫にお金がたまらない。懸賞金${bounty(p)}G`,'bad');if(ow.human&&!p.human)await ask('町に落書き！',`<p>${esc(p.name)}が${esc(t.n)}に落書きした！</p>`,[{t:'ゆるさん！',v:1}]);return}
   if(v==='fake'){S.fake=S.fake||{};S.fake[n.id]=p.id;renderNodes();crime(p,150,'にせ看板を立てた');await note(p,'にせ看板','「本日特別入場料」…ククク。懸賞金'+bounty(p)+'G','bad');return}
   if(v==='poison'){S.poison=S.poison||{};S.poison[n.id]=p.id;renderNodes();crime(p,250,'泉に毒を入れた');await note(p,'毒の井戸','泉に毒をこっそり…。懸賞金'+bounty(p)+'G','bad');return}
   if(v==='forge'){const g=200+S.day*10;p.gold+=g;floatText(n.x,n.y-6,`+${g}G`,'#a3a3a3');crime(p,400,'にせ金を作った');await note(p,'にせ金づくり',`ガッチャンガッチャン…${g}Gを作った！ でも懸賞金${bounty(p)}G`,'bad');return}
@@ -3460,6 +3468,9 @@ async function darkShop(p){
     else if(v.tr){p.tr[v.tr]--;const g=Math.round(TR[v.tr].v*1.3);p.gold+=g;sfx('coin');log(`${p.name}が闇市で${TR[v.tr].n}を${g}Gで売った`);render();noPin=true;keepScroll=lastScroll}
   }
 }
+const bankRate=o=>.025*(o&&o.cls==='トントン大工'?1.3:o&&o.cls==='ド派手・不動産王'?2:1);
+const suriBankChance=p=>clamp(.45+thfLv(p)*.05+SPD(p)*.015,.25,.9);
+function coinBurst(id){if(TEST)return;const n=NODES[id];for(let i=0;i<8;i++)setTimeout(()=>floatText(n.x+(R()*10-5),n.y-4-R()*4,'💰','#F59E0B'),i*60)}
 function evilMarks(){
   let h='';if(!S)return h;
   if(S.broken)for(const id in S.broken){if(S.broken[id]<S.day){delete S.broken[id];continue}const n=NODES[id];h+=`<g transform="translate(${n.x} ${n.y})" stroke="${INK}" stroke-width=".4" stroke-linejoin="round"><path d="M-6-2.4l3.2-.6 1 2.2-2 1.8-3.4-.4z" fill="#8b5a2b"/><path d="M6 2l-3.6.8-.8-2.4 2.2-1.4 3 .6z" fill="#8b5a2b"/><path d="M-1.6-3.6l1.4 2-1.4 1.6 1.2 2.4" fill="none" stroke="#E11D48" stroke-width=".9"/><circle cx="0" cy="-6" r="2.6" fill="#E11D48"/><path d="M-1.2-6h2.4" stroke="#fff" stroke-width=".9"/></g>`}
