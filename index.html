@@ -2804,7 +2804,7 @@ async function setup(){
   const cls=await choose(Object.entries(CLASSES).filter(([k,c])=>!c.adv).map(([k,c])=>({html:`<span style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:40px;flex:none">${charSvg(k,PCOL[0])}</span><span>${k}<br><small>${c.d}（HP${c.hp} 攻${c.at} 防${c.df} 魔${c.mg} 速${c.sp}）<br>必殺技「${c.sk}」</small></span></span>`,v:k})));
   const name=($('nm').value||'').trim().slice(0,8)||'ゆうしゃ';$('mBox').classList.remove('wideM');
   $('mT').textContent='勝ちの条件';$('mB').innerHTML='<p>資産（所持金＋町＋装備＋お宝）が<b>目標</b>に届いた状態で、<b>王様の城に一番乗り</b>した人が優勝！<br>目標はいくらにする？</p>';
-  const goal=await choose([{t:'3000G（短め）',v:3000,s:'さくっと遊びたいとき'},{t:'5000G（ふつう）',v:5000,s:'おすすめ',main:true},{t:'8000G（じっくり）',v:8000,s:'長く遊びたいとき'}]);const len=999;
+  const goal=await choose([{t:'10000G（短め）',v:10000,s:'さくっと遊びたいとき'},{t:'20000G（ふつう）',v:20000,s:'おすすめ',main:true},{t:'50000G（じっくり）',v:50000,s:'長く遊びたいとき'},{t:'100000G（とことん）',v:100000,s:'町も株も全部育てきりたいとき'}]);const len=999;
   closeModal();
   const pool=BASE_CLS.filter(c=>c!==cls).sort(()=>R()-.5);const cpu=[['ガルド',pool[0]],['ミレイ',pool[1]],['ボンゾ',pool[2]]];
   S={day:1,max:len,goal,turn:0,over:false,log:[],
