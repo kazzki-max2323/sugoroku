@@ -40,6 +40,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #robM{font-size:20px;font-weight:900;text-align:center}
 .robT{background:#1e293b!important;color:#fff}
 .pc .tag.wt{background:#b91c1c}
+.gearCur{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;background:#fff8ec;border:2px solid #e7dcc6;border-radius:10px;padding:6px 8px}
 .prs{display:inline-block;color:#fff;font-size:10px;line-height:1.5;border-radius:6px;padding:0 5px;margin-left:4px;font-weight:800;vertical-align:1px}.prsL{color:#7c3aed;font-weight:800}
 .rivR{display:flex;gap:10px;align-items:center;background:#fff8ec;border:2px solid #e7dcc6;border-radius:12px;padding:4px 8px;margin:4px 0;font-size:13px;line-height:1.35}.rivR>svg{width:56px;height:56px;flex:none}.rivR i{color:#7c6f5f;font-size:12px}
 .trI{width:100%;height:100%;display:block}.trI .trSh{animation:trTw 1.6s ease-in-out infinite;transform-origin:16px 16px}@keyframes trTw{50%{opacity:.2}}
@@ -783,7 +784,7 @@ const eqv=(p,s)=>p.eq[s]>=0?EQUIP[s].l[p.eq[s]][1]:0;
 const DK=p=>p.dark>0?DFORM[p.dform||'demon'].mul+(p.dbonus||0):1,CU=p=>p.curse>0?.7:1;
 const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A'))*DK(p)),SPD=p=>p.sp+eqv(p,'R'),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
-const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0);
+const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
 const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val,0)+eqWorth(p)+trWorth(p));
 const power=c=>(c.at+c.df+c.mg*.6+c.maxHp/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
@@ -1416,6 +1417,7 @@ function showDetail(id){
     <h4>装備・魔法</h4><div class="chips">${eq}<span>攻撃魔法：${p.am?AMAG[p.am].n:'なし'}</span><span>防御魔法：${p.dm?DMAG[p.dm].n:'なし'}</span></div>
     <h4>職業（必殺技「${CLASSES[p.cls].sk}」）</h4><div class="chips">${Object.keys(CLASSES).filter(c=>!CLASSES[c].adv).map(c=>`<span>${c} ${jobStars(p,c)}</span>`).join('')}</div>
     <h4>持ち物（${p.items.length}/6）</h4><div class="chips">${it}</div>
+    <h4>装備袋（${(p.bag||[]).length}/12）</h4><div class="chips">${(p.bag||[]).map(b=>`<span>${esc(bagName(b))}</span>`).join('')||'<small>からっぽ</small>'}</div>
     <h4>お宝（${trCount(p)}個・${trWorth(p)}G／図鑑 ${Object.keys(p.seen||{}).length}/${TRL.length}）${p.thf?`　盗みの腕前Lv${Math.min(8,p.thf)}`:''}</h4><div class="chips">${Object.keys(p.tr||{}).filter(k=>p.tr[k]>0).map(k=>`<span>${TR[k].n}${p.tr[k]>1?'×'+p.tr[k]:''}</span>`).join('')||'<small>なし</small>'}</div>
     <h4>町（${tw.length}）</h4><div class="chips">${twH}</div>
   </div>`;
@@ -1914,7 +1916,7 @@ async function land(p){
     case 'ctreasure':{
       const r=R();
       if(r<.3&&p.items.length<6){const k=pick(['full','glove','sleep','shoe']);p.items.push(k);floatText(n.x,n.y-5,ITEMS[k].n,'#FFE082');await note(p,'秘宝！',`洞窟の奥で「${ITEMS[k].n}」を見つけた！`);break}
-      if(r<.5){const sl=pick(Object.keys(EQUIP)),nx=Math.min(EQUIP[sl].l.length-1,p.eq[sl]+1);if(nx>p.eq[sl]){p.eq[sl]=nx;await note(p,'秘宝！',`伝説の装備「${EQUIP[sl].l[nx][0]}」を見つけて装備した！`);break}}
+      if(r<.5){const sl=pick(Object.keys(EQUIP)),nx=Math.min(EQUIP[sl].l.length-1,p.eq[sl]+1);if(nx>p.eq[sl]){equipNew(p,{s:sl,i:nx});await note(p,'秘宝！',`伝説の装備「${EQUIP[sl].l[nx][0]}」を見つけて装備した！`);break}}
       const g=ri(250,550)+S.day*12+(CAVE_LV[n.cave]||0)*200;p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#FFE082');await note(p,'秘宝！',`古い宝箱に${g}Gが入っていた！`);break;
     }
     case 'boss':{
@@ -1956,7 +1958,7 @@ function legendLoot(p){
   if(p.dm!=='muteki')pool.push({t:'dm',k:'muteki',n:DMAG.muteki.n,d:'防御魔法：'+DMAG.muteki.d});
   for(const k of ['chit','sand','gdice','kiss'])pool.push({t:'it',k,n:ITEMS[k].n,d:ITEMS[k].d});
   const got=[];for(let j=0;j<2&&pool.length;j++)got.push(pool.splice(ri(0,pool.length-1),1)[0]);
-  for(const g of got){if(g.t==='eq')p.eq[g.s]=g.i;if(g.t==='am')p.am=g.k;if(g.t==='dm')p.dm=g.k;if(g.t==='it'){if(p.items.length>=6)p.items.shift();p.items.push(g.k)}}
+  for(const g of got){if(g.t==='eq')equipNew(p,{s:g.s,i:g.i});if(g.t==='am')equipNew(p,{am:g.k});if(g.t==='dm')equipNew(p,{dm:g.k});if(g.t==='it'){if(p.items.length>=6)p.items.shift();p.items.push(g.k)}}
   return got;
 }
 async function legendSpace(p,n){
@@ -2080,9 +2082,10 @@ async function useItem(p,idx,target){
 async function humanField(p){
   if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='evil'){await humanEvil(p);if(p.ko)return 'stop';continue}
+    if(v==='gear'){await gearMenu(p);continue}
     if(v==='dark'){p.darkUsed=S.day;await darkPower(p);if(p.ko||p.node===0&&p.skip>0)return 'stop';continue}
     const i=await ask('アイテム','<p>どれを使う？</p>',p.items.map((k,i)=>({t:ITEMS[k].n,v:i,s:ITEMS[k].d})).concat([{t:'やめる',v:-1}]));
     if(i<0)continue;
@@ -2122,6 +2125,7 @@ async function cpuField(p){
   if(has('mop')>=0&&(p.curse>0||p.glue))await useItem(p,has('mop'));
   if(has('laugh')>=0&&R()<.5)await useItem(p,has('laugh'));
   if(has('jelly')>=0&&NODES[p.node].t!=='castle'&&R()<.35)await useItem(p,has('jelly'));
+  cpuGear(p);
   await cpuEvil(p);if(p.ko)return 'stop';
   await cpuMagic(p);
   if(p.dark>0&&R()<.8){await darkPower(p);if(p.ko||p.skip>0)return 'stop'}
@@ -2244,7 +2248,7 @@ const disc=(p,kind)=>(p.cls==='行商人'||p.cls==='ド派手・不動産王'?.9
 const pr=(p,base,kind)=>Math.round(base*disc(p,kind));
 const robChance=(p,it)=>clamp(.38+SPD(p)*.025+Math.min(8,p.thf||0)*.04+(p.cls==='盗賊'?.2:p.cls==='影の怪盗'?.3:0)-it.c/3000,.12,.9);
 function giveGood(p,it){
-  if(it.eq)p.eq[it.eq]=it.i;else if(it.am)p.am=it.am;else if(it.dm)p.dm=it.dm;else if(p.items.length<6)p.items.push(it.k);
+  if(it.eq)equipNew(p,{s:it.eq,i:it.i});else if(it.am)equipNew(p,{am:it.am});else if(it.dm)equipNew(p,{dm:it.dm});else if(p.items.length<6)p.items.push(it.k);
 }
 function shopKeeper(p){const m=monster(p.lv+4+Math.floor(S.day/10),'');m.name='ムキムキ店主';m.tier=10;m.col='#fb923c';m.hp=m.maxHp=Math.round(m.maxHp*1.2);m.exp=Math.round(m.exp*.6);m.gold=0;return m}
 async function robShop(p,kind,t=0){
@@ -2277,6 +2281,7 @@ async function sellGoods(p){
     for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`})}
     if(p.am)opts.push({t:`${AMAG[p.am].n}　→ ${Math.round(AMAG[p.am].p/2)}G`,v:{am:1},s:'攻撃魔法（売ると使えなくなる）'});
     if(p.dm)opts.push({t:`${DMAG[p.dm].n}　→ ${Math.round(DMAG[p.dm].p/2)}G`,v:{dm:1},s:'防御魔法（売ると使えなくなる）'});
+    (p.bag||[]).forEach((b,i)=>opts.push({t:`${bagName(b)}　→ ${bagPrice(b)}G`,v:{bag:i+1},s:`装備袋の${bagSlot(b)}`}));
     opts.push({t:'売るのをやめる',v:null,main:true});
     const v=await ask('持ち物を売る',`<p>所持金 <b>${p.gold}G</b><br><small>買った値段の半分で買い取るよ。</small></p>`,opts);
     if(!v)return;
@@ -2285,6 +2290,7 @@ async function sellGoods(p){
     else if(v.eq){const l=EQUIP[v.eq].l[p.eq[v.eq]];g=Math.round(l[2]/2);nm=l[0];p.eq[v.eq]=-1}
     else if(v.am){g=Math.round(AMAG[p.am].p/2);nm=AMAG[p.am].n;p.am=null}
     else if(v.dm){g=Math.round(DMAG[p.dm].p/2);nm=DMAG[p.dm].n;p.dm=null}
+    else if(v.bag){const b=p.bag.splice(v.bag-1,1)[0];g=bagPrice(b);nm=bagName(b)}
     p.gold+=g;log(`${p.name}は${nm}を${g}Gで売った`);render();
   }
 }
@@ -2352,7 +2358,7 @@ async function shop2(p){
       const c=pr(p,g.c,kind);
       if(g.eq){
         const E=EQUIP[g.eq],cur=p.eq[g.eq],refund=cur>=0?E.l[cur][2]/2:0,base=STATF[E.k](p),now=eqv(p,g.eq);
-        opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${esc(g.n)}　${{at:"攻",df:"防",mg:"魔",sp:"速"}[E.k]} ${base}⇒<b>${base-now+g.v}</b>　${c}G</span>`,v:{g,c:c-refund},s:refund?`${E.n}・下取りで実質${c-refund}G`:E.n,dis:p.gold<c-refund});
+        opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${esc(g.n)}　${{at:"攻",df:"防",mg:"魔",sp:"速"}[E.k]} ${base}⇒<b>${base-now+g.v}</b>　${c}G</span>`,v:{g,c},s:refund?`${E.n}・今の装備は袋にしまう`:E.n,dis:p.gold<c});
       }else if(g.am||g.dm){
         const col=g.am?AMAG[g.am].c:'#7dd3fc';
         opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}<i class="mgI" style="background:${col}"></i>${esc(g.n)}　${c}G</span>`,v:{g,c},s:g.d,dis:p.gold<c});
@@ -2368,9 +2374,9 @@ async function shop2(p){
     if(v.act==='rob'){await robShop(p,kind,t);break}
     const g=v.g;p.gold-=v.c;
     if(g.k){p.items.push(g.k);log(`${p.name}は${g.n}を買った`)}
-    else if(g.am){p.am=g.am;log(`${p.name}は${g.n}を覚えた`);sfx('magic')}
-    else if(g.dm){p.dm=g.dm;log(`${p.name}は${g.n}を覚えた`);sfx('mshield')}
-    else{p.eq[g.eq]=g.i;log(`${p.name}は${g.n}を装備した`);sfx('clang')}
+    else if(g.am){equipNew(p,{am:g.am});log(`${p.name}は${g.n}を覚えた`);sfx('magic')}
+    else if(g.dm){equipNew(p,{dm:g.dm});log(`${p.name}は${g.n}を覚えた`);sfx('mshield')}
+    else{equipNew(p,{s:g.eq,i:g.i});log(`${p.name}は${g.n}を装備した`);sfx('clang')}
     render();
   }
 }
@@ -3250,6 +3256,42 @@ function persPick(p,n,id,hr){
 function persSay(p,k){
   const P=PERS[p.pers];if(!P||!P.say[k])return;const l=pick(P.say[k]);if(!l)return;
   toast(`${p.name}「${l}」`);
+}
+
+// ===== 装備袋：いくつも持てて自由に付けかえ =====
+const BAG_MAX=12;
+const bagSlot=b=>b.am?'攻撃魔法':b.dm?'防御魔法':EQUIP[b.s].n;
+const bagName=b=>b.am?AMAG[b.am].n:b.dm?DMAG[b.dm].n:EQUIP[b.s].l[b.i][0];
+const bagPrice=b=>Math.round((b.am?AMAG[b.am].p:b.dm?DMAG[b.dm].p:EQUIP[b.s].l[b.i][2])/2);
+const bagStat=b=>b.am?AMAG[b.am].d:b.dm?DMAG[b.dm].d:`${STN[EQUIP[b.s].k]}+${EQUIP[b.s].l[b.i][1]}`;
+const bagPow=b=>b.am?AMAG[b.am].m*100:b.dm?Object.keys(DMAG).indexOf(b.dm):EQUIP[b.s].l[b.i][1];
+function curOf(p,b){return b.am!==undefined?(p.am?{am:p.am}:null):b.dm!==undefined?(p.dm?{dm:p.dm}:null):(p.eq[b.s]>=0?{s:b.s,i:p.eq[b.s]}:null)}
+function wear(p,b){if(b.am!==undefined)p.am=b.am;else if(b.dm!==undefined)p.dm=b.dm;else p.eq[b.s]=b.i}
+function bagPut(p,b){
+  p.bag=p.bag||[];if(p.bag.some(x=>bagName(x)===bagName(b))&&p.bag.length>=BAG_MAX)return;p.bag.push(b);
+  while(p.bag.length>BAG_MAX){let j=0;p.bag.forEach((x,k)=>{if(bagPrice(x)<bagPrice(p.bag[j]))j=k});const x=p.bag.splice(j,1)[0];p.gold+=bagPrice(x);log(`${p.name}の装備袋がいっぱい！ ${bagName(x)}を${bagPrice(x)}Gで売った`)}
+}
+// 新しく手に入れた装備・魔法：つけて、外したものは袋へ
+function equipNew(p,b){const c=curOf(p,b);wear(p,b);if(c&&bagName(c)!==bagName(b))bagPut(p,c);render()}
+async function gearMenu(p){
+  p.bag=p.bag||[];
+  while(true){
+    const cur=[...Object.entries(EQUIP).map(([s,E])=>`<span>${E.n}：<b>${p.eq[s]>=0?esc(E.l[p.eq[s]][0]):'なし'}</b>${p.eq[s]>=0?`（${STN[E.k].slice(0,1)}+${E.l[p.eq[s]][1]}）`:''}</span>`),`<span>攻撃魔法：<b>${p.am?esc(AMAG[p.am].n):'なし'}</b></span>`,`<span>防御魔法：<b>${p.dm?esc(DMAG[p.dm].n):'なし'}</b></span>`].join('');
+    const opts=p.bag.map((b,i)=>{const c=curOf(p,b);const up=c?bagPow(b)-bagPow(c):1;return {t:`${bagSlot(b)}：${bagName(b)} にかえる`,v:i+1,s:`${bagStat(b)}${c?`　（今：${bagName(c)}）`:''}${up>0?' ↑':up<0?' ↓':''}`}});
+    const offs=[...Object.entries(EQUIP).filter(([s])=>p.eq[s]>=0).map(([s,E])=>({t:`${E.n}を外して袋へ`,v:'off:'+s,cls:'sub'})),...(p.am?[{t:'攻撃魔法を外して袋へ',v:'off:am',cls:'sub'}]:[]),...(p.dm?[{t:'防御魔法を外して袋へ',v:'off:dm',cls:'sub'}]:[])];
+    mCls='gearT';
+    const v=await ask('装備の付けかえ',`<div class="gearCur">${cur}</div><p><small>装備袋 ${p.bag.length}/${BAG_MAX}。お店で新しい装備を買ったり、宝箱や超強敵から手に入れたりすると、外した装備は袋に入るよ。袋の装備はお店で半額で売れて、資産にもなる。</small></p>`,
+      (opts.length?opts:[{t:'袋はからっぽ',v:0,dis:true}]).concat(offs.length&&p.bag.length<BAG_MAX?[{t:'外す…',v:'offm',cls:'sub'}]:[],[{t:'おわる',v:null,main:true}]));
+    if(!v)return;
+    if(v==='offm'){const o=await ask('どれを外す？','',offs.concat([{t:'やめる',v:null}]));if(!o)continue;const k=o.slice(4);
+      if(k==='am'){bagPut(p,{am:p.am});p.am=null}else if(k==='dm'){bagPut(p,{dm:p.dm});p.dm=null}else{bagPut(p,{s:k,i:p.eq[k]});p.eq[k]=-1}render();continue}
+    const b=p.bag.splice(v-1,1)[0],c=curOf(p,b);wear(p,b);if(c)p.bag.push(c);sfx(b.am?'magic':b.dm?'mshield':'clang');log(`${p.name}は${bagName(b)}に付けかえた`);render();
+  }
+}
+// CPU：袋の中にもっと強いものがあれば付けかえる
+function cpuGear(p){
+  if(!p.bag||!p.bag.length)return;
+  for(let j=p.bag.length-1;j>=0;j--){const b=p.bag[j],c=curOf(p,b);if(!c||bagPow(b)>bagPow(c)){p.bag.splice(j,1);wear(p,b);if(c)p.bag.push(c)}}
 }
 function evilMarks(){
   let h='';if(!S)return h;
