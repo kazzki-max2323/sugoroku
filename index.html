@@ -1558,11 +1558,13 @@ function dmgPop(side,n,huge){
   $(side==='A'?'fgA':'fgB').parentNode.appendChild(s);setTimeout(()=>s.remove(),1200);
 }
 function fx(el,cls){el.classList.remove('hurt','windA','windB','cast','win');void el.offsetWidth;el.classList.add(cls)}
-const phys=(a,d,m)=>Math.max(1,Math.round((a.at*1.6-d.df)*m*(.85+R()*.3)));
+const msw=a=>a.ref&&(isMag(a.cls)||a.mg>a.at)?Math.round(a.mg*.5):0;
+const phys=(a,d,m)=>Math.max(1,Math.round(((a.at+msw(a))*1.6-d.df)*m*(.85+R()*.3)));
 const magic=(a,d,m)=>Math.max(1,Math.round((a.mg*1.8-d.mg*.8)*m*(.85+R()*.3)));
 const SK_MAG={'魔法使い':1,'お天気博士':1,'カラクリ博士':1};
 function resolve(aC,dC,a,d){
   const r=resolve0(aC,dC,a,d);
+  if((aC==='atk'||aC==='str')&&msw(a)&&r.to==='def'&&r.dmg>0)r.text+=` 魔法の剣で魔力+${msw(a)}！`;
   if(dC==='mguard'&&d.dm==='song'&&!d.monster){r.dheal=Math.round(d.maxHp*.25);r.text+=' 回復の歌でHPが回復！'}
   if(a.cls==='ワンワン猛獣使い'&&aC!=='sk'&&r.to==='def'&&r.dmg>0&&R()<.3){r.dmg+=Math.max(1,Math.round(a.at*.5));r.text+=' ワンコもガブッ！'}
   if(dC==='mguard'&&r.to==='def'&&!r.reflect){if(d.dm==='holy'){r.dmg=Math.round(r.dmg*(aC==='mag'?.3:.4))}if(d.dm==='muteki'){r.dmg=Math.max(1,Math.round(r.dmg*.1));r.text+=' 無敵バリアでほぼノーダメージ！'}}
