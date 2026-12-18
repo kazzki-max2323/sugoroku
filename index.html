@@ -193,7 +193,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
 /* PC横 */
 @media (min-width:820px) and (min-aspect-ratio:1/1){
-  #app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(210px,280px) minmax(0,calc(100dvh*.72)) minmax(300px,1fr);gap:10px;padding:10px}
+  #app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(190px,240px) minmax(0,1fr) clamp(210px,17vw,250px);gap:8px;padding:8px}
   #ps{grid-template-columns:1fr;align-content:start;gap:10px;padding:0}
   .pc{padding:8px 10px}
   .pc.cur{transform:translateX(8px)}
@@ -210,8 +210,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #info{display:block;font-size:13px;color:var(--mute);border-bottom:2px dashed #cbbf9f;padding-bottom:6px}
   #info b{color:var(--ink)}
   #msg{min-height:90px;font-size:15px}
-  #btns{flex-direction:column}
-  #btns button{flex:none}
+  #btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #btns button{flex:none;min-height:36px;font-size:13px;padding:4px 6px}
+  #btns button.main,#btns button:only-child{grid-column:1/-1;min-height:44px;font-size:15px}
+  #side #btns.pick{grid-template-columns:1fr 1fr;max-height:40dvh}
+  #btns button.evB{grid-column:1/-1}
+  #side{padding:10px}
+  #msg{min-height:70px;font-size:13px}#msg .who{font-size:15px}
+  #info{font-size:12px}
   #log{display:block;flex:1;min-height:0;overflow:auto;font-size:13px;border-top:2px dashed #cbbf9f;padding-top:6px}
   #log p{margin:0 0 3px}
   #logB{display:none}
@@ -2111,7 +2117,7 @@ async function useItem(p,idx,target){
 async function humanField(p){
   if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:Object.keys(p.evils||{}).length?'わるさ':'わるさ（闇市で覚える）',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:Object.keys(p.evils||{}).length?'わるさ':'わるさ（闇市で覚えてね）',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='evil'){await humanEvil(p);if(p.ko)return 'stop';continue}
     if(v==='gear'){await gearMenu(p);continue}
