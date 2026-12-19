@@ -4435,7 +4435,7 @@ const bounty0=o=>o.wanted>0?bounty(o):0;
 const SEASON=[['春','🌸','#f9a8d4'],['夏','🌻','#fbbf24'],['秋','🍁','#f97316'],['冬','⛄','#93c5fd']];
 const WX={sunny:['快晴','☀️','ルーレット+1',1],fine:['晴れ','🌤️','',0],cloud:['くもり','☁️','',0],rain:['雨','🌧️','ルーレット-1',-1],storm:['嵐','⛈️','ルーレット-2',-2],snow:['雪','🌨️','ルーレット-1',-1],bliz:['吹雪','❄️','ルーレット-2',-2]};
 const WX_W=[{sunny:15,fine:60,rain:25},{sunny:40,fine:30,storm:15,rain:15},{fine:50,cloud:25,rain:25},{snow:45,fine:30,bliz:25}];
-const seasonI=d=>(Math.ceil(d/7)-1)%4;
+const seasonI=d=>(Math.ceil(d/14)-1)%4;
 const NORTH=new Set(['snow','ice']);
 const frozen=()=>S&&S.day&&seasonI(S.day)===3;
 const frozenBlock=(from,to)=>frozen()&&NORTH.has(NODES[to].reg)&&!NORTH.has(NODES[from].reg);
@@ -4485,7 +4485,7 @@ async function dayStart(){
   for(const p of S.players)if(p.grd)for(const id in p.grd){p.grd[id]*=p.pers==='shitsukoi'?.97:.9;if(p.grd[id]<.5)delete p.grd[id]}
   if(seasonI(S.day)===2)for(const t of S.towns)if(t.owner!==null&&!t.graf)t.bank=(t.bank||0)+Math.round(t.val*.01);
   if(S.wild&&S.wild.until<S.day){log(`${S.wild.nm}はどこかへ去っていった`);S.wild=null}
-  if((S.day-1)%7===0){const s=SEASON[seasonI(S.day)];log(`季節が${s[0]}になった`);if(seasonI(S.day)===3)log('冬：北の地方（白雪の峰・ツルツル氷原）が凍って、外から入れない');
+  if((S.day-1)%14===0){const s=SEASON[seasonI(S.day)];log(`季節が${s[0]}になった`);if(seasonI(S.day)===3)log('冬：北の地方（白雪の峰・ツルツル氷原）が凍って、外から入れない');
     if(S.players.some(p=>p.human)&&S.day>1&&!TEST){mCls='evT';await ask(`${s[1]} ${s[0]}がきた！`,`<div class="evArt">${seasonArt(seasonI(S.day))}</div><p>${['春：ぽかぽか。快晴の日はルーレット+1。','夏：快晴が多いけど、嵐の日も。','秋：実りの秋！ 町の金庫が毎日多めにたまる。','冬：雪や吹雪でルーレットが減る。北の地方（白雪の峰・ツルツル氷原）が凍って外から入れない！'][seasonI(S.day)]}</p>`,[{t:'OK',v:1,main:true}])}}
   // 同盟：期限切れ・裏切り
   if(S.ally){for(const a of S.ally)if(a.until<S.day){log(`${PB(a.a).name}と${PB(a.b).name}の同盟が終わった`)}S.ally=S.ally.filter(a=>a.until>=S.day);
