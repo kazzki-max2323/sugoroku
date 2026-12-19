@@ -3327,9 +3327,15 @@ function crime(p,g,what){
   if(hs(p,'nigeashi'))g=Math.round(g*.7);
   if(hs(p,'kaitou2'))g=Math.round(g*.5);
   if(pactOn(p))g=Math.round(g*.5);
-  p.bnty=Math.round((p.wanted>0?p.bnty||0:0)+g);p.wanted=7;p.crimeG=(p.crimeG||0)+g;
-  const n=NODES[p.node];floatText(n.x,n.y-10,`懸賞金 ${p.bnty}G`,'#E11D48');
-  if(what)log(`${p.name}が${what}！ 懸賞金${p.bnty}Gのお尋ね者に`);render();
+  p.crimeG=(p.crimeG||0)+g;
+  // 見つからなければ懸賞金はつかない（失敗・ぬれぎぬ・大暴れ・おそう・店おそいは必ずバレる）
+  const sure=!what||/失敗|ぬれぎぬ|大暴れ|おそった/.test(what);
+  const seen=sure||R()<clamp(.3+Math.min(.4,g/2000)-thfLv(p)*.03-(hs(p,'nigeashi')?.1:0)-(hs(p,'shinobi')?.08:0)-(p.mask>0?.2:0)-(pactOn(p)?.1:0),.1,.85);
+  if(!seen){p._unseen=S.day;const n=NODES[p.node];floatText(n.x,n.y-10,'だれにも見られなかった…','#64748b');if(what)log(`${p.name}が${what}…でもだれにも見られなかった`);if(!p.human&&typeof say==='function')say(p,pick(['シーッ…','バレてないバレてない','ククク、完全犯罪']));render();return false}
+  p._unseen=0;
+  p.bnty=Math.round((p.wanted>0?p.bnty||0:0)+g);p.wanted=7;
+  const n=NODES[p.node];floatText(n.x,n.y-10,`見られた！ 懸賞金 ${p.bnty}G`,'#E11D48');
+  if(what)log(`${p.name}が${what}！ 見つかって懸賞金${p.bnty}Gのお尋ね者に`);render();return true
 }
 async function catchWanted(w,l,how=''){
   {const si=l.items.indexOf('smoke');if(si>=0){l.items.splice(si,1);dust(NODES[l.node].x,NODES[l.node].y);await note(w,'ドロン！',`${l.name}はけむり玉でにげた！ つかまえそこねた…`,'bad');return}}
@@ -4692,6 +4698,11 @@ const _ph5=playHit;playHit=async function(r,aC,dC,att,def,side){
   else if(r.dmg<=0)bsay(tgt,ts,bLine(tgt,'zero'),1400);
   else bsay(tgt,ts,bLine(tgt,r.dmg>=tgt.maxHp*.22?'big':'small'),1400);
 };
+
+// 見つからなかった悪さのメッセージを書きかえ
+const _nt6=note;note=async function(p,title,msg,kind){
+  if(p&&p._unseen===S?.day&&typeof msg==='string'&&/懸賞金|お尋ね者/.test(msg)){msg=msg.replace(/[ 　]*(見つかって)?懸賞金\s*\d+G(のお尋ね者に)?[！!。]?/g,'').replace(/お尋ね者になった[！!。]?/g,'')+'<br><small>🤫 だれにも見られなかった！ 懸賞金はつかない。</small>';p._unseen=0}
+  return _nt6(p,title,msg,kind)};
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
