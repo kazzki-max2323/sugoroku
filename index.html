@@ -2171,7 +2171,7 @@ async function townSpace(p,t){
   if(p.human)go=await ask(t.n,desc+(bk?`<p>金庫には <b>${bk}G</b> たまっている！</p>`:''),[{t:'戦って町を奪う',v:1,s:`番人 Lv${L} HP${m.hp}/${m.maxHp}${m.hp<m.maxHp?'（弱っている！）':''} 攻${m.at} 防${m.df} 魔${m.mg}`},...(bk?[{t:`金庫をおそう（${bk}G）`,v:'bank',s:'番人に勝てば金庫のお金を全部いただき（町はそのまま）'}]:[]),...(canSuri?[{t:'金庫からスる',v:'suri',s:`成功率${Math.round(sc*100)}%・バトルなしで金庫の半分を抜き取る（失敗するとお尋ね者）`}]:[]),{t:'やめておく',v:0}]);
   else{const ok=pPower(p)*(.85+R()*.3)>power(m)*.85&&p.hp>p.maxHp*.5;go=canSuri&&bk>150&&(!ok||R()<.5)?'suri':ok?(bk>t.val*.6&&R()<.5?'bank':1):0;if(p.pers==='seigi'&&go==='suri')go=ok?1:0}
   if(!go)return;
-  if(go==='suri'){p.evilD=S.day;const ok=R()<sc;await sneakFx(p,ok,'金庫どろぼうだーっ！');if(!ok){crime(p,150,`${t.n}の金庫からスろうとして失敗`);await note(p,'スリ失敗！',`見つかった！ 懸賞金${bounty(p)}G`,'bad');return}
+  if(go==='suri'){p.evilD=S.day;evUse(p,'suri');const ok=R()<sc;await sneakFx(p,ok,'金庫どろぼうだーっ！');if(!ok){crime(p,150,`${t.n}の金庫からスろうとして失敗`);await note(p,'スリ失敗！',`見つかった！ 懸賞金${bounty(p)}G`,'bad');return}
     const g=Math.round(t.bank*.5);t.bank-=g;p.gold+=g;p.thf=(p.thf||0)+1;crime(p,Math.round(g*.5)+80,`${t.n}の金庫からスった`);renderNodes();await note(p,'スった！',`${t.n}の金庫から${g}Gをこっそり抜き取った！`,'bad');
     if(rival.human&&!p.human)await ask('金庫をスられた！',`<p>${esc(p.name)}に${esc(t.n)}の金庫から${g}Gスられた！</p>`,[{t:'ぐぬぬ',v:1}]);return}
   if(go==='bank'){const r=await fightMonster(p,m,{title:`${t.n}の金庫番 ${m.name}！`});if(r!=='win')return;const g=t.bank;t.bank=0;p.gold+=g;coinBurst(t.node);renderNodes();await note(p,'金庫をおそった！',`${rival.name}の${t.n}の金庫から${g}Gを奪った！`);if(rival.human&&!p.human)await ask('金庫をおそわれた！',`<p>${esc(p.name)}に${esc(t.n)}の金庫の${g}Gを奪われた！</p>`,[{t:'ゆるさん！',v:1}]);return}
@@ -3599,7 +3599,7 @@ async function darkShop(p){
     const ev=(PERS[p.pers]?.evil||0)+(EVIL_BASE[p.cls]||.1);if(p.pers==='seigi'){toast(`${p.name}：闇市には用はない！`);return}
     const lines=[];
     const want=Object.entries(EVILS).filter(([k,e])=>!p.evils[k]&&dc(e.p)<=p.gold-150).sort(()=>R()-.5);
-    if(want.length&&R()<ev+.25){const [k,e]=want[0];p.gold-=dc(e.p);p.evils[k]=1;lines.push(`悪さ「${e.n}」を覚えた`)}
+    if(want.length&&R()<ev+.25){const [k,e]=want[0];p.gold-=dc(e.p);p.evils[k]=EV_USES;lines.push(`悪さ「${e.n}」を覚えた`)}
     if(p.items.length<5&&R()<ev+.1){const k=pick(BAD_IT);if(p.gold>=dc(ITEMS[k].p)+100){p.gold-=dc(ITEMS[k].p);p.items.push(k);lines.push(`「${ITEMS[k].n}」を買った`)}}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0&&TR[k].s!=='king'&&!setDone(p,TR[k].s)&&R()<.25){p.tr[k]--;const g=Math.round(TR[k].v*1.3);p.gold+=g;lines.push(`${TR[k].n}を${g}Gで売った`)}
     render();lines.forEach(l=>log(`${p.name}（闇市）：${l}`));
@@ -3608,14 +3608,16 @@ async function darkShop(p){
   }
   while(true){
     const opts=[];
-    for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　→ ${Math.round(c/2)}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2)},s:'覚えている悪さ：'+e.d,cls:'bOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
+    for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);if(p.evils[k]&&p.evils[k]<EV_USES)opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#7c3aed"></i>${esc(e.n)} を補充（あと${p.evils[k]}回→${EV_USES}回）　${Math.round(c/2)}G</span>`,v:{refE:k,c:Math.round(c/2)},s:'回数をいっぱいにもどす：'+e.d,dis:p.gold<Math.round(c/2)});
+      opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}（あと${p.evils[k]}回）　→ ${Math.round(c/2*p.evils[k]/EV_USES)}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2*p.evils[k]/EV_USES)},s:'覚えている悪さ：'+e.d,cls:'bOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
     for(const k of BAD_IT){const c=dc(ITEMS[k].p);opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#84cc16"></i>${esc(ITEMS[k].n)}　${c}G</span>`,v:{buyI:k,c},s:'悪いアイテム：'+ITEMS[k].d,dis:p.gold<c||p.items.length>=6})}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0)opts.push({t:`${TR[k].n}${p.tr[k]>1?' ×'+p.tr[k]:''}　→ ${Math.round(TR[k].v*1.3)}G`,v:{tr:k},s:`お宝をこっそり高く買い取り（${stars(TR[k].r)}）`,cls:'eqBag'});
     opts.push({t:'闇市を出る',v:null,main:true});
     mCls='darkT';
     const v=await ask('ヒミツの闇市',`<div class="shopH">${darkKeeper()}<p><b>「${esc(pick(DARK_SAY))}」</b><br>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${p.wanted>0?`・懸賞金 ${bounty(p)}G`:''}<br><small>悪さの技を覚えると、ターン中の「わるさ」で使えるよ（覚えた技は半額で売れる）。${p.cls==='盗賊'||p.cls==='影の怪盗'?'<b>盗賊は2割引き！</b>':''}</small></p></div>`,opts);
     if(!v)return;
-    if(v.buyE){p.gold-=v.c;p.evils[v.buyE]=1;sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.buyE].n}」を覚えた`);render();await buyFx(p,{n:EVILS[v.buyE].n,evil:1},v.c,0);noPin=true;keepScroll=lastScroll}
+    if(v.refE){p.gold-=v.c;p.evils[v.refE]=EV_USES;sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.refE].n}」を補充した`);render();noPin=true;keepScroll=lastScroll}
+    else if(v.buyE){p.gold-=v.c;p.evils[v.buyE]=EV_USES;sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.buyE].n}」を覚えた`);render();await buyFx(p,{n:EVILS[v.buyE].n,evil:1},v.c,0);noPin=true;keepScroll=lastScroll}
     else if(v.sellE){delete p.evils[v.sellE];p.gold+=v.g;sfx('coin');log(`${p.name}が悪さ「${EVILS[v.sellE].n}」を${v.g}Gで売った`);render();noPin=true;keepScroll=lastScroll}
     else if(v.buyI){p.gold-=v.c;p.items.push(v.buyI);render();await buyFx(p,{n:ITEMS[v.buyI].n,k:v.buyI},v.c,0);noPin=true;keepScroll=lastScroll}
     else if(v.tr){p.tr[v.tr]--;const g=Math.round(TR[v.tr].v*1.3);p.gold+=g;sfx('coin');log(`${p.name}が闇市で${TR[v.tr].n}を${g}Gで売った`);render();noPin=true;keepScroll=lastScroll}
@@ -4703,6 +4705,14 @@ const _ph5=playHit;playHit=async function(r,aC,dC,att,def,side){
 const _nt6=note;note=async function(p,title,msg,kind){
   if(p&&p._unseen===S?.day&&typeof msg==='string'&&/懸賞金|お尋ね者/.test(msg)){msg=msg.replace(/[ 　]*(見つかって)?懸賞金\s*\d+G(のお尋ね者に)?[！!。]?/g,'').replace(/お尋ね者になった[！!。]?/g,'')+'<br><small>🤫 だれにも見られなかった！ 懸賞金はつかない。</small>';p._unseen=0}
   return _nt6(p,title,msg,kind)};
+
+// ---- 悪さは回数制（各3回、闇市で補充） ----
+const EV_USES=3;
+function evUse(p,k){if(!p.evils||!p.evils[k]){return}if(pactOn(p))return;p.evils[k]=(p.evils[k]===true?1:p.evils[k])-1;
+  if(p.evils[k]<=0){delete p.evils[k];log(`${p.name}の悪さ「${EVILS[k].n}」は使い切った`);if(p.human)toast(`悪さ「${EVILS[k].n}」を使い切った！ 闇市でまた覚えられるよ`)}}
+const _de7=doEvil;doEvil=async function(p,v){if(EVILS[v])evUse(p,v);return _de7(p,v)};
+const _rs7=robShop;robShop=async function(p,...a){evUse(p,'shoprob');return _rs7(p,...a)};
+const _eo7=evilOpts;evilOpts=function(p){const o=_eo7(p);for(const x of o){const n=p.evils&&p.evils[x.v];if(pactOn(p))x.s=(x.s||'')+'（契約中は使い放題）';else if(n)x.t+=`（あと${n}回）`}return o};
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
