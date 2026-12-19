@@ -704,7 +704,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 @keyframes wmBob{50%{transform:translateY(-10px) scale(1.04)}}
 .frzB{transform:translate(-50%,-100%);z-index:4;pointer-events:none}.frzB b{font:900 16px/1 "M PLUS Rounded 1c",sans-serif;color:#0369a1;background:#e0f2fe;border:3px solid var(--ink);border-radius:10px;padding:3px 7px;white-space:nowrap}
 .wzS{width:100%;margin-top:6px;padding-top:6px;border-top:2px dashed #f59e0b;display:flex;flex-direction:column;align-items:center;gap:4px}.wzS em{font-style:normal;font-weight:900;font-size:12px;background:#b45309;color:#fff;border-radius:999px;padding:0 10px}.wzR{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tn.wzN{background:#fff7ed}.tn.wzN.got{background:#fde68a}
-.bsay{position:absolute;left:58%;top:-4%;z-index:6;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 14px;font:900 20px/1.3 "M PLUS Rounded 1c",sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--ink);white-space:nowrap;pointer-events:none;animation:bsIn .3s cubic-bezier(.3,1.7,.5,1)}.bsay::after{content:'';position:absolute;left:14px;bottom:-12px;border:8px solid transparent;border-top:10px solid var(--ink);border-left-width:2px}.bsay.r{left:auto;right:58%}.bsay.r::after{left:auto;right:14px;border-left-width:8px;border-right-width:2px}
+.bsay{position:absolute;right:46%;left:auto;top:8%;z-index:40;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 14px;font:900 20px/1.3 "M PLUS Rounded 1c",sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--ink);white-space:nowrap;pointer-events:none;animation:bsIn .3s cubic-bezier(.3,1.7,.5,1)}.bsay::after{content:'';position:absolute;right:14px;bottom:-12px;border:8px solid transparent;border-top:10px solid var(--ink);border-right-width:2px}.bsay.r{right:auto;left:46%}.bsay.r::after{right:auto;left:14px;border-right-width:8px;border-left-width:2px}
 @keyframes bsIn{from{transform:scale(.3) translateY(20px);opacity:0}}
 #mT.evT{background:linear-gradient(90deg,#fb923c,#facc15)}
 </style>
@@ -819,7 +819,7 @@ NODES.forEach(n=>{n.reg=regionOf(n);if(n.reg==='cave')n.cave=caveOf(n)});
 const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},candy:{n:'モグモグお菓子平原',g:'#f8c8dc',lv:5,bg:0},ice:{n:'ツルツル氷原',g:'#d6ecf7',lv:7,bg:3},sky:{n:'天空の浮島',g:'#eaf6ff',lv:9,bg:3},abyss:{n:'デロデロ魔界',g:'#4a3a63',lv:11,bg:2},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1}};
 const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞',pyramid:'砂のピラミッド',dragon:'竜の巣',candy:'ザクザク・プリッツ鉱山',ice:'ツルッと大氷洞'};
 const CAVE_LV={pyramid:2,dragon:4,candy:3,ice:5};
-const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'},path:{n:'道',c:'#f3dca4'},cbattle:{n:'洞窟の魔物',c:'#7c3aed'},ctreasure:{n:'秘宝',c:'#fbbf24'},boss:{n:'洞窟の主',c:'#991b1b'},lot:{n:'くじ引き',c:'#f472b6'},unlucky:{n:'不運',c:'#64748b'},warp:{n:'ワープ',c:'#22d3ee'},legend:{n:'伝説の祭壇',c:'#facc15'}};
+const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'},path:{n:'道',c:'#f3dca4'},cbattle:{n:'洞窟の魔物',c:'#7c3aed'},ctreasure:{n:'秘宝',c:'#fbbf24'},boss:{n:'洞窟の主',c:'#991b1b'},lot:{n:'くじ引き',c:'#f472b6'},unlucky:{n:'ドキドキ運だめし',c:'#64748b'},warp:{n:'ワープ',c:'#22d3ee'},legend:{n:'伝説の祭壇',c:'#facc15'}};
 // [名前, 番人Lv, 価値, 絵]
 const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5],['サクサク村',6,800,8],['トロトロ温泉郷',7,950,9],['マシュマロの丘',7,900,8],['キャンディ城下町',8,1150,9],['カリカリ港町',7,1000,2],['ブルブル村',8,1100,6],['フワフワかまくら市',9,1300,10],['ペンギン交番の町',9,1250,10],['ギンギンオーロラ町',10,1500,5],['ツルツル氷の宮殿',11,1800,3],['ふわふわ雲の村',11,1700,10],['天使の羽の都',12,2000,5],['虹のかけ橋町',12,1900,6],['星くず展望台',13,2200,4],['ドクロの宿場',12,1900,7],['魔女のくつ屋町',13,2100,4],['紫ほのおの砦',13,2300,3],['やみ市場デロデロ',14,2600,9]];
 {let k=0;const nw=n=>n.gx>=43?3:n.gx>=31?2:n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
@@ -2028,8 +2028,15 @@ async function land(p){
   }
   switch(n.t){
     case 'lot':await lottery(p);break;
-    case 'unlucky':{const g=Math.round(p.gold*(ri(10,20)/100))+ri(10,30);const l=Math.min(p.gold,g);p.gold-=l;floatText(n.x,n.y-5,`-${l}G`,'#94a3b8');flash('#64748b');
-      await note(p,'不運マス',pick([`ブタの貯金箱にカミナリが落ちて${l}G飛び散った…`,`カラスに${l}Gくわえて持っていかれた…`,`穴の空いたポケットから${l}Gこぼれ落ちた…`]),'bad');break}
+    case 'unlucky':{
+      const win=Math.round(p.gold*(ri(25,45)/100))+100+S.day*6;
+      const go=p.human?await ask('ドキドキ運だめし',`<p>カミナリ貯金箱がゴロゴロ鳴っている…<br>運だめしする？</p><p><small>大当たり（45%）：<b>+${win}G</b>前後＋ときどきアイテム<br>ハズレ（55%）：所持金の10〜20%を落とす</small></p>`,[{t:'運だめしする！',v:1,main:true},{t:'やめておく',v:0}]):R()<({gametsui:.95,ijiwaru:.8,akutou:.85,sentou:.7,nonbiri:.35,seigi:.5}[p.pers]??.6);
+      if(!go){if(!p.human)say(p,'今日はやめとこ…');break}
+      if(R()<.45){p.gold+=win;floatText(n.x,n.y-5,`+${win}G`,'#F59E0B');confetti(p.node);sfx('coin');let ex='';if(R()<.35&&p.items.length<6){const k=pick(['full','shoe','imo','scroll','heal'].filter(k=>ITEMS[k]));if(k){p.items.push(k);ex=`<br>おまけに「${ITEMS[k].n}」も出てきた！`}}
+        if(!p.human)say(p,pick(['大当たり～！','ザクザクだ！','運も実力のうち！']));
+        await note(p,'大当たり！',`カミナリが貯金箱に落ちて大爆発！ 中から金貨がザクザク <b>${win}G</b>！${ex}`);break}
+      const g=Math.round(p.gold*(ri(10,20)/100))+ri(10,30);const l=Math.min(p.gold,g);p.gold-=l;floatText(n.x,n.y-5,`-${l}G`,'#94a3b8');flash('#64748b');if(!p.human)say(p,pick(['ハズレ～！','とほほ…','運がない…']));
+      await note(p,'ハズレ…',pick([`ブタの貯金箱にカミナリが落ちて${l}G飛び散った…`,`カラスに${l}Gくわえて持っていかれた…`,`穴の空いたポケットから${l}Gこぼれ落ちた…`]),'bad');break}
     case 'warp':{
       const dests=NODES.filter(x=>x.id!==n.id&&x.reg!=='cave'&&x.t!=='warp'&&x.t!=='castle'),d=pick(dests);
       dust(n.x,n.y);flash('#22d3ee');sfx('magic');
@@ -2751,7 +2758,7 @@ function cpuPick(p,paths){
       case 'bshop':s+=(PERS[p.pers]?.evil||0)*80+(EVIL_BASE[p.cls]||0)*40+(p.wanted>0?20:0)-(p.pers==='seigi'?60:0)+(p.gold>500?8:-10);break;
       case 'shop':{const gs=shopGoods(p,n.shopK,n.tier).filter(g=>!g.k&&pr(p,g.c,n.shopK)<=p.gold-80);s+=gs.length?26+n.tier*6:3;break}
       case 'lot':s+=22;break;
-      case 'unlucky':s+=-25+(p.gold<60?25:0);break;
+      case 'unlucky':s+=({gametsui:22,akutou:16,ijiwaru:14,sentou:12,nonbiri:-10,seigi:4}[p.pers]??8)+(p.gold<200?10:0);break;
       case 'warp':s+=10;break;
       case 'town':{const t=S.towns[n.town],g=power(guardM(t));
         if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=(p.gold>400?14:2)+(t.bank||0)/8;else s+=(pw>g*.9&&hr>.6?48+t.val/40:5)+(pw>g*.9&&hr>.6||hasEvil(p,'suri')?(t.bank||0)/10:0);break}
@@ -2770,7 +2777,7 @@ function t_ok(p,n){const t=S.towns[n.town];return t.owner!==p.id&&pPower(p)>powe
 function canUpgrade(p){return Object.entries(EQUIP).some(([s,E])=>{const nx=p.eq[s]+1;return nx<E.l.length&&p.gold>=E.l[nx][2]})}
 // 止まるマスの説明
 function spaceDesc(p,n){
-  const D={temple:'転職の神殿：お金を払って転職・スキルの入れ替え・スキルの書。毎週最初に来た人は「祝福」でタダ＆職業経験ボーナス',dshrine:'悪魔の祭壇：自分の何かを捧げて悪魔と契約（5日間変身・悪さが全部使える）、または悪魔を退治',bshop:'闇市：悪さの技と悪いアイテムを売り買い（お尋ね者でもOK）',castle:'HP全回復・転職の間',battle:`魔物とバトル（${REG[n.reg]?.n||''}）`,item:'アイテムがもらえる',gold:'お金がもらえる',event:'いいことも悪いことも',spring:'HPが半分回復',path:'たまにできごと',cbattle:'洞窟の強い魔物',ctreasure:'レアなお宝',lot:'大当たりもある',unlucky:'悪いことが起こる',warp:'どこかへワープ',legend:'超強敵！倒すとチート級のお宝'};
+  const D={temple:'転職の神殿：お金を払って転職・スキルの入れ替え・スキルの書。毎週最初に来た人は「祝福」でタダ＆職業経験ボーナス',dshrine:'悪魔の祭壇：自分の何かを捧げて悪魔と契約（5日間変身・悪さが全部使える）、または悪魔を退治',bshop:'闇市：悪さの技と悪いアイテムを売り買い（お尋ね者でもOK）',castle:'HP全回復・転職の間',battle:`魔物とバトル（${REG[n.reg]?.n||''}）`,item:'アイテムがもらえる',gold:'お金がもらえる',event:'いいことも悪いことも',spring:'HPが半分回復',path:'たまにできごと',cbattle:'洞窟の強い魔物',ctreasure:'レアなお宝',lot:'大当たりもある',unlucky:'カミナリ貯金箱の運だめし。大当たりなら所持金が大きくふえる、ハズレなら減る（やめてもOK）',warp:'どこかへワープ',legend:'超強敵！倒すとチート級のお宝'};
   let d;
   if(n.t==='town'){const t=S.towns[n.town];d=t.owner===null?`未占領・番人Lv${t.lv}・価値${t.val}G`:t.owner===p.id?`自分の町（価値${t.val}G）：投資できる`:`${PB(t.owner).name}の町（価値${t.val}G）：奪うチャンス`}
   else if(n.t==='shop')d=`${TIER_N[n.tier]}${SHOP_N[n.shopK]}（★${n.tier+1}）：${n.shopK==='W'?'武器・杖・道具':n.shopK==='S'?'盾・鎧・指輪・道具':'魔法・フィールド魔法'}`;
@@ -2935,7 +2942,7 @@ function heroSvg(){
 const HELP=`<p>CPU3人と、王国一の大富豪を目指すすごろくRPG！</p>
   <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる<br>・<b>資産</b>（所持金＋町＋装備＋お宝）が目標に届いたら、<b>王様の城に一番乗り</b>した人の勝ち！（通りぬけでもOK）</p>
   <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>
-  <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・不運・ワープのマス<br>・最下位は差に応じて変身！ 大差なら<b>ムカムカ大魔王</b>、僅差なら小悪魔や黒猫に</p>`;
+  <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・運だめし・ワープのマス<br>・最下位は差に応じて変身！ 大差なら<b>ムカムカ大魔王</b>、僅差なら小悪魔や黒猫に</p>`;
 async function title(){
   if(!TEST&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches){
     openModal('🖥️ PCで遊んでね','<p>ドタバタ王国すごろくは<b>PC専用</b>のゲームです。</p><p>パソコンのブラウザで同じURLを開いて遊んでね！</p><p><small>'+esc(location.href)+'</small></p>');return}
