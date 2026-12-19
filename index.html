@@ -1150,9 +1150,9 @@ function renderNodes(){
     if(HL.has(n.id)){h+=`<g transform="translate(${n.x} ${n.y})"><circle class="cand" r="6" fill="#FFE08266" stroke="#F59E0B" stroke-width="1.1"/><circle class="candR" r="6" fill="none" stroke="#fff" stroke-width=".5"/></g>`;
       sv+=`<div class="s3 beacon" style="left:${n.x*SC}px;top:${n.y*SC}px"><i></i><b>${HL.get(n.id).length}</b></div>`}
     if(n.t==='legend'){sv+=sp(n.x,n.y-3,[-11,-13,22,17],altarArt(),{s:1});}
-    if(n.t==='temple'){sv+=sp(n.x,n.y-3,[-12,-19,24,23],templeArt(),{s:1,lbl:'転職の神殿'});}
-    if(n.t==='dshrine'){sv+=sp(n.x,n.y-3,[-12,-18,24,22],dshrineArt(),{s:1,lbl:'悪魔の祭壇'});}
-    if(n.t==='bshop'){sv+=sp(n.x,n.y-1,[-11,-14,22,18],tentArt(),{s:.85});}
+    if(n.t==='temple'){sv+=sp(n.x,n.y-1.5,[-12,-19,24,23],templeArt(),{s:.42});}
+    if(n.t==='dshrine'){sv+=sp(n.x,n.y-1.5,[-12,-18,24,22],dshrineArt(),{s:.48});}
+    if(n.t==='bshop'){sv+=sp(n.x,n.y-1,[-11,-14,22,18],tentArt(),{s:.45});}
     if(n.t==='castle'){
       h+=`<ellipse cx="${n.x+2}" cy="${n.y+2}" rx="9" ry="6" fill="#0003"/>`;
       sv+=sp(n.x+2,n.y+1,[-12,-15,24,20],castleArt(),{s:.95});
