@@ -2162,7 +2162,7 @@ async function townSpace(p,t){
     return;
   }
   if(t.owner!==null&&t.owner!==p.id&&hs(PB(t.owner),'shakkin')){const o=PB(t.owner),g=Math.min(p.gold,Math.round(t.val*.03));if(g>0){p.gold-=g;o.gold+=g;render();await note(p,'借金取り',`${o.name}の借金取りがあらわれた！「利子をいただきやす」 ${g}G取り立てられた。`,'bad')}}
-  if(t.owner!==null&&bl(t,'inn')){const fee=Math.min(p.gold,bl(t,'inn')*(30+S.day*2));if(fee>0){p.gold-=fee;t.bank=(t.bank||0)+fee;renderNodes();await note(p,`${t.n}の宿屋`,`宿屋に泊まらされて、宿代${fee}Gを払った（${PB(t.owner).name}の金庫へ）`,'bad')}}
+  if(t.owner!==null&&bl(t,'inn')){const fee=Math.min(p.gold,bl(t,'inn')*(30+S.day*2));const ky=S.kyaku&&S.kyaku[t.node]&&S.kyaku[t.node].until>=S.day?PB(S.kyaku[t.node].by):null;if(fee>0&&ky!==p){p.gold-=fee;if(ky){ky.gold+=fee;render();say(ky,'まいど～！');await note(p,`${t.n}の宿屋`,`客引きにつかまって宿代${fee}Gを払った（${ky.name}のふところへ！）`,'bad')}else{t.bank=(t.bank||0)+fee;renderNodes();await note(p,`${t.n}の宿屋`,`宿屋に泊まらされて、宿代${fee}Gを払った（${PB(t.owner).name}の金庫へ）`,'bad')}}}
   const L=guardLv(t),m=guardM(t);
   const rival=t.owner!==null?PB(t.owner):null;
   let go;
@@ -3350,17 +3350,19 @@ function evilOpts(p){
   const n=NODES[p.node],o=[],E=pactOn(p)?Object.fromEntries(Object.keys(EVILS).map(k=>[k,1])):p.evils||{};
   const near=S.players.filter(x=>x!==p&&!x.ko&&nearIds(p.node,3).includes(x.node));
   if(E.suri&&near.length)o.push({t:'スリ',v:'suri',s:`3マス以内のライバルから所持金の15%をスる（${near.map(x=>x.name).join('・')}）`});
-  if(E.graffiti&&n.t==='town'&&S.towns[n.town].owner!==null&&S.towns[n.town].owner!==p.id)o.push({t:'町に落書き',v:'graffiti',s:'町の価値-15%、週末まで金庫にお金がたまらない'});
+  if(E.graffiti&&n.t==='town'&&S.towns[n.town].owner!==null&&S.towns[n.town].owner!==p.id)o.push({t:'町に落書き',v:'graffiti',s:'週末までこの町の金庫にお金がたまらない'});
   if(E.fake&&n.t==='shop'&&!(S.fake&&S.fake[n.id]!==undefined))o.push({t:'にせ看板を立てる',v:'fake',s:'次にこの店に止まったライバルから「入場料」をだまし取る'});
   if(E.poison&&n.t==='spring'&&!(S.poison&&S.poison[n.id]!==undefined))o.push({t:'泉に毒を入れる',v:'poison',s:'次に止まったライバルはHP-35%＋呪い'});
   if(E.forge)o.push({t:'にせ金づくり',v:'forge',s:`${200+S.day*10}Gを作る（懸賞金+400）`});
   if(E.sic&&S.players.some(x=>x!==p&&!x.ko))o.push({t:'魔物をけしかける',v:'sic',s:'ライバル1人に強い魔物をおそわせる'});
   if(E.bribe&&p.wanted>0)o.push({t:'役人にワイロ',v:'bribe',s:`${Math.round(bounty(p)*.3)}G払って懸賞金を半分に`});
   if(E.king&&n.t==='castle')o.push({t:'王様の宝物庫にしのびこむ',v:'king',s:`成功率${Math.round(kingChance(p)*100)}%・王家の秘宝やお金。見つかると近衛隊長とバトル`});
-  if(n.t==='town'){const t=S.towns[n.town];if(t.owner!==p.id){if(E.town)o.push({t:'町の金庫をおそう',v:'town',s:`成功率${Math.round(townChance(p)*100)}%・約${Math.round(t.val*.3+S.day*5)}G。町の価値が下がる`});if(E.smash&&t.owner!==null)o.push({t:'町で大暴れ（価値を下げる）',v:'smash',s:`${PB(t.owner).name}の町の価値を25%下げる`})}}
+  if(n.t==='town'){const t=S.towns[n.town];if(t.owner!==p.id){if(E.town)o.push({t:'町の金庫をおそう',v:'town',s:`成功率${Math.round(townChance(p)*100)}%・約${Math.round(t.val*.3+S.day*5)}G。町の価値が下がる`});if(E.smash&&t.owner!==null)o.push({t:'町で大暴れ（建物をこわす）',v:'smash',s:Object.keys(BLD).some(b=>bl(t,b))?`${PB(t.owner).name}の町の建物を1つこわす`:'建物がないので金庫を荒らす'})}}
   if(E.bridge&&n.bridge&&!(S.broken&&S.broken[n.id]>=S.day))o.push({t:'橋をこわす',v:'bridge',s:'3日間だれもこの橋を通れない'});
   if(E.pit&&!['castle','town','shop','legend','boss','bshop','dshrine','temple'].includes(n.t)&&!(S.pit&&S.pit[n.id]!==undefined))o.push({t:'落とし穴をほる',v:'pit',s:'止まったライバルはHPとお金を落とす（あなたのものに）'});
-  if(E.rumor&&n.t!=='castle'&&n.t!=='town')o.push({t:'町に悪いうわさを流す',v:'rumor',s:'資産トップの町1つの価値を15%下げる'});
+  if(E.rumor&&n.t!=='castle'&&n.t!=='town')o.push({t:'悪いうわさを流す',v:'rumor',s:'資産トップのライバルが一番町を持つ地方の株価を20%下げる'});
+  if(E.nisesatsu&&S.players.some(x=>x!==p&&!x.ko&&x.gold>50))o.push({t:'ニセ札をつかませる',v:'nisesatsu',s:'ライバル1人の所持金20%を5日間使えなくする'});
+  if(E.kyaku&&n.t==='town'){const t=S.towns[n.town];if(t.owner!==null&&t.owner!==p.id&&bl(t,'inn')&&!(S.kyaku&&S.kyaku[t.node]&&S.kyaku[t.node].until>=S.day))o.push({t:'客引きをする',v:'kyaku',s:`7日間、${t.n}の宿代があなたのものに`})}
   return o;
 }
 const kingChance=p=>clamp(kgB(p)+.22+SPD(p)*.018+thfLv(p)*.05+(p.cls==='盗賊'?.12:p.cls==='影の怪盗'?.2:p.cls==='シュシュッと忍者'?.15:0),.08,.8);
@@ -3392,12 +3394,12 @@ async function doEvil(p,v){
     await note(p,'金庫をおそった！',`${t.n}の金庫から${g}Gを奪った！ 町の価値は${t.val}Gに下がった。<br>懸賞金 <b>${bounty(p)}G</b>`,'bad');
     if(ow&&ow.human&&!p.human)await ask('町がおそわれた！',`<p>${esc(p.name)}が${esc(t.n)}の金庫をおそった！ 価値が${t.val}Gに下がった…</p>`,[{t:'ゆるさん！',v:1}]);return;
   }
-  if(v==='smash'){const t=S.towns[n.town],ow=PB(t.owner);t.val=Math.max(60,Math.round(t.val*.75));shake();dust(n.x,n.y);crime(p,250,`${t.n}で大暴れした`);await note(p,'大暴れ！',`${t.n}で大暴れ！ ${ow.name}の町の価値が${t.val}Gに下がった。懸賞金${bounty(p)}G`,'bad');if(ow.human&&!p.human)await ask('町が荒らされた！',`<p>${esc(p.name)}が${esc(t.n)}で大暴れ！ 価値が${t.val}Gに…</p>`,[{t:'ゆるさん！',v:1}]);return}
+  if(v==='smash'){const t=S.towns[n.town],ow=PB(t.owner);const bs=Object.keys(BLD).filter(b=>bl(t,b));shake();dust(n.x,n.y);let what;if(bs.length){const b=pick(bs);delete t.b[b];what=`${BLD[b].n}（Lv${'★'}）がこわされた`.replace('（Lv★）','');}else{const g=Math.round((t.bank||0)*.5);t.bank=(t.bank||0)-g;what=g?`建物がないので金庫が荒らされて${g}Gがばらまかれた`:'建物がなくて、こわすものがなかった…';}renderNodes();render();crime(p,250,`${t.n}で大暴れした`);await note(p,'大暴れ！',`${t.n}で大暴れ！ ${ow.name}の町の${what}。懸賞金${bounty(p)}G`,'bad');if(ow.human&&!p.human)await ask('町が荒らされた！',`<p>${esc(p.name)}が${esc(t.n)}で大暴れ！ ${esc(what)}…</p>`,[{t:'ゆるさん！',v:1}]);return}
   if(v==='bridge'){S.broken=S.broken||{};S.broken[n.id]=S.day+3;shake();dust(n.x,n.y);sfx('bad');renderNodes();crime(p,300,'橋をこわした');await note(p,'橋をこわした！',`バキバキッ！ 3日間この橋はだれも通れない。懸賞金${bounty(p)}G`,'bad');return}
   if(v==='pit'){S.pit=S.pit||{};S.pit[n.id]=p.id;dust(n.x,n.y);renderNodes();crime(p,200,'落とし穴をほった');await note(p,'落とし穴をほった',`ザクザク…ライバルが止まったらズボッ！ 懸賞金${bounty(p)}G`,'bad');return}
   if(v==='rumor'){const os=S.players.filter(o=>o!==p&&townsOf(o).length);if(!os.length){await note(p,'うわさ話','だれも町を持っていない…うわさは広まらなかった。');return}
-    const top=os.reduce((a,b)=>assets(a)>assets(b)?a:b),t=townsOf(top).reduce((a,b)=>a.val>b.val?a:b);t.val=Math.max(60,Math.round(t.val*.85));crime(p,150,'悪いうわさを流した');
-    await note(p,'悪いうわさ',`「${t.n}のスープにはカエルが入ってるらしい」…${top.name}の${t.n}の価値が${t.val}Gに下がった。懸賞金${bounty(p)}G`,'bad');return}
+    const top=os.reduce((a,b)=>assets(a)>assets(b)?a:b);const cnt={};townsOf(top).forEach(t=>{const r=tReg(t);cnt[r]=(cnt[r]||0)+1});const r=Object.keys(cnt).reduce((a,b)=>cnt[a]>=cnt[b]?a:b);stkInit();const b4=stkPrice(r);S.stk[r].m=Math.max(.2,S.stk[r].m*.8);const af=stkPrice(r);crime(p,150,'悪いうわさを流した');
+    await note(p,'悪いうわさ',`「${REG[r].n}の町はもうダメらしい…」 うわさが広まって、${top.name}の地元・${REG[r].n}の株価が${b4}G→${af}Gに下がった。懸賞金${bounty(p)}G`,'bad');return}
 }
 async function humanEvil(p){
   const o=evilOpts(p);if(!o.length)return;
@@ -3412,7 +3414,7 @@ async function cpuEvil(p){
   if(R()>ev*.6)return;
   const o=evilOpts(p).map(x=>x.v);if(!o.length)return;
   const w={};if(o.includes('king')&&pPower(p)>power(royalGuard(p))*.8)w.king=3;if(o.includes('town'))w.town=3;if(o.includes('smash'))w.smash=1.5;if(o.includes('bridge'))w.bridge=1;if(o.includes('pit'))w.pit=1.5;if(o.includes('rumor'))w.rumor=.35;
-  for(const k of ['suri','graffiti','fake','poison','forge','sic'])if(o.includes(k))w[k]=1.5;if(o.includes('bribe')&&p.gold>bounty(p))w.bribe=4;
+  for(const k of ['suri','graffiti','fake','poison','forge','sic','nisesatsu','kyaku'])if(o.includes(k))w[k]=1.5;if(o.includes('bribe')&&p.gold>bounty(p))w.bribe=4;
   if(p.pers==='ijiwaru'){for(const k of ['pit','bridge','rumor','smash','graffiti','fake','poison','sic'])if(w[k])w[k]*=3}
   if(p.pers==='akutou'||p.pers==='gametsui'){for(const k of ['king','town'])if(w[k])w[k]*=3}
   if(!Object.keys(w).length)return;
@@ -3535,10 +3537,10 @@ async function buyFx(p,g,cost,before){
 }
 // ===== 闇市：悪さの技・悪いアイテム =====
 const EVILS={
-  rumor:{n:'悪いうわさ',p:150,d:'資産トップの町の価値を15%下げる'},
+  rumor:{n:'悪いうわさ',p:150,d:'資産トップのライバルが一番町を持つ地方の株価を20%下げる'},
   pit:{n:'落とし穴ほり',p:200,d:'止まったライバルはHPとお金を落とす'},
-  graffiti:{n:'落書きスプレー',p:220,d:'ライバルの町の価値-15%、週末まで金庫にお金がたまらない'},
-  smash:{n:'大暴れ',p:250,d:'ライバルの町の価値を25%下げる'},
+  graffiti:{n:'落書きスプレー',p:220,d:'ライバルの町に落書き。週末まで金庫にお金がたまらない'},
+  smash:{n:'大暴れ',p:250,d:'ライバルの町の建物を1つこわす'},
   bribe:{n:'ワイロの渡し方',p:250,d:'お尋ね者のとき、お金で懸賞金を半分にする（悪さに数えない）'},
   bridge:{n:'橋こわし',p:300,d:'3日間その橋を通れなくする'},
   suri:{n:'スリの技',p:300,d:'3マス以内のライバルから所持金の15%をスる'},
@@ -3548,8 +3550,11 @@ const EVILS={
   sic:{n:'魔物つかい',p:450,d:'ライバル1人に強い魔物をけしかける'},
   town:{n:'金庫やぶり',p:500,d:'町の金庫をおそう'},
   forge:{n:'にせ金づくり',p:500,d:'お金を作る（そのかわり懸賞金がドカンと上がる）'},
-  king:{n:'王宮しのびこみ',p:900,d:'王様の宝物庫から王家の秘宝やお金を盗む'}
+  king:{n:'王宮しのびこみ',p:900,d:'王様の宝物庫から王家の秘宝やお金を盗む'},
+  nisesatsu:{n:'ニセ札つかませ',p:350,d:'ライバル1人の所持金20%をニセ札にすりかえる（5日間使えない）'},
+  kyaku:{n:'客引き',p:400,d:'宿屋のあるライバルの町で7日間、宿代を横取りする'}
 };
+for(const k in EVILS)EVILS[k].p=Math.round(EVILS[k].p*1.6/10)*10;
 const hasEvil=(p,k)=>!!(p.evils&&p.evils[k])||pactOn(p);
 const pactOn=p=>!!(p&&p.pact&&p.dark>0);
 function usePick(p){const i=p.items.indexOf('lockpick');if(i<0)return false;p.items.splice(i,1);toast(`${p.name}：万能ピッキングでカチャリ！`);return true}
@@ -3581,7 +3586,7 @@ async function doEvil2(p,v,n){
     const ok=R()<clamp(kgB(p)+.55+thfLv(p)*.05+SPD(p)*.015,.3,.92);await sneakFx(p,ok,'あっ、スリだ！');
     if(!ok){crime(p,120,'スリに失敗した');await note(p,'スリ失敗！',`${o.name}に気づかれた！ 懸賞金${bounty(p)}G`,'bad');return}
     p.thf=(p.thf||0)+1;const g=Math.round(o.gold*.15);o.gold-=g;p.gold+=g;crime(p,g+120,`${o.name}の財布をスった`);await note(p,'スった！',`${o.name}の財布から${g}Gをスった！ 懸賞金${bounty(p)}G`,'bad');if(o.human&&!p.human)await ask('スられた！',`<p>${esc(p.name)}に${g}Gスられた！</p>`,[{t:'ぐぬぬ',v:1}]);return}
-  if(v==='graffiti'){const t=S.towns[n.town],ow=PB(t.owner);t.val=Math.max(60,Math.round(t.val*.85));t.graf=1;dust(n.x,n.y);crime(p,200,`${t.n}に落書きした`);await note(p,'落書き！',`${t.n}の壁じゅうに落書き！ 価値が${t.val}Gに下がって、週末まで金庫にお金がたまらない。懸賞金${bounty(p)}G`,'bad');if(ow.human&&!p.human)await ask('町に落書き！',`<p>${esc(p.name)}が${esc(t.n)}に落書きした！</p>`,[{t:'ゆるさん！',v:1}]);return}
+  if(v==='graffiti'){const t=S.towns[n.town],ow=PB(t.owner);t.graf=1;dust(n.x,n.y);renderNodes();crime(p,200,`${t.n}に落書きした`);await note(p,'落書き！',`${t.n}の壁じゅうに落書き！ 週末まで金庫にお金がたまらない。懸賞金${bounty(p)}G`,'bad');if(ow.human&&!p.human)await ask('町に落書き！',`<p>${esc(p.name)}が${esc(t.n)}に落書きした！</p>`,[{t:'ゆるさん！',v:1}]);return}
   if(v==='fake'){S.fake=S.fake||{};S.fake[n.id]=p.id;renderNodes();crime(p,150,'にせ看板を立てた');await note(p,'にせ看板','「本日特別入場料」…ククク。懸賞金'+bounty(p)+'G','bad');return}
   if(v==='poison'){S.poison=S.poison||{};S.poison[n.id]=p.id;renderNodes();crime(p,250,'泉に毒を入れた');await note(p,'毒の井戸','泉に毒をこっそり…。懸賞金'+bounty(p)+'G','bad');return}
   if(v==='forge'){const g=200+S.day*10;p.gold+=g;floatText(n.x,n.y-6,`+${g}G`,'#a3a3a3');crime(p,400,'にせ金を作った');await note(p,'にせ金づくり',`ガッチャンガッチャン…${g}Gを作った！ でも懸賞金${bounty(p)}G`,'bad');return}
@@ -3608,7 +3613,7 @@ async function darkShop(p){
   }
   while(true){
     const opts=[];
-    for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);if(p.evils[k]&&p.evils[k]<EV_USES)opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#7c3aed"></i>${esc(e.n)} を補充（あと${p.evils[k]}回→${EV_USES}回）　${Math.round(c/2)}G</span>`,v:{refE:k,c:Math.round(c/2)},s:'回数をいっぱいにもどす：'+e.d,dis:p.gold<Math.round(c/2)});
+    for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);if(p.evils[k]&&p.evils[k]<EV_USES)opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#7c3aed"></i>${esc(e.n)} を補充（あと${p.evils[k]}回→${EV_USES}回）　${Math.round(c*.7)}G</span>`,v:{refE:k,c:Math.round(c*.7)},s:'回数をいっぱいにもどす：'+e.d,dis:p.gold<Math.round(c*.7)});
       opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}（あと${p.evils[k]}回）　→ ${Math.round(c/2*p.evils[k]/EV_USES)}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2*p.evils[k]/EV_USES)},s:'覚えている悪さ：'+e.d,cls:'bOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
     for(const k of BAD_IT){const c=dc(ITEMS[k].p);opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#84cc16"></i>${esc(ITEMS[k].n)}　${c}G</span>`,v:{buyI:k,c},s:'悪いアイテム：'+ITEMS[k].d,dis:p.gold<c||p.items.length>=6})}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0)opts.push({t:`${TR[k].n}${p.tr[k]>1?' ×'+p.tr[k]:''}　→ ${Math.round(TR[k].v*1.3)}G`,v:{tr:k},s:`お宝をこっそり高く買い取り（${stars(TR[k].r)}）`,cls:'eqBag'});
@@ -4623,6 +4628,7 @@ const _rp2=renderPlayers;renderPlayers=function(){_rp2();if(!S)return;
   for(const p of S.players){const el=$('pc'+p.id);if(!el)continue;let h='';const o=allyOf(p);
     if(o)h+=`<span class="ptag al" style="--c:${o.col}">🤝${esc(o.name)}</span>`;
     if(hbOf(p))h+=`<span class="ptag hb">🎯${hbOf(p)}G</span>`;
+    if(p.frz&&p.frz.length)h+=`<span class="ptag gr" style="--c:#64748b">🧾ニセ札${p.frz.reduce((x,f)=>x+f.g,0)}G</span>`;
     const g=grudgeTop(p);if(g&&!p.human)h+=`<span class="ptag gr" style="--c:${g.col}">💢${esc(g.name)}</span>`;
     if(h)el.insertAdjacentHTML('beforeend',`<div class="ptags">${h}</div>`)}};
 // 伝説の魔物（さすらい）をマップに
@@ -4713,6 +4719,20 @@ function evUse(p,k){if(!p.evils||!p.evils[k]){return}if(pactOn(p))return;p.evils
 const _de7=doEvil;doEvil=async function(p,v){if(EVILS[v])evUse(p,v);return _de7(p,v)};
 const _rs7=robShop;robShop=async function(p,...a){evUse(p,'shoprob');return _rs7(p,...a)};
 const _eo7=evilOpts;evilOpts=function(p){const o=_eo7(p);for(const x of o){const n=p.evils&&p.evils[x.v];if(pactOn(p))x.s=(x.s||'')+'（契約中は使い放題）';else if(n)x.t+=`（あと${n}回）`}return o};
+
+// ---- 新しい悪さ：ニセ札・客引き ----
+const _de8=doEvil;doEvil=async function(p,v){
+  if(v!=='nisesatsu'&&v!=='kyaku')return _de8(p,v);
+  if(EVILS[v])evUse(p,v);p.evilD=S.day;const n=NODES[p.node];
+  if(v==='nisesatsu'){const rv=S.players.filter(x=>x!==p&&!x.ko&&x.gold>50);if(!rv.length)return;
+    const o=p.human?await ask('ニセ札をつかませる','<p>だれにつかませる？</p>',rv.map(x=>({t:x.name,v:x,s:`所持金${x.gold}G → ${Math.round(x.gold*.2)}Gが使えなくなる`}))):rv.reduce((a,b)=>a.gold>b.gold?a:b);if(!o)return;
+    const g=Math.round(o.gold*.2);o.gold-=g;o.frz=(o.frz||[]);o.frz.push({g,until:S.day+5});render();await fieldFx(p,o,'#64748b','ニセ札');crime(p,200,`${o.name}にニセ札をつかませた`);
+    await note(p,'ニセ札つかませ',`${o.name}の財布の中身を、こっそりニセ札にすりかえた！ ${g}Gが5日間使えない。`,'bad');
+    if(o.human&&!p.human)await ask('ニセ札だ！',`<p>財布の中の${g}Gがニセ札にすりかわっていた！<br><small>5日後に本物がもどってくる…らしい。</small></p>`,[{t:'だれのしわざだ！',v:1}]);return}
+  const t=S.towns[n.town];S.kyaku=S.kyaku||{};S.kyaku[t.node]={by:p.id,until:S.day+7};renderNodes();crime(p,150,`${t.n}で客引きをした`);
+  await note(p,'客引き',`「いい宿ありますよ～」 7日間、${t.n}の宿代はあなたのふところに入る！`,'bad');
+};
+const _ds8=dayStart;dayStart=async function(){await _ds8();if(!S||S.over)return;for(const p of S.players)if(p.frz&&p.frz.length){const back=p.frz.filter(f=>f.until<=S.day);if(back.length){const g=back.reduce((a,f)=>a+f.g,0);p.gold+=g;p.frz=p.frz.filter(f=>f.until>S.day);log(`${p.name}のニセ札騒ぎがおさまって${g}Gがもどった`)}}render()};
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
