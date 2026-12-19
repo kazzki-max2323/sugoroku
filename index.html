@@ -4218,10 +4218,14 @@ $('stkM').addEventListener('click',e=>{if(e.target===$('stkM'))stkClose()});
 
 // カーソルをあてると説明
 {const tb=$('tipBox');let cur=null;
- addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el===cur)return;cur=el;if(!el){tb.classList.remove('show');return}
-   const [n,t,...d]=el.dataset.tip.split('｜');tb.innerHTML=`<b>${esc(n)}</b>${t?`<em>${esc(t)}</em>`:''}<span>${d.map(esc).join('<br>')}</span>`;tb.classList.add('show')});
- addEventListener('mousemove',e=>{if(!cur)return;const w=tb.offsetWidth,h=tb.offsetHeight;let x=e.clientX+16,y=e.clientY+18;if(x+w>innerWidth-6)x=e.clientX-w-12;if(y+h>innerHeight-6)y=e.clientY-h-12;tb.style.left=x+'px';tb.style.top=y+'px'});
- addEventListener('mousedown',()=>{tb.classList.remove('show');cur=null});}
+ const upd=tg=>{const el=tg&&tg.closest&&tg.closest('[data-tip]');if(el===cur)return;cur=el;if(!el){tb.classList.remove('show');return}
+   const [n,t,...d]=el.dataset.tip.split('｜');tb.innerHTML=`<b>${esc(n)}</b>${t?`<em>${esc(t)}</em>`:''}<span>${d.map(esc).join('<br>')}</span>`;tb.classList.add('show')};
+ let mx=-1,my=-1;addEventListener('mouseover',e=>{if(!hold)upd(e.target)});
+ // 画面が切りかわってカーソルが止まったままでも出るように
+ const pos=()=>{if(!cur)return;const w=tb.offsetWidth,h=tb.offsetHeight;let x=mx+16,y=my+18;if(x+w>innerWidth-6)x=mx-w-12;if(y+h>innerHeight-6)y=my-h-12;tb.style.left=x+'px';tb.style.top=y+'px'};
+ let hold=0;setInterval(()=>{if(mx<0||hold)return;if(cur&&!cur.isConnected)cur=null;upd(document.elementFromPoint(mx,my));pos()},250);
+ addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;hold=0;upd(e.target);pos()});
+ addEventListener('mousedown',()=>{tb.classList.remove('show');cur=null;hold=1});}
 
 // 町の情報
 const BLD_IC={wall:'🧱',tower:'🗼',inn:'🛏️',bank:'🏦',shop:'🏭'};
