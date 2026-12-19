@@ -680,11 +680,9 @@ svg .chr *,svg .mon *{vector-effect:none}
 #wxB{display:flex;gap:6px;align-items:center;background:linear-gradient(90deg,var(--sc),#fff 70%);cursor:default}#wxB span,#wxB b{font-size:13px;font-weight:900;color:var(--ink)}
 #wxL{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 #wxL::before{content:'';position:absolute;left:-10%;right:-10%;top:-100%;height:200%;display:none}
-#wxL.wx-rain::before,#wxL.wx-storm::before{display:block;background:repeating-linear-gradient(100deg,transparent 0 22px,#dbeafe99 22px 23.5px,transparent 23.5px 47px);background-size:100% 64px;animation:wxFall .45s linear infinite}
-#wxL.wx-storm::before{animation-duration:.3s}
-#wxL.wx-rain{background:#1e3a5f22}#wxL.wx-storm{background:#0f172a44;animation:wxBolt 6s infinite}
-#wxL.wx-snow::before,#wxL.wx-bliz::before{display:block;background-image:radial-gradient(circle,#fff 0 2.2px,transparent 3px),radial-gradient(circle,#fff 0 1.5px,transparent 2px);background-size:70px 70px,43px 43px;background-position:0 0,20px 30px;animation:wxFall 4s linear infinite}
-#wxL.wx-bliz::before{animation-duration:1.4s}
+#wxC{position:absolute;inset:0;width:100%;height:100%}
+#wxL.wx-rain{background:linear-gradient(#1e293b40,#33415522 60%,#1e293b30)}#wxL.wx-storm{background:linear-gradient(#0f172a70,#1e293b40 60%,#0f172a55)}
+#wxL.wx-rain::after,#wxL.wx-storm::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#0f172a55)}
 #wxL.wx-bliz{background:#e0f2fe40}#wxL.wx-snow{background:#e0f2fe1a}
 #wxL.wx-cloud{background:#64748b22}
 #wxL.wx-sunny{background:radial-gradient(ellipse at 85% 0%,#fff7c2aa,transparent 55%)}
@@ -705,6 +703,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 .wildM b{font:900 18px/1 "M PLUS Rounded 1c",sans-serif;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke fill;white-space:nowrap}
 @keyframes wmBob{50%{transform:translateY(-10px) scale(1.04)}}
 .frzB{transform:translate(-50%,-100%);z-index:4;pointer-events:none}.frzB b{font:900 16px/1 "M PLUS Rounded 1c",sans-serif;color:#0369a1;background:#e0f2fe;border:3px solid var(--ink);border-radius:10px;padding:3px 7px;white-space:nowrap}
+.wzS{width:100%;margin-top:6px;padding-top:6px;border-top:2px dashed #f59e0b;display:flex;flex-direction:column;align-items:center;gap:4px}.wzS em{font-style:normal;font-weight:900;font-size:12px;background:#b45309;color:#fff;border-radius:999px;padding:0 10px}.wzR{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tn.wzN{background:#fff7ed}.tn.wzN.got{background:#fde68a}
 #mT.evT{background:linear-gradient(90deg,#fb923c,#facc15)}
 </style>
 
@@ -720,7 +719,7 @@ svg .chr *,svg .mon *{vector-effect:none}
       <g id="bgL"></g><g id="nodeL"></g><g id="decoL"></g><g id="cloudL"></g><g id="tokL"></g><g id="fxL"></g>
     </svg>
     <div id="spr"></div><div id="tok3"></div></div></div>
-    <div id="wxL"></div>
+    <div id="wxL"><canvas id="wxC"></canvas></div>
     <button id="camB">全体</button>
     <div id="banner"></div>
   </section>
@@ -1812,9 +1811,10 @@ async function battle(A,B,o={}){
     let aC;
     if(att.human){
       bMsg('<b>攻撃のチャンス！</b> どうする？');
-      aC=await choose([{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},{t:att.am?AMAG[att.am].n:'魔法',v:'mag',s:`魔力${att.mg}で攻撃`},{t:'必殺技：'+CLASSES[att.cls].sk,v:'sk',s:att.skUsed?'この戦闘ではもう使った':CLASSES[att.cls].sd,dis:att.skUsed,cls:'skB'}].concat(o.canFlee?[{t:'逃げる',v:'flee',s:att.cls==='影の怪盗'?'必ず逃げられる':'素早さ勝負'}]:[]),$('bBtns'));
+      aC=await choose([{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},{t:att.am?AMAG[att.am].n:'魔法',v:'mag',s:`魔力${att.mg}で攻撃`},{t:'必殺技：'+CLASSES[att.cls].sk,v:'sk',s:att.skUsed?'この戦闘ではもう使った':CLASSES[att.cls].sd,dis:att.skUsed,cls:'skB'}].concat(((att.ref&&att.ref.wz)||[]).filter(k=>k!==att.cls&&CLASSES[k]).map(k=>({t:'必殺技：'+CLASSES[k].sk,v:'w:'+k,s:att.skUsed?'この戦闘ではもう使った':'覚えた技：'+CLASSES[k].sd,dis:att.skUsed,cls:'skB'})),o.canFlee?[{t:'逃げる',v:'flee',s:att.cls==='影の怪盗'?'必ず逃げられる':'素早さ勝負'}]:[]),$('bBtns'));
       setCard('cd'+side(att),aC==='sk'?'必殺技':A_N[aC],'mine');
-    }else{aC=cpuAtk(att);if(show)setCard('cd'+side(att),'?','hide')}
+    }else{aC=cpuAtk(att);if(aC==='sk'&&att.ref&&att.ref.wz&&att.ref.wz.length&&R()<.6)aC='w:'+pick(att.ref.wz);if(show)setCard('cd'+side(att),'?','hide')}
+    att.wzc=null;if(typeof aC==='string'&&aC.startsWith('w:')){att.wzc=aC.slice(2);aC='sk';if(att.human&&show)setCard('cd'+side(att),'必殺技','mine')}
     if(aC==='flee'){
       if(att.cls==='影の怪盗'||att.cls==='シュシュッと忍者'||hs(att.ref,'nigeru')||R()<clamp(.45+(att.sp-def.sp)*.05+(att.cls==='盗賊'?.15:0),.15,.95)){bMsg('うまく逃げ切った！');await sleep(900);$('bt').className='';sync(A);sync(B);return {fled:true}}
       bMsg('逃げられなかった！');await sleep(900);cnt.set(att,cnt.get(att)+1);[att,def]=[def,att];continue;
@@ -1838,11 +1838,11 @@ async function battle(A,B,o={}){
     if(r.again&&def.hp>0)r.text+=' 相手はしびれて動けない！';
     if(show){
       bMsg('せーの…');await sleep(450);
-      setCard('cd'+side(att),aC==='sk'?CLASSES[att.cls].sk:aC==='mag'&&att.am?AMAG[att.am].n:A_N[aC],'flip');setCard('cd'+side(def),dC==='mguard'&&def.dm?DMAG[def.dm].n:D_N[dC],'flip');
+      setCard('cd'+side(att),aC==='sk'?CLASSES[att.wzc||att.cls].sk:aC==='mag'&&att.am?AMAG[att.am].n:A_N[aC],'flip');setCard('cd'+side(def),dC==='mguard'&&def.dm?DMAG[def.dm].n:D_N[dC],'flip');
       await sleep(650);
       await playHit(r,aC,dC,att,def,side);
       bUpdate(A,B);
-      bMsg(`${esc(att.name)}の【${aC==='sk'?CLASSES[att.cls].sk:A_N[aC]}】 vs ${esc(def.name)}の【${D_N[dC]}】<br>${esc(r.text)} ${esc(tgt.name)}に <b>${r.dmg}</b> ダメージ！`);
+      bMsg(`${esc(att.name)}の【${aC==='sk'?CLASSES[att.wzc||att.cls].sk:A_N[aC]}】 vs ${esc(def.name)}の【${D_N[dC]}】<br>${esc(r.text)} ${esc(tgt.name)}に <b>${r.dmg}</b> ダメージ！`);
       await sleep(1300);
     }
     cnt.set(att,cnt.get(att)+1);
@@ -4085,7 +4085,7 @@ async function skillMenu(p){
   while(true){
   const c=p.cls,L=jobL(p,c),x=p.jx[c]||0,nx=JXP_T[L]||null,px=JXP_T[L-1];
   const tags=(CTAG[c]||'').split(' ').map(k=>KIND_N[k]).join('・');
-  const buy=treeNodes(c).filter(nd=>nodeSt(p,c,nd)==='ok').map(nd=>({html:`<span class="buyR">${skChip(nd.id,1)}を覚える<b>${nd.cost}pt</b></span>`,v:{nd},s:SKILLS[nd.id].d,cls:'lrnB'}));
+  const buy=treeNodes(c).filter(nd=>nodeSt(p,c,nd)==='ok').map(nd=>({html:`<span class="buyR">${skChip(nd.id,1)}を覚える<b>${nd.cost}pt</b></span>`,v:{nd},s:SKILLS[nd.id].d,cls:'lrnB'})).concat(wzNodes(c).filter(w=>wzSt(p,c,w)==='ok').map(w=>({html:`<span class="buyR">${wzChip(w.k)}を覚える<b>${w.cost}pt</b></span>`,v:{wz:w},s:'必殺技：'+CLASSES[w.k].sd,cls:'lrnB'})));
   const acts=p.sk.filter(id=>SKILLS[id].act).map(id=>{const cd=(p.skCd||{})[id]||0;return {html:`<span class="buyR">${skChip(id,1)}を使う</span>`,v:{use:id},s:cd>S.day?`あと${cd-S.day}日で使える`:SKILLS[id].d,dis:cd>S.day}});
   mCls='skT';
   const v=await ask('スキルツリー',`<div class="jobH">${charSvg(c,p.col,'idle')}<div><b>${esc(c)}</b> 職業レベル <b>${L}</b>${L<5?`<div class="jxB"><i style="width:${Math.round((x-px)/(nx-px)*100)}%"></i></div><small>次のレベルまで ${nx-x}</small>`:'<small>　きわめた！</small>'}<span class="spN">スキルポイント <b>${p.spt||0}</b>pt</span><small>${esc(tags)}をするとポイントがたまりやすい</small></div></div>
@@ -4094,6 +4094,7 @@ ${treeHtml(p,c)}
   if(!v)return;
   if(v.use)return await useSkill(p,v.use);
   if(v.nd){await buyNode(p,c,v.nd);render();noPin=true;keepScroll=lastScroll}
+  if(v.wz){await wzBuy(p,c,v.wz);render();noPin=true;keepScroll=lastScroll}
   }
 }
 async function useSkill(p,id,tgt){
@@ -4512,14 +4513,45 @@ function seasonArt(i){
 
 // ---- 天気のレイヤー・HUD ----
 function renderWx(){
-  if(!S){$('wxB').style.display='none';$('wxL').className='';return}
+  if(!S){$('wxB').style.display='none';$('wxL').className='';wxAnim(null);return}
   if(!S.wx)rollWx();
   const s=SEASON[seasonI(S.day)],w=WX[S.wx];const b=$('wxB');b.style.display='';b.style.setProperty('--sc',s[2]);
   b.innerHTML=`<span>${s[1]}${s[0]}</span><b>${w[1]}${w[0]}</b>`;
   b.dataset.tip=`${s[0]}・${w[0]}｜天気と季節｜${w[2]||'とくに影響なし'}${seasonI(S.day)===3?'｜冬：北の地方（白雪の峰・ツルツル氷原）が凍って外から入れない':seasonI(S.day)===2?'｜秋：町の金庫が毎日多めにたまる':''}`;
-  $('wxL').className='wx-'+S.wx;
+  $('wxL').className='wx-'+S.wx;wxAnim(S.wx);
 }
 
+
+// ---- 雨・雪のアニメ（キャンバス） ----
+const WXA={on:null,drops:[],spl:[],t0:0,bolt:0,w:0,h:0,d:1};
+function wxSize(){const c=$('wxC');if(!c)return;const r=c.getBoundingClientRect(),d=Math.min(1.5,devicePixelRatio||1);if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}WXA.w=r.width;WXA.h=r.height;WXA.d=d}
+function wxDrop(k,init){const W=WXA.w,H=WXA.h,z=Math.random();
+  if(k==='rain'||k==='storm'){const sp=(k==='storm'?1100:780)*(.55+z*.6);return {z,x:Math.random()*(W+200)-100,y:init?Math.random()*H:-30-Math.random()*H*.3,len:(14+z*30)*(k==='storm'?1.3:1),sp,gy:H*(.15+Math.random()*.85)}}
+  return {z,x:Math.random()*W,y:init?Math.random()*H:-10,r:1+z*2.6,sp:(k==='bliz'?140:45)*(.5+z),ph:Math.random()*6.3,gy:H+20}}
+function wxLoop(now){
+  const k=WXA.on;if(!k)return;const c=$('wxC'),g=c.getContext('2d');const dt=Math.min(.05,(now-(WXA.t0||now))/1000);WXA.t0=now;
+  const W=WXA.w,H=WXA.h;g.setTransform(WXA.d,0,0,WXA.d,0,0);g.clearRect(0,0,W,H);
+  const rain=k==='rain'||k==='storm',wind=k==='storm'?.28:k==='bliz'?.9:rain?.12:.15;
+  const want=rain?(k==='storm'?260:170):(k==='bliz'?260:130);while(WXA.drops.length<want)WXA.drops.push(wxDrop(rain?k:k,true));
+  for(let i=0;i<WXA.drops.length;i++){const p=WXA.drops[i];
+    if(rain){p.y+=p.sp*dt;p.x+=p.sp*wind*dt;
+      const a=.3+p.z*.55,gr=g.createLinearGradient(p.x,p.y,p.x-p.len*wind,p.y-p.len);gr.addColorStop(0,`rgba(240,248,255,${a})`);gr.addColorStop(1,'rgba(240,248,255,0)');g.strokeStyle=gr;g.lineWidth=.9+p.z*1.8;g.lineCap='round';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.len*wind,p.y-p.len);g.stroke();
+      if(p.y>=p.gy){if(p.z>.35&&WXA.spl.length<90)WXA.spl.push({x:p.x,y:p.y,t:0,s:.6+p.z*.8});WXA.drops[i]=wxDrop(k,false)}}
+    else{p.y+=p.sp*dt;p.ph+=dt*(k==='bliz'?4:1.6);p.x+=(Math.sin(p.ph)*(k==='bliz'?30:18)+p.sp*wind)*dt;
+      g.fillStyle=`rgba(255,255,255,${.55+p.z*.4})`;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill();
+      if(p.y>H+10||p.x>W+20)WXA.drops[i]=wxDrop(k,false)}}
+  // しぶき：広がる波紋＋小さなはね
+  for(let i=WXA.spl.length-1;i>=0;i--){const s=WXA.spl[i];s.t+=dt;const T=s.t/.45;if(T>=1){WXA.spl.splice(i,1);continue}
+    g.strokeStyle=`rgba(230,242,255,${(1-T)*.7})`;g.lineWidth=1.1;g.beginPath();g.ellipse(s.x,s.y,(3+T*9)*s.s,(1+T*3)*s.s,0,0,6.283);g.stroke();
+    if(T<.6){g.fillStyle=`rgba(235,245,255,${(1-T/.6)*.8})`;for(const dx of [-1,1]){g.beginPath();g.arc(s.x+dx*(2+T*8)*s.s,s.y-(Math.sin(T/.6*3.14)*6)*s.s,1.1*s.s,0,6.283);g.fill()}}}
+  // 嵐のカミナリ
+  if(k==='storm'){WXA.bolt-=dt;if(WXA.bolt<=0&&Math.random()<dt*.25){WXA.bolt=.35;WXA.bx=W*(.15+Math.random()*.7)}
+    if(WXA.bolt>0){const f=WXA.bolt/.35;g.fillStyle=`rgba(255,255,255,${f*.35})`;g.fillRect(0,0,W,H);
+      if(f>.5){g.strokeStyle=`rgba(255,250,210,${f})`;g.lineWidth=3;g.shadowColor='#fff7c2';g.shadowBlur=14;g.beginPath();let x=WXA.bx,y=0;g.moveTo(x,y);while(y<H*.55){x+=(Math.random()-.5)*40;y+=20+Math.random()*25;g.lineTo(x,y)}g.stroke();g.shadowBlur=0}}}
+  raf(wxLoop)}
+function wxAnim(k){k=k==='rain'||k==='storm'||k==='snow'||k==='bliz'?k:null;if(TEST)k=null;if(WXA.on===k)return;const was=WXA.on;WXA.on=k;WXA.drops=[];WXA.spl=[];
+  const c=$('wxC');if(!c)return;wxSize();if(!k){c.getContext('2d').clearRect(0,0,c.width,c.height);return}if(!was){WXA.t0=0;raf(wxLoop)}}
+addEventListener('resize',()=>{if(WXA.on)wxSize()});
 // ---- 既存の処理につなぐ ----
 const _rt2=renderTop;renderTop=function(){_rt2();try{renderWx()}catch(e){}};
 const _ed2=endDay;endDay=async function(){await _ed2();if(S&&!S.over)await dayStart()};
@@ -4567,7 +4599,30 @@ const _cp2=cpuPick;cpuPick=function(p,paths){
   if(!Object.keys(bonus).length)return _cp2(p,paths);
   let best=_cp2(p,paths),bs=(bonus[best]||0)+30;for(const id in bonus)if(bonus[id]>bs&&paths.has(+id)){bs=bonus[id];best=+id}return best};
 
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a)};
+
+// ===== スキルツリーで必殺技を覚える（ほかの職業の必殺技を受けつぐ） =====
+const WZ_T={'戦士':['ドスコイ力士','聖騎士'],'魔法使い':['お天気博士','闇の魔導士'],'盗賊':['影の怪盗','シュシュッと忍者'],'行商人':['トントン大工','大商人'],
+ '鉄壁ガードマン':['ドスコイ力士','聖騎士'],'お天気博士':['魔法使い','大賢者'],'影の怪盗':['盗賊','大怪盗'],'モグモグ料理人':['ムキムキ・シェフ','ワンワン猛獣使い'],
+ 'トントン大工':['カラクリ博士','行商人'],'ピロロン吟遊詩人':['王国の大スター','チョキチョキ美容師'],'ワンワン猛獣使い':['戦士','ドスコイ力士'],'ドスコイ力士':['戦士','ムキムキ・シェフ'],
+ 'シュシュッと忍者':['盗賊','魔法剣士'],'ムキムキ・シェフ':['モグモグ料理人','ドスコイ力士'],'カラクリ博士':['トントン大工','大賢者'],'チョキチョキ美容師':['ピロロン吟遊詩人','ド派手・不動産王'],
+ 'ド派手・不動産王':['大商人','大怪盗'],'王国の大スター':['ピロロン吟遊詩人','チョキチョキ美容師'],'聖騎士':['戦士','大賢者'],'大賢者':['魔法使い','お天気博士'],
+ '大商人':['行商人','ド派手・不動産王'],'魔法剣士':['戦士','大賢者'],'大怪盗':['影の怪盗','シュシュッと忍者'],'闇の魔導士':['魔法使い','お天気博士']};
+function wzNodes(c){return (WZ_T[c]||[]).filter(k=>CLASSES[k]).map((k,i)=>({k,cost:i?3:2,jl:i?4:2}))}
+function wzSt(p,c,w){if((p.wz||[]).includes(w.k))return 'got';if(jobL(p,c)<w.jl)return 'jl';if((p.spt||0)<w.cost)return 'sp';return 'ok'}
+const wzChip=k=>`<span class="skC on wzC" style="--sc:#f59e0b" data-tip="${esc(CLASSES[k].sk+'｜必殺技｜'+CLASSES[k].sd+'｜もとは'+k+'の技')}"><svg class="skI" viewBox="-10 -10 20 20"><circle r="9" fill="#f59e0b" stroke="${INK}" stroke-width="1.6"/><path d="M1-7l-6 8h5l-2 6 7-9h-5z" fill="#fff" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/></svg><b>${esc(CLASSES[k].sk)}</b></span>`;
+async function wzBuy(p,c,w){if(wzSt(p,c,w)!=='ok')return;p.spt-=w.cost;p.wz=p.wz||[];p.wz.push(w.k);p.spUse=p.spUse||{};(p.spUse[c]=p.spUse[c]||[]).push(['wz:'+w.k,w.cost]);
+  log(`${p.name}が必殺技「${CLASSES[w.k].sk}」を覚えた！`);sfx('magic');
+  if(p.human){mCls='lvT';await ask('必殺技を覚えた！',`<div class="jobBig">${charSvg(c,p.col,'win')}</div><p>必殺技「<b>${esc(CLASSES[w.k].sk)}</b>」<br><small>${esc(CLASSES[w.k].sd)}</small></p><p><small>バトルの「必殺技」から選べるよ（1回の戦闘で必殺技はどれか1回）。</small></p>`,[{t:'よし！',v:1,main:true}])}}
+const _th3=treeHtml;treeHtml=function(p,c){const h=_th3(p,c),ws=wzNodes(c);if(!ws.length)return h;
+  const cell=w=>{const st=wzSt(p,c,w),C=CLASSES[w.k];return `<div class="tn wzN ${st}"${st==='ok'?` data-lrn="${esc(C.sk)}"`:''} style="--sc:#f59e0b" data-tip="${esc(C.sk+'｜必殺技｜'+C.sd+'｜もとは'+w.k+'の技'+(st==='jl'?'｜職業レベル'+w.jl+'から覚えられる':st==='ok'||st==='sp'?'｜'+w.cost+'ポイントで覚える':''))}"><svg class="skI" viewBox="-10 -10 20 20"><circle r="9" fill="#f59e0b" stroke="${INK}" stroke-width="1.6"/><path d="M1-7l-6 8h5l-2 6 7-9h-5z" fill="#fff" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/></svg><b>${esc(C.sk)}</b><small>${st==='got'?'習得ずみ':st==='jl'?`職Lv${w.jl}から・${w.cost}pt`:`${w.cost}pt`}</small></div>`};
+  return h.replace(/<\/div>$/,`<div class="wzS"><em>⚡必殺技</em><div class="wzR">${ws.map(cell).join('')}</div></div></div>`)};
+const _rs3=respec;respec=function(p,c){const u=((p.spUse||{})[c]||[]).filter(x=>String(x[0]).startsWith('wz:')).map(x=>x[0].slice(3));p.wz=(p.wz||[]).filter(k=>!u.includes(k));return _rs3(p,c)};
+const _cs3=cpuSpend;cpuSpend=function(p){
+  if((p.spt||0)>=2&&R()<.5){const w=wzNodes(p.cls).find(w=>wzSt(p,p.cls,w)==='ok');if(w){p.spt-=w.cost;p.wz=p.wz||[];p.wz.push(w.k);p.spUse=p.spUse||{};(p.spUse[p.cls]=p.spUse[p.cls]||[]).push(['wz:'+w.k,w.cost]);log(`${p.name}が必殺技「${CLASSES[w.k].sk}」を覚えた！`)}}
+  return _cs3(p)};
+const _rv3=resolve;resolve=function(aC,dC,a,d){if(aC==='sk'&&a.wzc){const oc=a.cls;a.cls=a.wzc;try{return _rv3(aC,dC,a,d)}finally{a.cls=oc}}return _rv3(aC,dC,a,d)};
+const _ph3=playHit;playHit=async function(r,aC,dC,att,def,side){if(aC==='sk'&&att.wzc){const oc=att.cls;att.cls=att.wzc;try{return await _ph3(r,aC,dC,att,def,side)}finally{att.cls=oc}}return _ph3(r,aC,dC,att,def,side)};
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
 </body>
