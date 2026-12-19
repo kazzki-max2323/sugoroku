@@ -3532,7 +3532,7 @@ async function darkShop(p){
   }
   while(true){
     const opts=[];
-    for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　→ ${Math.round(c/2)}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2)},s:'覚えている悪さ：'+e.d,cls:'eqOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
+    for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　→ ${Math.round(c/2)}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2)},s:'覚えている悪さ：'+e.d,cls:'bOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
     for(const k of BAD_IT){const c=dc(ITEMS[k].p);opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#84cc16"></i>${esc(ITEMS[k].n)}　${c}G</span>`,v:{buyI:k,c},s:'悪いアイテム：'+ITEMS[k].d,dis:p.gold<c||p.items.length>=6})}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0)opts.push({t:`${TR[k].n}${p.tr[k]>1?' ×'+p.tr[k]:''}　→ ${Math.round(TR[k].v*1.3)}G`,v:{tr:k},s:`お宝をこっそり高く買い取り（${stars(TR[k].r)}）`,cls:'eqBag'});
     opts.push({t:'闇市を出る',v:null,main:true});
@@ -4193,6 +4193,16 @@ addEventListener('keydown',e=>{
   const b=[...document.querySelectorAll('#btns button.main')].find(x=>!x.disabled&&/ルーレット|ストップ/.test(x.textContent));
   e.preventDefault();if(b&&!e.repeat)b.click();
 });
+
+// 枠の外をタップで前の画面に戻る
+const BACK_RE=/^(やめる|やっぱりやめる|やめておく|とじる|戻る|もどる|立ち去る|これでOK|今のままでいい|また今度|売るのをやめる|町を出る|神殿を出る|闇市を出る|店を出る|お店を出る|何も買わない|見るだけ|キャンセル|OK|閉じる|売らない|このままでいい|おわる|今は控え|変身しない|買わない)/;
+$('modal').addEventListener('click',e=>{
+  if(e.target!==$('modal'))return;
+  const bs=[...document.querySelectorAll('#mBtns button')].filter(b=>!b.disabled);
+  const b=bs.reverse().find(b=>BACK_RE.test((b.childNodes[0]&&b.childNodes[0].textContent||b.textContent).trim()));
+  if(b)b.click();else if(bs.length===1&&!/挑む|たたかう|戦う/.test(bs[0].textContent))bs[0].click();
+});
+$('stkM').addEventListener('click',e=>{if(e.target===$('stkM'))stkClose()});
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
 }
 </script>
