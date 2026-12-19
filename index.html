@@ -704,6 +704,8 @@ svg .chr *,svg .mon *{vector-effect:none}
 @keyframes wmBob{50%{transform:translateY(-10px) scale(1.04)}}
 .frzB{transform:translate(-50%,-100%);z-index:4;pointer-events:none}.frzB b{font:900 16px/1 "M PLUS Rounded 1c",sans-serif;color:#0369a1;background:#e0f2fe;border:3px solid var(--ink);border-radius:10px;padding:3px 7px;white-space:nowrap}
 .wzS{width:100%;margin-top:6px;padding-top:6px;border-top:2px dashed #f59e0b;display:flex;flex-direction:column;align-items:center;gap:4px}.wzS em{font-style:normal;font-weight:900;font-size:12px;background:#b45309;color:#fff;border-radius:999px;padding:0 10px}.wzR{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tn.wzN{background:#fff7ed}.tn.wzN.got{background:#fde68a}
+.bsay{position:absolute;left:58%;top:-4%;z-index:6;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 14px;font:900 20px/1.3 "M PLUS Rounded 1c",sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--ink);white-space:nowrap;pointer-events:none;animation:bsIn .3s cubic-bezier(.3,1.7,.5,1)}.bsay::after{content:'';position:absolute;left:14px;bottom:-12px;border:8px solid transparent;border-top:10px solid var(--ink);border-left-width:2px}.bsay.r{left:auto;right:58%}.bsay.r::after{left:auto;right:14px;border-left-width:8px;border-right-width:2px}
+@keyframes bsIn{from{transform:scale(.3) translateY(20px);opacity:0}}
 #mT.evT{background:linear-gradient(90deg,#fb923c,#facc15)}
 </style>
 
@@ -762,7 +764,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const TEST=!!globalThis.__TEST;
 let fast=false;
 let stkHold=null;
-const sleep=ms=>new Promise(r=>setTimeout(r,TEST?0:ms*(fast?.35:1))).then(()=>stkHold);
+const cpuSlow=()=>{try{const c=S&&!S.over&&S.players[S.turn];return c&&!c.human?1.6:1}catch(e){return 1}};
+const sleep=ms=>new Promise(r=>setTimeout(r,TEST?0:ms*(fast?.35:cpuSlow()))).then(()=>stkHold);
 const raf=f=>TEST?setTimeout(()=>f(performance.now()+1e6),0):requestAnimationFrame(f);
 
 // ===== ワールドマップ =====
@@ -2803,7 +2806,7 @@ let tipP=null;
 $('board').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t&&pickRes){const id=+t.dataset.id;const r=pickRes;pickRes=null;r(id)}});
 async function moveAlong(p,path){
   animating.add(p.id);
-  for(const id of path){await hop(p,id,p.human?220:170);p.node=id}
+  for(const id of path){await hop(p,id,p.human?220:300);p.node=id}
   animating.delete(p.id);placeTokens();renderTop();
 }
 
@@ -4552,6 +4555,42 @@ function wxLoop(now){
 function wxAnim(k){k=k==='rain'||k==='storm'||k==='snow'||k==='bliz'?k:null;if(TEST)k=null;if(WXA.on===k)return;const was=WXA.on;WXA.on=k;WXA.drops=[];WXA.spl=[];
   const c=$('wxC');if(!c)return;wxSize();if(!k){c.getContext('2d').clearRect(0,0,c.width,c.height);return}if(!was){WXA.t0=0;raf(wxLoop)}}
 addEventListener('resize',()=>{if(WXA.on)wxSize()});
+
+
+// 口ゲンカのセリフを追加
+[['ijiwaru',['{n}の靴にガムつけといたよ～','{n}の悪いうわさ、流しちゃお','ケケッ、{n}の行く先にわなが…あるかもね'],['しょうもない！','そんなの効かないよ！','もう、あっち行って！']],
+ ['gametsui',['{n}、ちょっとお金貸して？ 返さないけど','{n}の町、高く買ってあげようか？','{n}、そのお金の使い方はもったいない！'],['ケチ！','守銭奴！','お金の話ばっかり！']],
+ ['sentou',['{n}、筋トレしてる？','{n}、今日こそ決着をつけるぞ！','{n}なんか片手でじゅうぶん！'],['筋肉バカ！','力だけじゃ勝てないよ！','そのうち痛い目みるよ！']],
+ ['collector',['{n}、図鑑いくつうまった？','{n}のお宝、ピカピカだね…じゅるり'],['見せるだけだよ！','あげないってば！']],
+ ['akutou',['{n}、金庫のカギ、開けっぱなしだったぜ','{n}、夜は戸じまりしっかりな','手配書の顔、{n}より男前だろ？'],['お尋ね者のくせに！','つかまえてやる！','王様に言いつけるぞ！']],
+ ['seigi',['{n}、ズルしてないだろうな？','{n}、困ったら正義の味方を呼ぶんだぞ！'],['ヒーロー気取り～','はいはい、えらいえらい']],
+ ['nonbiri',['{n}、おやつ持ってない？','{n}、そんなに走ったらつかれるよ～'],['のんきだなあ','ゆるいなあ～']],
+ ['shitsukoi',['{n}…夢にまで出てきたぞ','{n}、あの日のこと、今でも思い出す…'],['こわいよ！','もう忘れてよ～！']],
+ ['nakama',['{n}、ひとりで勝つより、みんなで楽しもう？','{n}、ちょっと手かげんしてあげて～'],['いい子ぶっちゃって','それもそうだね…']]
+].forEach(([k,t,r])=>{if(TAUNT[k]){TAUNT[k].t.push(...t);TAUNT[k].r.push(...r)}});
+// ---- もっとしゃべる：場面ごとのセリフ ----
+const LN={
+ _:{big:['よっしゃ、大きい数！','いけいけ～！','ぐんぐん進むぞ！'],small:['えっ、たったこれだけ？','ちょこっとしか進めない…','まあ、ゆっくりいこう'],gain:['やった、もうけた！','ラッキー！','ふところがあったかい～'],loss:['とほほ…','お金がぁ…','ついてないなあ'],town:['この町はいただき！','わたしの町だ！','旗を立てたぞ！'],ko:['ばたんきゅ～','まだまだ…','つ、強すぎる…'],pass:['お先に～！','追いこしたよ！','ばいば～い'],jeal:['ずるい！','いいなあ…','うらやましい～'],lvup:['強くなった気がする！','レベルアップ！']},
+ ijiwaru:{big:['ケケッ、どこまでも行けるぞ'],small:['チッ、こんなはずじゃ…'],gain:['ケケケ、もうけもうけ'],loss:['だれだ、わなを仕掛けたのは！…あ、わたしか'],town:['この町はわたしのおもちゃ～'],pass:['ケケッ、置いてけぼり～'],jeal:['ふん、すぐ落としてやる']},
+ gametsui:{big:['お金のにおいがする方へ！'],small:['時は金なりなのに～！'],gain:['チャリーン！ 最高の音！','もっと、もっとだ！'],loss:['ぎゃあ、わたしのお金！','損した…許せない…'],town:['町ごと買い占めだ！'],pass:['お金持ちはお先に失礼！'],jeal:['そのお金、わたしのものになるはずだった！']},
+ sentou:{big:['突撃ぃぃ！'],small:['ぐぬぬ、足がうずく！'],gain:['戦利品だ！'],loss:['金より強さだ！'],town:['力ずくで取ったぞ！'],ko:['くっ…修行が足りん！'],pass:['どけどけ～！'],jeal:['勝負で取り返す！'],lvup:['うおおお、力がみなぎる！']},
+ collector:{big:['新しいお宝に会えるかな'],small:['ゆっくり探そう'],gain:['お宝資金ゲット～'],town:['町の宝物庫も見せてね'],jeal:['そのお宝、ちょっと見せて！']},
+ akutou:{big:['ヒッヒッ、逃げ足も速いぜ'],small:['ちっ、見つかる前に…'],gain:['悪銭身につかず…いや、身につける！'],loss:['だれかに盗まれた！？'],town:['この町はワルの拠点にする'],pass:['ヒッヒッ、後ろに気をつけな'],jeal:['いただくのはわたしだ']},
+ seigi:{big:['正義はいそぐ！'],small:['あせらずいこう'],gain:['正しく使おう'],town:['町のみんなを守るぞ！'],ko:['正義は…負けない…'],pass:['困ったら呼んでくれ！'],jeal:['ズルはしてないよね？']},
+ nonbiri:{big:['わ～、遠くまで来ちゃった'],small:['ちょうどいいねえ'],gain:['わ～い、おやつ代～'],loss:['まあいっか～'],town:['いい町だねえ'],ko:['ふにゃ～'],pass:['お先にどうぞ…あれ？'],jeal:['すごいねえ～']},
+ shitsukoi:{big:['待ってろよ…！'],small:['この恨み、晴らすまで…'],gain:['これで仕返しの準備ができる'],loss:['…これも恨み帳に書いておく'],town:['覚えておけ、この町はわたしのものだ'],ko:['…絶対に忘れない'],pass:['逃がさないからな'],jeal:['…覚えた']},
+ nakama:{big:['みんな、先に行って待ってるね！'],small:['いっしょにゆっくり行こう'],gain:['みんなにも分けてあげたいな'],town:['この町、みんなで守ろう！'],ko:['みんな、あとはたのんだ…'],pass:['がんばれー！'],jeal:['ひとりじめはダメだよ～']}
+};
+function line(p,k){const a=(LN[p.pers]&&LN[p.pers][k])||[],b=LN._[k]||[];const all=a.length&&R()<.65?a:b.length?b:a;return all.length?pick(all):''}
+function chat(p,k,ch=.8){if(!S||!p||p.human||R()>ch)return;const l=line(p,k);if(l)say(p,l)}
+const _rd4=rollDice;rollDice=async function(p){const v=await _rd4(p);if(!p.human){if(v>=8)chat(p,'big',.7);else if(v<=2)chat(p,'small',.7)}return v};
+const _ma4=moveAlong;moveAlong=async function(p,path){const pass=S.players.filter(o=>o!==p&&!o.ko&&path.slice(0,-1).includes(o.node));await _ma4(p,path);if(pass.length&&!p.human){chat(p,'pass',.6);if(!TEST)await sleep(500)}};
+const _ln4=land;land=async function(p){
+  const g0=p.gold,t0=townsOf(p).length,ko0=p.ko,lv0=p.lv;await _ln4(p);if(!S||S.over)return;
+  if(!p.human){const d=p.gold-g0;
+    if(!ko0&&p.ko)chat(p,'ko',.9);else if(townsOf(p).length>t0)chat(p,'town',.9);else if(p.lv>lv0)chat(p,'lvup',.8);else if(d>=150)chat(p,'gain',.8);else if(d<=-80)chat(p,'loss',.8)}
+  else{const d=p.gold-g0;if(d>=300||townsOf(p).length>t0){const c=S.players.filter(o=>!o.human&&!o.ko);if(c.length)chat(pick(c),'jeal',.7)}}
+};
 // ---- 既存の処理につなぐ ----
 const _rt2=renderTop;renderTop=function(){_rt2();try{renderWx()}catch(e){}};
 const _ed2=endDay;endDay=async function(){await _ed2();if(S&&!S.over)await dayStart()};
@@ -4560,7 +4599,7 @@ const _rd2=rollDice;rollDice=async function(p){
   if(d&&S){const w=WX[S.wx];v=Math.max(1,v+d);const lab=$('msg').lastElementChild;if(lab)lab.innerHTML=`<div class="who">${esc(p.name)}</div><span class="dsum">${v}</span> マス進める！ <small>（${w[1]}${w[0]} ${d>0?'+':''}${d}）</small>`;if(!TEST)await sleep(350)}
   return v};
 const _tt2=takeTurn;takeTurn=async function(p){
-  if(S&&!p.human&&!p.ko&&!(p.skip>0)&&R()<.4){
+  if(S&&!p.human&&!p.ko&&!(p.skip>0)&&R()<.7){
     const g=grudgeTop(p),top=leader(p),t=g||top;
     if(t&&!allied(p,t)){const T=TAUNT[p.pers];if(T){render();await sayW(p,g?tl(GRUDGE_L,t.name):tl(T.t,t.name),2400);
       if(!t.human&&TAUNT[t.pers]&&R()<.8){await sayW(t,pick(TAUNT[t.pers].r),2000)}}}}
@@ -4622,6 +4661,30 @@ const _cs3=cpuSpend;cpuSpend=function(p){
   return _cs3(p)};
 const _rv3=resolve;resolve=function(aC,dC,a,d){if(aC==='sk'&&a.wzc){const oc=a.cls;a.cls=a.wzc;try{return _rv3(aC,dC,a,d)}finally{a.cls=oc}}return _rv3(aC,dC,a,d)};
 const _ph3=playHit;playHit=async function(r,aC,dC,att,def,side){if(aC==='sk'&&att.wzc){const oc=att.cls;att.cls=att.wzc;try{return await _ph3(r,aC,dC,att,def,side)}finally{att.cls=oc}}return _ph3(r,aC,dC,att,def,side)};
+
+// ---- 戦闘中のセリフ ----
+const BL={atk:['えいっ！','くらえ！','そりゃっ！','とうっ！','これでどうだ！'],str:['全力でいくぞ！','うおりゃああ！','ぶっ飛べ！','渾身の一撃！'],mag:['魔法の力よ！','燃えろ～！','いっけぇ！','ビリビリしちゃえ！'],sk:['これが必殺技だ！','とっておきを見せてやる！','いくぞ、必殺！','見よ、この技を！'],
+  big:['いったぁ～！','ぐはっ！','き、効いた…','うそでしょ！？','目がまわる～'],small:['へっちゃら！','かすり傷だね','そんなもの？','ぜんぜん痛くないよ'],zero:['効かないね！','ふふん、ノーダメージ'],ctr:['甘い！','読んでたよ！','かかったな！'],ref:['はね返し！','おかえしだ！'],ko:['や、やられた…','む、無念…','つ、強すぎる…'],win:['勝った～！','どんなもんだい！'],
+  open:['いざ勝負！','負けないぞ！','かかってこい！','手かげんしないよ！'],
+  mon:['ガオー！','グルルル…','キシャー！','ぷるぷる…','ゴゴゴ…','ギャオオン！'],monH:['ギャッ！','グエッ！','ピギャー！'],monK:['ぐふぅ…','バタン…']};
+const PBL={ijiwaru:{atk:['ケケッ、痛いでしょ～'],open:['ケケケ、泣かせてやる！'],big:['ひどい！ いじわる！']},gametsui:{atk:['金目の物を置いていけ！'],open:['財布の準備はいい？'],big:['治療費、請求するからね！']},sentou:{atk:['まだまだぁ！','燃えてきたぜ！'],open:['この時を待っていた！'],small:['もっと本気で来い！']},
+  collector:{open:['勝ったらお宝見せてね'],big:['コレクションが～！']},akutou:{atk:['ヒッヒッ、命までは取らねえ'],open:['身ぐるみはがしてやる！']},seigi:{atk:['正義の鉄拳！'],open:['正々堂々、勝負だ！']},nonbiri:{atk:['えいっ…ごめんね～'],open:['お手やわらかに～'],big:['ふえぇ～']},
+  shitsukoi:{atk:['あの日の恨み！','これは仕返しだ！'],open:['ここで会ったが百年目…'],ko:['…次は絶対に勝つ']},nakama:{atk:['みんなの分まで！'],open:['いい勝負にしようね！']}};
+function bLine(c,k){if(c.monster){return pick(k==='big'||k==='small'||k==='zero'?BL.monH:k==='ko'?BL.monK:BL.mon)}const P=c.ref&&PBL[c.ref.pers],a=P&&P[k];return pick(a&&R()<.6?a:BL[k]||BL.atk)}
+function bsay(c,side,txt,ms=1500){if(TEST||!txt)return;const f=$('fg'+side);if(!f)return;const host=f.parentElement;host.querySelectorAll('.bsay').forEach(x=>x.remove());
+  const el=document.createElement('div');el.className='bsay'+(side==='B'?' r':'');el.textContent=txt;el.style.setProperty('--pc',c.col||'#7c3aed');host.appendChild(el);setTimeout(()=>el.remove(),ms*(fast?.6:1))}
+const _ph5=playHit;playHit=async function(r,aC,dC,att,def,side){
+  const sa=side(att),sd=side(def);
+  if(!att._op){att._op=def._op=1;bsay(def,sd,def.monster?bLine(def,'open'):(att.ref&&!att.monster?`${att.name}！ `:'')+bLine(def,'open'),1700);await sleep(650);}
+  bsay(att,sa,bLine(att,aC==='sk'?'sk':aC==='str'?'str':aC==='mag'?'mag':'atk'),1400);await sleep(500);
+  await _ph5(r,aC,dC,att,def,side);
+  const tgt=r.to==='def'?def:att,ts=side(tgt);
+  if(tgt.hp<=0){bsay(tgt,ts,bLine(tgt,'ko'),1800);const w=tgt===att?def:att;setTimeout(()=>bsay(w,side(w),bLine(w,'win'),1600),500)}
+  else if(r.counter&&tgt===att)bsay(def,sd,bLine(def,'ctr'),1500);
+  else if(r.reflect)bsay(def,sd,bLine(def,'ref'),1500);
+  else if(r.dmg<=0)bsay(tgt,ts,bLine(tgt,'zero'),1400);
+  else bsay(tgt,ts,bLine(tgt,r.dmg>=tgt.maxHp*.22?'big':'small'),1400);
+};
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
