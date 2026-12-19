@@ -51,6 +51,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!important;color:#fff}
 #btns button.skB{background:#ede9fe!important}
 .skT{background:linear-gradient(90deg,#7c3aed,#06b6d4)!important;color:#fff!important}
+.wndB{transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px}.wndB b{font:900 22px/1 "M PLUS Rounded 1c",sans-serif;color:#dc2626;-webkit-text-stroke:5px #fff;paint-order:stroke fill;white-space:nowrap}.wndB i{display:block;width:70px;height:12px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}.wndB u{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b)}
+.wndL{display:block;font-style:normal;font-size:.8em;color:#fff;background:#dc2626;border-radius:6px;padding:0 4px;margin-top:1px}
+.wnd{border:2.5px solid var(--ink);border-radius:12px;background:#fee2e2;padding:5px 8px;margin:4px 0;font-size:13px}.wnd span{font-weight:900;color:#b91c1c}.wnd small{display:block;color:var(--mute);font-size:11px}.hpW{height:10px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:3px 0}.hpW i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b);animation:hpBlink 1s ease-in-out infinite alternate}@keyframes hpBlink{to{opacity:.55}}
 .pactSum{text-align:center;font-weight:800;margin:4px 0}
 .pactTop{display:flex;gap:8px;align-items:center}.pactTop .pactSvg{width:120px;flex:none}.pactTop p{margin:0}
 .pactShow{position:relative;display:flex;justify-content:center;height:130px}.pactShow .pactSvg{position:absolute;height:130px;opacity:.9}.pactShow .pactChar{position:relative;height:130px;animation:pkPop .7s .9s both}.pactShow .pactChar svg{height:130px}
@@ -856,7 +859,7 @@ const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const PB=id=>S.players.find(x=>x.id===id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.am?AMAG[p.am].p/2:0)+(p.dm?DMAG[p.dm].p/2:0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
 const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p)+stkWorth(p));
-const power=c=>(c.at+c.df+c.mg*.6+c.maxHp/4);
+const power=c=>(c.at+c.df+c.mg*.6+(c.monster&&c.hp!==undefined?c.hp:c.maxHp)/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
 const tName=n=>n.t==='shop'?TIER_N[n.tier]+SHOP_N[n.shopK]:TYPES[n.t].n;
@@ -1159,6 +1162,7 @@ function renderNodes(){
       const flag=own?`<g class="${n.id===justTown?'rise':''}"><line x1="7" y1="3" x2="7" y2="-9" stroke="${INK}" stroke-width=".5"/><path class="flag" d="M7.2-9h5l-1.3 1.6 1.3 1.6h-5z" fill="${own}" stroke="${INK}" stroke-width=".4"/></g>`
         :`<g class="peek"><circle cx="8" cy="0" r="2.6" fill="#7c3aed" stroke="${INK}" stroke-width=".5"/><path d="M6-2.2l-.5-2 1.5 1.1M10-2.2l.5-2-1.5 1.1" fill="#7c3aed" stroke="${INK}" stroke-width=".4"/><circle cx="7.2" cy="-.3" r=".55" fill="#fff"/><circle cx="8.8" cy="-.3" r=".55" fill="#fff"/></g>`;
       sv+=sp(n.x,n.y+1,[-13,-15,26,20],`<g class="bld${n.id===justTown?' cap':''}">${townArt(TOWN_DEF[n.town][3])}</g>${t?bldArt(t):''}${flag}`,{s:.62,lbl:t?`<span class="lbl">${t&&tLv(t)?`<i class="tlv">★${tLv(t)}</i>`:''}${esc(t.n)}${t.bank>0?`<em class="bankL">💰${t.bank}G</em>`:''}</span>`:''});
+      if(t&&woundF('t'+t.node)<1)sv+=`<div class="s3 wndB" style="left:${n.x*SC}px;top:${(n.y-13)*SC}px"><b>💢番人HP${Math.round(woundF('t'+t.node)*100)}%</b><i><u style="width:${Math.round(woundF('t'+t.node)*100)}%"></u></i></div>`;
     }else h+=tileSvg(n);
     if(!HL.has(n.id))h+=`<circle class="nh" data-nid="${n.id}" cx="${n.x}" cy="${n.y}" r="${n.t==='town'||n.t==='castle'?7:5}" fill="#fff" fill-opacity=".01"/>`;
     if(HL.has(n.id))h+=`<circle class="hit" data-id="${n.id}" cx="${n.x}" cy="${n.y}" r="7" fill="#fff" fill-opacity=".01"/>`;
@@ -1997,7 +2001,7 @@ async function land(p){
     }
     case 'event':await pick(EVENTS)(p);break;
     case 'battle':{
-      const L=Math.max(1,Math.round(p.lv+S.day/10+ri(-1,1)+REG[n.reg].lv));
+      const L=n.reg==='plain'?Math.max(1,Math.min(p.lv,Math.round(1+S.day/14))+ri(-1,0)):Math.max(1,Math.round(p.lv+S.day/10+ri(-1,1)+REG[n.reg].lv));
       await fightMonster(p,monster(L));break;
     }
     case 'path':if(R()<.35){const ev=n.bridge?pick(BRIDGE_EV):pick(PATH_EV);await ev(p,n);break}log(`${p.name}は${n.bridge?'橋':'道'}でひと休み`);if(!p.human)await sleep(300);break;
@@ -2016,7 +2020,7 @@ async function land(p){
       if(S.boss[n.id]&&S.day-S.boss[n.id]<7){const g=ri(60,140);p.gold+=g;await note(p,CAVE_N[n.cave],`洞窟の主は眠っている…足元の${g}Gをこっそり拾った。`);break}
       const m=bossMon(p,n);
       let go;
-      if(p.human)go=await ask(`${CAVE_N[n.cave]}の最深部`,`<p>洞窟の主「${esc(m.name)}」（Lv${m.lv}）が待ち構えている！<br>倒せば大金と、能力アップのごほうび。負けるとダウン…</p>`,[{t:'挑む',v:1,s:`HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},{t:'やめておく',v:0}]);
+      if(p.human)go=await ask(`${CAVE_N[n.cave]}の最深部`,`<p>洞窟の主「${esc(m.name)}」（Lv${m.lv}）が待ち構えている！<br>倒せば大金と、能力アップのごほうび。負けるとダウン…</p>${woundTxt(m)}`,[{t:'挑む',v:1,s:`HP${m.hp}/${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},{t:'やめておく',v:0}]);
       else go=pPower(p)*(.85+R()*.3)>power(m)*.95&&p.hp>p.maxHp*.75;
       if(!go)break;
       const r=await fightMonster(p,m,{title:`洞窟の主 ${m.name} があらわれた！`});
@@ -2037,14 +2041,14 @@ async function land(p){
 function bossMon(p,n){
   const L=p.lv+5+(CAVE_LV[n.cave]||0)+Math.floor(S.day/6),m=monster(L,'');
   const D={forest:[4,'大樹の大蛇','#3f8f3f'],snow:[7,'氷雪の女王','#7dd3fc'],volcano:[9,'溶岩竜','#ff5722'],pyramid:[5,'ファラオの亡霊','#e0c070'],dragon:[9,'古竜王','#7c3aed']}[n.cave];
-  m.tier=D[0];m.name=D[1];m.col=D[2];m.hp=m.maxHp=Math.round(m.maxHp*1.4);m.exp*=2;m.gold=Math.round(m.gold*1.5);m.boss=true;return m;
+  m.tier=D[0];m.name=D[1];m.col=D[2];m.hp=m.maxHp=Math.round(m.maxHp*1.4);m.exp*=2;m.gold=Math.round(m.gold*1.5);m.boss=true;return wHp(m,'b'+n.id);
 }
 // ===== 伝説の祭壇：超強敵とチート級のお宝 =====
 function legendMon(n){
   const sky=n.reg==='sky',L=30+Math.floor(S.day/4),m=monster(L,'');
   m.tier=sky?13:14;m.name=sky?'ゴロゴロ天雷竜':'大魔帝ギガデロス';m.col=sky?'#38bdf8':'#a21caf';
   m.hp=m.maxHp=Math.round(m.maxHp*(sky?2.4:2.8));m.at=Math.round(m.at*(sky?1.15:1.25));m.df=Math.round(m.df*1.2);m.mg=Math.round(m.mg*(sky?1.4:1.2));m.sp=Math.round(m.sp*1.1);
-  m.exp*=4;m.gold=0;m.boss=true;m.legend=true;return m;
+  m.exp*=4;m.gold=0;m.boss=true;m.legend=true;return wHp(m,'L'+n.id);
 }
 function legendLoot(p){
   const pool=[];
@@ -2061,7 +2065,7 @@ async function legendSpace(p,n){
   if(S.legend[n.id]&&S.day-S.legend[n.id]<10){const g=ri(100,250);p.gold+=g;await note(p,'伝説の祭壇',`祭壇はしずまりかえっている…（あと${10-(S.day-S.legend[n.id])}日で主が目覚める）。かけらの${g}Gを拾った。`);return}
   const m=legendMon(n);
   let go;
-  if(p.human)go=await ask('伝説の祭壇',`<div class="robH">${monSvg(m)}</div><p>超強敵「<b>${esc(m.name)}</b>」（Lv${m.lv}）が目覚めた！<br>倒せば<b>チート級のお宝</b>（伝説の武器・防具・魔法・アイテム）と大幅パワーアップ！<br><small>とても強い。負けるとダウン…</small></p>`,[{t:'挑む！',v:1,s:`HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg} 速${m.sp}`,main:true},{t:'やめておく',v:0}]);
+  if(p.human)go=await ask('伝説の祭壇',`<div class="robH">${monSvg(m)}</div><p>超強敵「<b>${esc(m.name)}</b>」（Lv${m.lv}）が目覚めた！<br>倒せば<b>チート級のお宝</b>（伝説の武器・防具・魔法・アイテム）と大幅パワーアップ！<br><small>とても強い。負けるとダウン…</small></p>${woundTxt(m)}`,[{t:'挑む！',v:1,s:`HP${m.hp}/${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg} 速${m.sp}`,main:true},{t:'やめておく',v:0}]);
   else go=pPower(p)*(.85+R()*.3)>power(m)*1.05&&p.hp>p.maxHp*.85;
   if(!go){log(`${p.name}は伝説の祭壇から引き返した`);return}
   const r=await fightMonster(p,m,{title:`超強敵 ${m.name} があらわれた！`});
@@ -2083,12 +2087,12 @@ async function townSpace(p,t){
   }
   if(t.owner!==null&&t.owner!==p.id&&hs(PB(t.owner),'shakkin')){const o=PB(t.owner),g=Math.min(p.gold,Math.round(t.val*.03));if(g>0){p.gold-=g;o.gold+=g;render();await note(p,'借金取り',`${o.name}の借金取りがあらわれた！「利子をいただきやす」 ${g}G取り立てられた。`,'bad')}}
   if(t.owner!==null&&bl(t,'inn')){const fee=Math.min(p.gold,bl(t,'inn')*(30+S.day*2));if(fee>0){p.gold-=fee;t.bank=(t.bank||0)+fee;renderNodes();await note(p,`${t.n}の宿屋`,`宿屋に泊まらされて、宿代${fee}Gを払った（${PB(t.owner).name}の金庫へ）`,'bad')}}
-  const L=guardLv(t),m=monster(L,'（番人）');
+  const L=guardLv(t),m=guardM(t);
   const rival=t.owner!==null?PB(t.owner):null;
   let go;
-  const desc=rival?`<p>${esc(rival.name)}の町だ！ 守りの番人（Lv${L}）を倒せば奪い取れる。</p>`:`<p>魔物に占領された町だ。番人（Lv${L}）を倒せば自分の町になる！<br>価値 <b>${t.val}G</b></p>`;
+  const desc=rival?`<p>${esc(rival.name)}の町だ！ 守りの番人（Lv${L}）を倒せば奪い取れる。</p>`+woundTxt(m):`<p>魔物に占領された町だ。番人（Lv${L}）を倒せば自分の町になる！<br>価値 <b>${t.val}G</b></p>`+woundTxt(m);
   const bk=rival&&t.bank>0?t.bank:0,canSuri=bk&&hasEvil(p,'suri'),sc=suriBankChance(p,t);
-  if(p.human)go=await ask(t.n,desc+(bk?`<p>金庫には <b>${bk}G</b> たまっている！</p>`:''),[{t:'戦って町を奪う',v:1,s:`番人 Lv${L} HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},...(bk?[{t:`金庫をおそう（${bk}G）`,v:'bank',s:'番人に勝てば金庫のお金を全部いただき（町はそのまま）'}]:[]),...(canSuri?[{t:'金庫からスる',v:'suri',s:`成功率${Math.round(sc*100)}%・バトルなしで金庫の半分を抜き取る（失敗するとお尋ね者）`}]:[]),{t:'やめておく',v:0}]);
+  if(p.human)go=await ask(t.n,desc+(bk?`<p>金庫には <b>${bk}G</b> たまっている！</p>`:''),[{t:'戦って町を奪う',v:1,s:`番人 Lv${L} HP${m.hp}/${m.maxHp}${m.hp<m.maxHp?'（弱っている！）':''} 攻${m.at} 防${m.df} 魔${m.mg}`},...(bk?[{t:`金庫をおそう（${bk}G）`,v:'bank',s:'番人に勝てば金庫のお金を全部いただき（町はそのまま）'}]:[]),...(canSuri?[{t:'金庫からスる',v:'suri',s:`成功率${Math.round(sc*100)}%・バトルなしで金庫の半分を抜き取る（失敗するとお尋ね者）`}]:[]),{t:'やめておく',v:0}]);
   else{const ok=pPower(p)*(.85+R()*.3)>power(m)*.85&&p.hp>p.maxHp*.5;go=canSuri&&bk>150&&(!ok||R()<.5)?'suri':ok?(bk>t.val*.6&&R()<.5?'bank':1):0;if(p.pers==='seigi'&&go==='suri')go=ok?1:0}
   if(!go)return;
   if(go==='suri'){p.evilD=S.day;const ok=R()<sc;await sneakFx(p,ok,'金庫どろぼうだーっ！');if(!ok){crime(p,150,`${t.n}の金庫からスろうとして失敗`);await note(p,'スリ失敗！',`見つかった！ 懸賞金${bounty(p)}G`,'bad');return}
@@ -2677,7 +2681,7 @@ function cpuPick(p,paths){
       case 'lot':s+=22;break;
       case 'unlucky':s+=-25+(p.gold<60?25:0);break;
       case 'warp':s+=10;break;
-      case 'town':{const t=S.towns[n.town],g=power(monster(guardLv(t)));
+      case 'town':{const t=S.towns[n.town],g=power(guardM(t));
         if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=(p.gold>400?14:2)+(t.bank||0)/8;else s+=(pw>g*.9&&hr>.6?48+t.val/40:5)+(pw>g*.9&&hr>.6||hasEvil(p,'suri')?(t.bank||0)/10:0);break}
     }
     s+=persPick(p,n,id,hr);
@@ -2690,7 +2694,7 @@ function cpuPick(p,paths){
   }
   return best;
 }
-function t_ok(p,n){const t=S.towns[n.town];return t.owner!==p.id&&pPower(p)>power(monster(guardLv(t)))*.8}
+function t_ok(p,n){const t=S.towns[n.town];return t.owner!==p.id&&pPower(p)>power(guardM(t))*.8}
 function canUpgrade(p){return Object.entries(EQUIP).some(([s,E])=>{const nx=p.eq[s]+1;return nx<E.l.length&&p.gold>=E.l[nx][2]})}
 // 止まるマスの説明
 function spaceDesc(p,n){
@@ -3596,7 +3600,7 @@ async function pactMenu(p,where='悪魔の祭壇'){
 function demonMon(){
   const L=8+Math.floor(S.day/2.5)+S.players.filter(o=>o.pact&&o.dark>0).length*3,m=monster(L,'');
   m.tier=15;m.name='契約の悪魔メフィロロ';m.col='#b91c1c';m.hp=m.maxHp=Math.round(m.maxHp*1.7);m.at=Math.round(m.at*1.1);m.mg=Math.round(m.mg*1.2);
-  m.exp*=2;m.gold=0;m.boss=true;return m;
+  m.exp*=2;m.gold=0;m.boss=true;return wHp(m,'D');
 }
 const shrineWant=p=>{if(S.demonK&&S.day-S.demonK<7)return -5;const hr=p.hp/p.maxHp;let s=0;if(pactCan(p))s+=((PERS[p.pers]?.evil||0)*70+(p.pers==='seigi'?-40:0)+(p.gold>900?6:-8));if(p.pers==='seigi'||p.pers==='sentou')s+=hr>.8?18:0;s+=(S.pactPot||0)>800&&hr>.8?14:0;return s};
 async function shrineSpace(p,n){
@@ -3607,7 +3611,7 @@ async function shrineSpace(p,n){
     mCls='darkT';
     v=await ask('悪魔の祭壇',`<div class="pactTop">${pactArt('#b91c1c')}<p><b>「${esc(pick(['ケケケ…願いをかなえてやろうか？','おまえの大事なもの、ちょうだい？','強くなりたいんだろ？ ヒヒヒ']))}」</b><br>${esc(m.name)}（Lv${m.lv}）がいる。<br><small>悪魔がためこんだ捧げもの：<b>${pot}G</b>${pacts.length?`<br>いま契約中：${esc(pacts.map(o=>o.name).join('・'))}`:''}</small></p></div>`,[
       {t:'😈 悪魔と契約する',v:'pact',s:pactCan(p)?'自分の何かを捧げて5日間変身。悪さが全部使えて懸賞金は半分':pactWhy(p),dis:!pactCan(p),cls:'pactB'},
-      {t:'⚔ 悪魔を退治する',v:'fight',s:`勝てば ためこんだ捧げもの${pot}G＋ごほうび${pacts.length?`・${pacts.map(o=>o.name).join('・')}の契約が切れる`:''}。HP${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},
+      {t:'⚔ 悪魔を退治する',v:'fight',s:`勝てば ためこんだ捧げもの${pot}G＋ごほうび${pacts.length?`・${pacts.map(o=>o.name).join('・')}の契約が切れる`:''}。HP${m.hp}/${m.maxHp} 攻${m.at} 防${m.df} 魔${m.mg}`},
       {t:'立ち去る',v:null,main:true}]);
   }else{
     const strong=pPower(p)*(.85+R()*.3)>power(m)*1.05&&p.hp>p.maxHp*.8;
@@ -4087,7 +4091,20 @@ const NEWC={'聖騎士':['戦士',col=>`<g class="hat"><ellipse cx="32" cy="6" r
   '闇の魔導士':['魔法使い',col=>`<path d="M22 12l-6-8 9 5M42 12l6-8-9 5" fill="#a855f7" stroke="${INK}" stroke-width="1.3"/><g class="twk"><path d="M10 46q-3-6 2-9-1 4 2 5zM54 46q3-6-2-9 1 4-2 5z" fill="#a855f7" stroke="${INK}" stroke-width="1"/></g>`,col=>`<circle cx="32" cy="34" r="24" fill="#4c1d9544"/>`]};
 const _charArtN=charArt;
 charArt=(cls,col,mood,dark)=>{const N=NEWC[cls];if(!N)return _charArtN(cls,col,mood,dark);const c2=cls==='闇の魔導士'?'#4c1d95':col;return N[2](c2)+_charArtN(N[0],c2,mood,dark)+N[1](c2)};
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
+
+// ===== 弱った魔物：番人・ボスのHPは戦いのあとも残り、毎日ゆっくり回復 =====
+const WREG={t:.08,b:.05,L:.04,D:.06};
+function woundF(k){const w=S&&S.wnd&&S.wnd[k];if(!w)return 1;const f=Math.min(1,w.f+(S.day-w.d)*(WREG[k[0]]||.08));if(f>=1){delete S.wnd[k];return 1}return f}
+function wHp(m,k){m.wk=k;const f=woundF(k);if(f<1)m.hp=Math.max(1,Math.round(m.maxHp*f));return m}
+function guardM(t){return wHp(monster(guardLv(t),'（番人）'),'t'+t.node)}
+function woundTxt(m){if(!(m.hp<m.maxHp))return '';const f=m.hp/m.maxHp;return `<div class="wnd"><span>弱っている！ HP ${m.hp}/${m.maxHp}</span><div class="hpW"><i style="width:${Math.round(f*100)}%"></i></div><small>だれかと戦ったあと、まだ回復しきっていない。チャンス！</small></div>`}
+const _fightMonsterW=fightMonster;
+fightMonster=async function(p,m,o){
+  const k=m.wk;const r=await _fightMonsterW(p,m,o);
+  if(k){S.wnd=S.wnd||{};if(r==='win')delete S.wnd[k];else if(m.hp<m.maxHp){S.wnd[k]={f:Math.max(.02,m.hp/m.maxHp),d:S.day};log(`${m.name}はHP${m.hp}/${m.maxHp}まで弱った（毎日少しずつ回復）`);if(k[0]==='t')renderNodes()}}
+  return r;
+};
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
 }
 </script>
 </body>
