@@ -3360,7 +3360,7 @@ function evilOpts(p){
   if(n.t==='town'){const t=S.towns[n.town];if(t.owner!==p.id){if(E.town)o.push({t:'町の金庫をおそう',v:'town',s:`成功率${Math.round(townChance(p)*100)}%・約${Math.round(t.val*.3+S.day*5)}G。町の価値が下がる`});if(E.smash&&t.owner!==null)o.push({t:'町で大暴れ（建物をこわす）',v:'smash',s:Object.keys(BLD).some(b=>bl(t,b))?`${PB(t.owner).name}の町の建物を1つこわす`:'建物がないので金庫を荒らす'})}}
   if(E.bridge&&n.bridge&&!(S.broken&&S.broken[n.id]>=S.day))o.push({t:'橋をこわす',v:'bridge',s:'3日間だれもこの橋を通れない'});
   if(E.pit&&!['castle','town','shop','legend','boss','bshop','dshrine','temple'].includes(n.t)&&!(S.pit&&S.pit[n.id]!==undefined))o.push({t:'落とし穴をほる',v:'pit',s:'止まったライバルはHPとお金を落とす（あなたのものに）'});
-  if(E.rumor&&n.t!=='castle'&&n.t!=='town')o.push({t:'悪いうわさを流す',v:'rumor',s:'資産トップのライバルが一番町を持つ地方の株価を20%下げる'});
+  if(E.rumor&&n.t!=='castle'&&n.t!=='town')o.push({t:'悪いうわさを流す',v:'rumor',s:'資産トップのライバルが一番町を持つ地方の株価を10%下げる'});
   if(E.nisesatsu&&S.players.some(x=>x!==p&&!x.ko&&x.gold>50))o.push({t:'ニセ札をつかませる',v:'nisesatsu',s:'ライバル1人の所持金20%を5日間使えなくする'});
   if(E.kyaku&&n.t==='town'){const t=S.towns[n.town];if(t.owner!==null&&t.owner!==p.id&&bl(t,'inn')&&!(S.kyaku&&S.kyaku[t.node]&&S.kyaku[t.node].until>=S.day))o.push({t:'客引きをする',v:'kyaku',s:`7日間、${t.n}の宿代があなたのものに`})}
   return o;
@@ -3398,7 +3398,7 @@ async function doEvil(p,v){
   if(v==='bridge'){S.broken=S.broken||{};S.broken[n.id]=S.day+3;shake();dust(n.x,n.y);sfx('bad');renderNodes();crime(p,300,'橋をこわした');await note(p,'橋をこわした！',`バキバキッ！ 3日間この橋はだれも通れない。懸賞金${bounty(p)}G`,'bad');return}
   if(v==='pit'){S.pit=S.pit||{};S.pit[n.id]=p.id;dust(n.x,n.y);renderNodes();crime(p,200,'落とし穴をほった');await note(p,'落とし穴をほった',`ザクザク…ライバルが止まったらズボッ！ 懸賞金${bounty(p)}G`,'bad');return}
   if(v==='rumor'){const os=S.players.filter(o=>o!==p&&townsOf(o).length);if(!os.length){await note(p,'うわさ話','だれも町を持っていない…うわさは広まらなかった。');return}
-    const top=os.reduce((a,b)=>assets(a)>assets(b)?a:b);const cnt={};townsOf(top).forEach(t=>{const r=tReg(t);cnt[r]=(cnt[r]||0)+1});const r=Object.keys(cnt).reduce((a,b)=>cnt[a]>=cnt[b]?a:b);stkInit();const b4=stkPrice(r);S.stk[r].m=Math.max(.2,S.stk[r].m*.8);const af=stkPrice(r);crime(p,150,'悪いうわさを流した');
+    const top=os.reduce((a,b)=>assets(a)>assets(b)?a:b);const cnt={};townsOf(top).forEach(t=>{const r=tReg(t);cnt[r]=(cnt[r]||0)+1});const r=Object.keys(cnt).reduce((a,b)=>cnt[a]>=cnt[b]?a:b);stkInit();const b4=stkPrice(r);S.stk[r].m=Math.max(.2,S.stk[r].m*.9);const af=stkPrice(r);crime(p,150,'悪いうわさを流した');
     await note(p,'悪いうわさ',`「${REG[r].n}の町はもうダメらしい…」 うわさが広まって、${top.name}の地元・${REG[r].n}の株価が${b4}G→${af}Gに下がった。懸賞金${bounty(p)}G`,'bad');return}
 }
 async function humanEvil(p){
@@ -3537,7 +3537,7 @@ async function buyFx(p,g,cost,before){
 }
 // ===== 闇市：悪さの技・悪いアイテム =====
 const EVILS={
-  rumor:{n:'悪いうわさ',p:150,d:'資産トップのライバルが一番町を持つ地方の株価を20%下げる'},
+  rumor:{n:'悪いうわさ',p:250,d:'資産トップのライバルが一番町を持つ地方の株価を10%下げる'},
   pit:{n:'落とし穴ほり',p:200,d:'止まったライバルはHPとお金を落とす'},
   graffiti:{n:'落書きスプレー',p:220,d:'ライバルの町に落書き。週末まで金庫にお金がたまらない'},
   smash:{n:'大暴れ',p:250,d:'ライバルの町の建物を1つこわす'},
