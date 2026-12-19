@@ -57,6 +57,15 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .buyR{display:flex;align-items:center;gap:6px}.buyR>b{margin-left:auto;color:#7c3aed;font-size:15px}#mBtns button.lrnB{background:#f3e8ff}
 #tipBox{position:fixed;z-index:60;pointer-events:none;max-width:260px;background:#fffdf5;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:0 4px 0 var(--ink);font-size:13px;line-height:1.4;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}#tipBox.show{opacity:1;transform:none}#tipBox b{display:block;font-size:15px}#tipBox em{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#7c3aed;border-radius:999px;padding:0 6px}#tipBox span{display:block;margin-top:3px}
 .tn{cursor:help}
+#tip.tw{max-width:300px;width:300px}#tip.tw b{font-size:15px}
+.twReg{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#15803d;border-radius:999px;padding:0 6px;margin-left:4px}
+.twOw{display:flex;align-items:center;gap:5px;font-weight:800;margin:3px 0}.twOw i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.twG{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px 6px;font-size:12px}.twG span{color:var(--mute)}.twG b{font-size:12px!important}
+.twB{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0}.twB span{font-size:11px;border:1.5px solid var(--ink);border-radius:8px;padding:0 4px;background:#fff}
+.twS{font-size:12px}.twS .up{color:#16a34a}.twS .dn{color:#dc2626}
+#tip .twS b,#tip .twS small{display:inline;font-size:12px;margin:0}
+.tlL{display:flex;flex-direction:column;gap:6px}.tlH{display:flex;align-items:center;gap:6px;font-weight:900}.tlH small{margin-left:auto;color:var(--mute)}.tlH .sw{width:12px;height:12px;border:2px solid var(--ink);border-radius:4px}
+.tlT{display:grid;grid-template-columns:12px 1fr 70px 70px 30px 60px 44px;gap:4px;align-items:center;font-size:12px;padding:2px 4px;border-radius:8px;cursor:pointer}.tlT:hover{background:#fff7d6}.tlT i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink)}
 .spN{display:inline-block;margin:2px 0;padding:1px 8px;border:2px solid var(--ink);border-radius:999px;background:#f3e8ff;font-size:13px}.spN b{color:#7c3aed;font-size:16px}
 .tree{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0;padding:6px;border:2.5px solid var(--ink);border-radius:14px;background:repeating-linear-gradient(45deg,#faf5ff,#faf5ff 8px,#f5f3ff 8px,#f5f3ff 16px)}
 .tbr{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tcol{display:flex;flex-direction:column;align-items:center}.tcol em{font-style:normal;font-weight:900;font-size:12px;background:var(--ink);color:#fff;border-radius:999px;padding:0 8px}
@@ -664,7 +673,7 @@ svg .chr *,svg .mon *{vector-effect:none}
   <section id="ps" aria-label="プレイヤー"></section>
   <section id="mapW">
     <div id="hudL"><div class="badge" id="dayB">準備中</div><button class="badge" id="qB" style="display:none"></button></div>
-    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
+    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="twB">町</button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
     <div id="stage"><div id="plane">
     <canvas id="bgC"></canvas>
     <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
@@ -2738,10 +2747,10 @@ async function pickNode(p,paths){
 let tipP=null;
 {const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
  const who=()=>tipP||S&&(S.players.find(o=>o.human)||S.players[0]);let tipT=0;
- const show=(id,x,y)=>{const n=NODES[id];const P=who();if(!P)return;clearTimeout(tipT);tip.innerHTML=`<b>${esc(spaceName(n))}</b><span>${esc(spaceDesc(P,n))}</span>`;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,x+14)+'px';tip.style.top=Math.max(8,y-r.height-10)+'px'};
+ const show=(id,x,y)=>{const n=NODES[id];const P=who();if(!P)return;clearTimeout(tipT);tip.innerHTML=n.t==='town'?townInfo(S.towns[n.town],P):`<b>${esc(spaceName(n))}</b><span>${esc(spaceDesc(P,n))}</span>`;tip.classList.toggle('tw',n.t==='town');tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,x+14)+'px';tip.style.top=Math.max(8,y-r.height-10)+'px'};
  const tid=t=>t?+(t.dataset.id??t.dataset.nid):null;
  $('board').addEventListener('mousemove',e=>{if(e.pointerType==='touch'||dragSt&&dragMoved)return;const t=e.target.closest('[data-id],[data-nid]');if(t&&S)show(tid(t),e.clientX,e.clientY);else if(!tipT)tip.style.display='none'});
- $('board').addEventListener('click',e=>{if(dragMoved)return;const t=e.target.closest('[data-nid]');if(t&&S){show(+t.dataset.nid,e.clientX,e.clientY);tipT=setTimeout(()=>{tip.style.display='none';tipT=0},3000)}});
+ $('board').addEventListener('click',e=>{if(dragMoved)return;const t=e.target.closest('[data-nid]');if(t&&S){show(+t.dataset.nid,e.clientX,e.clientY);tipT=setTimeout(()=>{tip.style.display='none';tipT=0},NODES[+t.dataset.nid].t==='town'?7000:3000)}});
  $('board').addEventListener('mouseleave',()=>tip.style.display='none');}
 $('board').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t&&pickRes){const id=+t.dataset.id;const r=pickRes;pickRes=null;r(id)}});
 async function moveAlong(p,path){
@@ -4213,6 +4222,30 @@ $('stkM').addEventListener('click',e=>{if(e.target===$('stkM'))stkClose()});
    const [n,t,...d]=el.dataset.tip.split('｜');tb.innerHTML=`<b>${esc(n)}</b>${t?`<em>${esc(t)}</em>`:''}<span>${d.map(esc).join('<br>')}</span>`;tb.classList.add('show')});
  addEventListener('mousemove',e=>{if(!cur)return;const w=tb.offsetWidth,h=tb.offsetHeight;let x=e.clientX+16,y=e.clientY+18;if(x+w>innerWidth-6)x=e.clientX-w-12;if(y+h>innerHeight-6)y=e.clientY-h-12;tb.style.left=x+'px';tb.style.top=y+'px'});
  addEventListener('mousedown',()=>{tb.classList.remove('show');cur=null});}
+
+// 町の情報
+const BLD_IC={wall:'🧱',tower:'🗼',inn:'🛏️',bank:'🏦',shop:'🏭'};
+function townInfo(t,P){
+  const n=NODES[t.node],r=tReg(t),o=t.owner!==null?PB(t.owner):null,m=guardM(t),f=m.hp/m.maxHp,rt=regTowns(r),k=o?regOwn(o.id,r):0;
+  const blds=Object.keys(BLD).filter(b=>bl(t,b)).map(b=>`<span>${BLD_IC[b]}${BLD[b].n} Lv${bl(t,b)}</span>`).join('')||'<small>建物なし</small>';
+  const pr=stkPrice(r),h=(S.stk&&S.stk[r]&&S.stk[r].h)||[],prev=h.length?h[h.length-1]:pr;
+  const inn=o&&bl(t,'inn')?bl(t,'inn')*(30+S.day*2):0;
+  return `<b>${esc(t.n)}</b><em class="twReg">${esc(REG[r]?.n||'')}</em>
+<div class="twOw">${o?`<i style="background:${o.col}"></i>${esc(o.name)}の町${o===P?'（あなた）':''}`:'<i style="background:#7c3aed"></i>魔物に占領されている'}</div>
+<div class="twG"><span>価値</span><b>${t.val}G</b><span>町レベル</span><b>★${tLv(t)}</b>${o?`<span>金庫</span><b>${t.bank||0}G</b>`:''}${inn?`<span>宿代</span><b>${inn}G</b>`:''}<span>番人</span><b>Lv${guardLv(t)} HP${m.hp}/${m.maxHp}</b></div>
+<div class="hpW"><i style="width:${Math.round(f*100)}%;${f>=1?'background:#22c55e;animation:none':''}"></i></div>
+<div class="twB">${blds}</div>
+<div class="twS">📈 ${esc(REG[r]?.n||'')}株 <b>${pr}G</b> <small class="${pr>prev?'up':pr<prev?'dn':''}">${pr>prev?'▲':pr<prev?'▼':'±'}${Math.abs(pr-prev)}</small>${o?`　エリアの町 ${k}/${rt.length}（発展+${Math.round((monoX(t)-1)*100)}%）`:`　エリアの町 ${rt.length}つ`}</div>
+${t.goods?`<div><small>🎁 名産品 ${t.goods}個できあがり</small></div>`:''}${t.graf?'<div><small>🖍 落書きされている（金庫がたまらない）</small></div>':''}`;
+}
+async function townList(){
+  if(!S||!S.players)return;const P=S.players.find(o=>o.human)||S.players[0];
+  const rows=stkRegs().map(r=>`<div class="tlR"><div class="tlH"><span class="sw" style="background:${REG[r].g}"></span>${esc(REG[r].n)}<small>株 ${stkPrice(r)}G</small></div>${regTowns(r).map(t=>{const o=t.owner!==null?PB(t.owner):null,f=woundF('t'+t.node);return `<div class="tlT" data-tw="${t.node}"><i style="background:${o?o.col:'#d6d3d1'}"></i><b>${esc(t.n)}</b><span>${o?esc(o.name):'未占領'}</span><span>価値${t.val}G</span><span>★${tLv(t)}</span><span>${o&&t.bank?'💰'+t.bank+'G':''}</span><span>${f<1?'💢'+Math.round(f*100)+'%':''}</span></div>`}).join('')}</div>`).join('');
+  mCls='kingT';noPin=false;
+  const v=await ask('町の一覧',`<p><small>町の名前をおすとマップでその町を見られるよ。マップの町にカーソルをあてると、くわしい情報が出る。</small></p><div class="tlL">${rows}</div>`,[{t:'とじる',v:null,main:true}]);
+}
+$('twB').onclick=()=>{if(!S||$('modal').classList.contains('show'))return;townList()};
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.tlT');if(!el)return;const n=NODES[+el.dataset.tw];const b=[...document.querySelectorAll('#mBtns button')].find(x=>x.textContent==='とじる');if(b)b.click();cam(n.x,n.y,1.1)});
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
 }
 </script>
