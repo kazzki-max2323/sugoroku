@@ -54,7 +54,7 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .wndB{transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px}.wndB b{font:900 22px/1 "M PLUS Rounded 1c",sans-serif;color:#dc2626;-webkit-text-stroke:5px #fff;paint-order:stroke fill;white-space:nowrap}.wndB i{display:block;width:70px;height:12px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}.wndB u{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b)}
 .wndL{display:block;font-style:normal;font-size:.8em;color:#fff;background:#dc2626;border-radius:6px;padding:0 4px;margin-top:1px}
 .wnd{border:2.5px solid var(--ink);border-radius:12px;background:#fee2e2;padding:5px 8px;margin:4px 0;font-size:13px}.wnd span{font-weight:900;color:#b91c1c}.wnd small{display:block;color:var(--mute);font-size:11px}.hpW{height:10px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:3px 0}.hpW i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b);animation:hpBlink 1s ease-in-out infinite alternate}@keyframes hpBlink{to{opacity:.55}}
-.buyR{display:flex;align-items:center;gap:6px}.buyR>b{margin-left:auto;color:#7c3aed;font-size:15px}#mBtns button.lrnB{background:#f3e8ff}
+.buyR{display:flex;align-items:center;gap:6px}.buyR>b{margin-left:auto;color:#7c3aed;font-size:15px}#mBtns button.lrnB{background:#f3e8ff}.tn[data-lrn]{cursor:pointer}.tn[data-lrn]{transition:transform .12s}.tn[data-lrn]:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 4px 0 var(--ink)}
 #tipBox{position:fixed;z-index:60;pointer-events:none;max-width:260px;background:#fffdf5;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:0 4px 0 var(--ink);font-size:13px;line-height:1.4;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}#tipBox.show{opacity:1;transform:none}#tipBox b{display:block;font-size:15px}#tipBox em{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#7c3aed;border-radius:999px;padding:0 6px}#tipBox span{display:block;margin-top:3px}
 .tn{cursor:help}
 #tip.tw{max-width:300px;width:300px}#tip.tw b{font-size:15px}
@@ -667,13 +667,52 @@ svg .chr *,svg .mon *{vector-effect:none}
 .side{transform-style:preserve-3d}
 #bt .side:first-child .fig{transform-origin:50% 100%}
 .plates .plate{background:linear-gradient(#fffdf5,#efe6cf);box-shadow:0 3px 0 var(--ink)}
+/* ふきだし */
+#bubL{position:fixed;inset:0;pointer-events:none;z-index:14}
+.bub{position:fixed;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px 10px 5px;font:900 14px/1.3 "M PLUS Rounded 1c",sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--ink);max-width:230px;text-align:center;animation:bubIn .28s cubic-bezier(.3,1.7,.5,1)}
+.bub small{display:block;font-size:10px;color:var(--pc);line-height:1.1}
+.bub::after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-7px;border:7px solid transparent;border-top:9px solid var(--ink)}
+.bub::before{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top:7px solid #fff;z-index:1}
+.bub.off{display:none}
+.bub.bye{animation:bubOut .25s forwards}
+@keyframes bubIn{from{transform:translate(-50%,-80%) scale(.3);opacity:0}}
+@keyframes bubOut{to{transform:translate(-50%,-120%) scale(.6);opacity:0}}
+#wxB{display:flex;gap:6px;align-items:center;background:linear-gradient(90deg,var(--sc),#fff 70%);cursor:default}#wxB span,#wxB b{font-size:13px;font-weight:900;color:var(--ink)}
+#wxL{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#wxL::before{content:'';position:absolute;left:-10%;right:-10%;top:-100%;height:200%;display:none}
+#wxL.wx-rain::before,#wxL.wx-storm::before{display:block;background:repeating-linear-gradient(100deg,transparent 0 22px,#dbeafe99 22px 23.5px,transparent 23.5px 47px);background-size:100% 64px;animation:wxFall .45s linear infinite}
+#wxL.wx-storm::before{animation-duration:.3s}
+#wxL.wx-rain{background:#1e3a5f22}#wxL.wx-storm{background:#0f172a44;animation:wxBolt 6s infinite}
+#wxL.wx-snow::before,#wxL.wx-bliz::before{display:block;background-image:radial-gradient(circle,#fff 0 2.2px,transparent 3px),radial-gradient(circle,#fff 0 1.5px,transparent 2px);background-size:70px 70px,43px 43px;background-position:0 0,20px 30px;animation:wxFall 4s linear infinite}
+#wxL.wx-bliz::before{animation-duration:1.4s}
+#wxL.wx-bliz{background:#e0f2fe40}#wxL.wx-snow{background:#e0f2fe1a}
+#wxL.wx-cloud{background:#64748b22}
+#wxL.wx-sunny{background:radial-gradient(ellipse at 85% 0%,#fff7c2aa,transparent 55%)}
+@keyframes wxFall{to{transform:translateY(50%)}}
+@keyframes wxBolt{0%,88%,92%,100%{background:#0f172a44}90%{background:#ffffff66}}
+.pc{position:relative}.ptags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.ptag{font-size:10px;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:0 6px;background:#fff;white-space:nowrap}
+.ptag.al{background:color-mix(in srgb,var(--c) 25%,#fff)}.ptag.hb{background:#fde68a}.ptag.gr{background:#fee2e2;color:#be123c}
+#btns button.alB{background:#ccfbf1}
+.evArt{display:flex;justify-content:center;margin:2px 0 6px}.evArt svg{width:220px;height:auto;border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+.hbL{display:flex;flex-direction:column;gap:6px}
+.hbR{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:4px 10px 4px 4px;background:#fef3c7}.hbR.me{background:#fff}
+.hbP{position:relative;width:62px;height:62px;background:#fde68a;border:2px solid #92400e;border-radius:6px}.hbP svg{width:100%;height:100%}.hbP b{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:900 10px/1 serif;color:#7c2d12;background:#fef3c7;letter-spacing:1px}
+.hbG{font:900 20px/1 "M PLUS Rounded 1c",sans-serif;color:#b45309}
+#mBtns button.hbBtn{flex:1 1 30%;min-width:0;font-size:12px;padding:6px 4px}
+.wildM{transform:translate(-50%,-100%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.wildM .wmB{width:170px;height:170px;filter:drop-shadow(0 0 6px #ef4444) drop-shadow(0 0 14px #ef4444);animation:wmBob 1.6s ease-in-out infinite}.wildM .wmB svg{width:100%;height:100%}
+.wildM b{font:900 18px/1 "M PLUS Rounded 1c",sans-serif;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke fill;white-space:nowrap}
+@keyframes wmBob{50%{transform:translateY(-10px) scale(1.04)}}
+.frzB{transform:translate(-50%,-100%);z-index:4;pointer-events:none}.frzB b{font:900 16px/1 "M PLUS Rounded 1c",sans-serif;color:#0369a1;background:#e0f2fe;border:3px solid var(--ink);border-radius:10px;padding:3px 7px;white-space:nowrap}
+#mT.evT{background:linear-gradient(90deg,#fb923c,#facc15)}
 </style>
 
 <div id="app">
   <section id="ps" aria-label="プレイヤー"></section>
   <section id="mapW">
-    <div id="hudL"><div class="badge" id="dayB">準備中</div><button class="badge" id="qB" style="display:none"></button></div>
-    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="twB">町</button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
+    <div id="hudL"><div class="badge" id="dayB">準備中</div><div class="badge" id="wxB" style="display:none"></div><button class="badge" id="qB" style="display:none"></button></div>
+    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="hbB">賞金首</button><button id="twB">町</button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
     <div id="stage"><div id="plane">
     <canvas id="bgC"></canvas>
     <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
@@ -681,6 +720,7 @@ svg .chr *,svg .mon *{vector-effect:none}
       <g id="bgL"></g><g id="nodeL"></g><g id="decoL"></g><g id="cloudL"></g><g id="tokL"></g><g id="fxL"></g>
     </svg>
     <div id="spr"></div><div id="tok3"></div></div></div>
+    <div id="wxL"></div>
     <button id="camB">全体</button>
     <div id="banner"></div>
   </section>
@@ -710,7 +750,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 </div>
 <div id="modal"><div id="mBox"><h2 id="mT"></h2><div id="mB"></div><div id="mBtns"></div></div></div>
 <div id="stkM"><div id="stkBox"></div></div>
-<div id="tipBox"></div>
+<div id="tipBox"></div><div id="bubL"></div>
 <div id="flash"></div>
 <div id="toast"></div>
 <div id="pd" role="dialog" aria-label="プレイヤーの詳細"><div id="pdBox"></div></div>
@@ -1879,16 +1919,19 @@ async function levelCheck(p){
 async function pvp(a,b){
   log(`${a.name}が${b.name}に戦いを挑んだ！`);
   if(b.human)await ask('勝負を挑まれた！',`<p>${esc(a.name)}がケンカを売ってきた！ 逃げられないよ。</p>`,[{t:'受けて立つ',v:1}]);
+  await allyAssist(a,b);
   const A=fighter(a),B=fighter(b);
   const res=await battle(A,B,{pvp:true,title:`${a.name} と ${b.name} の対決！`});
   render();
   if(!res.winner){log('引き分け！');return}
   const w=res.winner.ref,l=res.loser.ref;
+  grudge(l,w,res.ko?4:2.5);if(!TEST){say(w,pick(['どうだ！','楽勝～！','まだまだだね！']));setTimeout(()=>say(l,grd(l,w)>=6?pick(['絶対に許さない…！','覚えてろよ！！']):pick(['くっ…覚えてろ！','次は負けない！'])),700)}
   await spoils(w,l,res.ko);
   if(res.ko){l.hp=0;l.ko=true;l.skip=2;l.node=0;log(`${l.name}はダウンして城へ運ばれた`)}
   render();
   await jobWin(w);
   if(l.wanted>0)await catchWanted(w,l);
+  await hbClaim(w,l);
   if(l.dark>0){const F=DFORM[l.dform||'demon'],g=Math.round((400+S.day*12)*F.bounty);w.gold+=g;render();confetti(w.node);await note(w,`${F.n}をこらしめた！`,`懸賞金${g}Gをゲット！`);await darkEnd(l,`${w.name}に負けた`)}
   await qHook(w,'duel',l.id);
 }
@@ -1965,10 +2008,12 @@ async function land(p){
   const others=S.players.filter(o=>o!==p&&o.node===p.node&&!o.ko);
   if(others.length){
     let tgt=null;
-    if(p.human)tgt=await ask('ライバルがいる！',`<p>同じマスにライバルがいる。勝負を挑む？</p>`,others.map(o=>({t:`${o.name}に挑む`,v:o,s:`Lv${o.lv} HP${o.hp}/${o.maxHp} 攻${AT(o)} 防${DF(o)} 魔${MG(o)}`})).concat([{t:'やめておく',v:null}]));
+    if(p.human){tgt=await ask('ライバルがいる！',`<p>同じマスにライバルがいる。勝負を挑む？</p>`,others.map(o=>({t:`${o.name}に挑む${allied(p,o)?'（同盟中！裏切りになる）':''}${hbOf(o)?`　🎯賞金${hbOf(o)}G`:''}`,v:o,s:`Lv${o.lv} HP${o.hp}/${o.maxHp} 攻${AT(o)} 防${DF(o)} 魔${MG(o)}`})).concat([{t:'やめておく',v:null}]));
+      if(tgt&&allied(p,tgt))await betray(p);}
     else{
-      const c=others.filter(o=>pPower(p)*(.85+R()*.3)>pPower(o)&&p.hp>p.maxHp*.4);
-      if(c.length&&R()<persV(p,'duel',.75)){tgt=persTarget(p,c);persSay(p,'duel')}
+      const c=others.filter(o=>!allied(p,o)&&(pPower(p)*(.85+R()*.3)+(grd(p,o)>=3?pPower(p)*.15:0)+(hbOf(o)>300?pPower(p)*.1:0))>pPower(o)&&p.hp>p.maxHp*.4);
+      const gt=c.find(o=>grd(p,o)>=3);
+      if(c.length&&R()<persV(p,'duel',.75)+(gt?.2:0)){tgt=gt||persTarget(p,c);if(gt)await sayW(gt===tgt?p:p,tl(GRUDGE_L,tgt.name),1800);else{persSay(p,'duel');if(!TEST)await sleep(900)}}
     }
     if(tgt){await pvp(p,tgt);return}
   }
@@ -2207,11 +2252,12 @@ async function useItem(p,idx,target){
 async function humanField(p){
   if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true,s:'スペースキーでもOK'},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'スキル',v:'skill',cls:'sub skB'},{t:'株',v:'stock',cls:'sub stB'},{t:pactOn(p)?'わるさ（全部）':'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true,s:'スペースキーでもOK'},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'スキル',v:'skill',cls:'sub skB'},{t:'株',v:'stock',cls:'sub stB'},{t:allyOf(p)?`同盟（${allyOf(p).name}）`:'同盟',v:'ally',cls:'sub alB'},{t:pactOn(p)?'わるさ（全部）':'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='evil'){await humanEvil(p);if(p.ko)return 'stop';continue}
     if(v==='gear'){await gearMenu(p);continue}
     if(v==='stock'){await stockMenu(p);continue}
+    if(v==='ally'){await allyMenu(p);continue}
     if(v==='skill'){if(await skillMenu(p)==='moved')return 'warp';continue}
     if(v==='dark'){p.darkUsed=S.day;await darkPower(p);if(p.ko||p.node===0&&p.skip>0)return 'stop';continue}
     const i=await ask('アイテム','<p>どれを使う？</p>',p.items.map((k,i)=>({t:ITEMS[k].n,v:i,s:ITEMS[k].d})).concat([{t:'やめる',v:-1}]));
@@ -2222,7 +2268,7 @@ async function humanField(p){
 async function cpuMagic(p){
   const fm=p.items.map((k,i)=>[k,i]).filter(([k])=>ITEMS[k].fm||ITEMS[k].tg);if(!fm.length||R()>persV(p,'mag',.6))return;
   const rivals=S.players.filter(o=>o!==p&&!o.ko);if(!rivals.length)return;
-  const leader=p.pers==='ijiwaru'&&R()<.6&&rivals.find(o=>o.human)||rivals.reduce((a,b)=>assets(a)>assets(b)?a:b);
+  const leader=grudgeTop(p)&&rivals.includes(grudgeTop(p))&&R()<.7&&grudgeTop(p)||p.pers==='ijiwaru'&&R()<.6&&rivals.find(o=>o.human)||rivals.reduce((a,b)=>assets(a)>assets(b)?a:b);
   const [k,i]=pick(fm);if(p.pers)persSay(p,'mean');
   if(k==='swap'&&!(NODES[leader.node].t==='town'||assets(leader)>assets(p)*1.3))return;
   return await useItem(p,i,leader);
@@ -2655,10 +2701,12 @@ function reach(start,n){
   const out=new Map();
   const dfs=(node,prev,left,path)=>{
     if(left===0){if(!out.has(node))out.set(node,path);return}
-    const nx=ADJ[node].filter(x=>x!==prev&&!(S&&S.broken&&S.broken[x]>=S.day));
-    for(const x of (nx.length?nx:ADJ[node].filter(x=>!(S&&S.broken&&S.broken[x]>=S.day))))dfs(x,node,left-1,[...path,x]);
+    const ok=x=>!(S&&S.broken&&S.broken[x]>=S.day)&&!(fz&&frozenBlock(node,x));
+    const nx=ADJ[node].filter(x=>x!==prev&&ok(x));
+    for(const x of (nx.length?nx:ADJ[node].filter(ok)))dfs(x,node,left-1,[...path,x]);
   };
-  dfs(start,null,n,[]);
+  let fz=1;dfs(start,null,n,[]);
+  if(!out.size){fz=0;dfs(start,null,n,[])}
   return out;
 }
 async function rollDice(p){
@@ -3956,7 +4004,7 @@ function cpuSpend(p){
 function respec(p,c){const u=(p.spUse||{})[c]||[];let g=0;for(const [id,cost] of u){g+=cost;p.skl=p.skl.filter(x=>x!==id);p.sk=p.sk.filter(x=>x!==id)}p.spt=(p.spt||0)+g;p.spUse[c]=[];return g}
 function treeHtml(p,c){
   const T=TREE[c],ns=treeNodes(c),L=jobL(p,c);
-  const cell=nd=>{const st=nodeSt(p,c,nd),S2=SKILLS[nd.id];return `<div class="tn ${st}${S2.cap?' cap':''}" style="--sc:${SKT[S2.t][1]}" data-tip="${esc(S2.n+'｜'+SKT[S2.t][0]+'｜'+S2.d+(st==='jl'?'｜職業レベル'+nd.jl+'から覚えられる':st==='lock'?'｜上のスキルを先に覚えてね':st==='ok'||st==='sp'?'｜'+nd.cost+'ポイントで覚える':''))}">${skIcon(S2.t)}<b>${esc(S2.n)}</b><small>${st==='got'?'習得ずみ':st==='lock'?'前のスキルが先':st==='jl'?`職Lv${nd.jl}から・${nd.cost}pt`:`${nd.cost}pt`}</small><span class="tip">${esc(S2.d)}</span></div>`};
+  const cell=nd=>{const st=nodeSt(p,c,nd),S2=SKILLS[nd.id];return `<div class="tn ${st}${S2.cap?' cap':''}"${st==='ok'?` data-lrn="${esc(S2.n)}"`:''} style="--sc:${SKT[S2.t][1]}" data-tip="${esc(S2.n+'｜'+SKT[S2.t][0]+'｜'+S2.d+(st==='jl'?'｜職業レベル'+nd.jl+'から覚えられる':st==='lock'?'｜上のスキルを先に覚えてね':st==='ok'||st==='sp'?'｜'+nd.cost+'ポイントで覚える':''))}">${skIcon(S2.t)}<b>${esc(S2.n)}</b><small>${st==='got'?'習得ずみ':st==='lock'?'前のスキルが先':st==='jl'?`職Lv${nd.jl}から・${nd.cost}pt`:`${nd.cost}pt`}</small><span class="tip">${esc(S2.d)}</span></div>`};
   const br=b=>ns.filter(n=>n.br===b).map(cell).join('<i class="tl"></i>');
   return `<div class="tree"><div class="troot">${cell(ns[0])}</div><div class="tbr"><div class="tcol"><em>${esc(T[1])}</em><i class="tl"></i>${br(1)}</div><div class="tcol"><em>${esc(T[3])}</em><i class="tl"></i>${br(2)}</div></div></div>`;
 }
@@ -4202,7 +4250,8 @@ addEventListener('keydown',e=>{
   if(e.code!=='Space'&&e.key!==' ')return;
   const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
   if($('modal').classList.contains('show')||$('stkM').classList.contains('show')||$('bt').classList.contains('show'))return;
-  const b=[...document.querySelectorAll('#btns button.main')].find(x=>!x.disabled&&/ルーレット|ストップ/.test(x.textContent));
+  const bs=[...document.querySelectorAll('#btns button')].filter(x=>!x.disabled);
+  const b=bs.find(x=>x.classList.contains('main')&&/ルーレット|ストップ|次へ/.test(x.textContent))||(bs.length===1?bs[0]:null);
   e.preventDefault();if(b&&!e.repeat)b.click();
 });
 
@@ -4249,8 +4298,276 @@ async function townList(){
   const v=await ask('町の一覧',`<p><small>町の名前をおすとマップでその町を見られるよ。マップの町にカーソルをあてると、くわしい情報が出る。</small></p><div class="tlL">${rows}</div>`,[{t:'とじる',v:null,main:true}]);
 }
 $('twB').onclick=()=>{if(!S||$('modal').classList.contains('show'))return;townList()};
+// スキルツリーの覚えられるマスをクリックで習得
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tn[data-lrn]');if(!t)return;const n=t.dataset.lrn;
+  const b=[...document.querySelectorAll('#mBtns button.lrnB')].find(x=>{const c=x.querySelector('.skC b');return c&&c.textContent===n});if(b){$('tipBox').classList.remove('show');b.click()}});
+$('hbB').onclick=()=>{if(!S||$('modal').classList.contains('show'))return;hbBoard()};
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.tlT');if(!el)return;const n=NODES[+el.dataset.tw];const b=[...document.querySelectorAll('#mBtns button')].find(x=>x.textContent==='とじる');if(b)b.click();cam(n.x,n.y,1.1)});
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
+
+// ===================================================================
+// ===== CPU戦を熱く：ふきだし・根に持つ・同盟・事件・賞金首・天気 =====
+// ===================================================================
+// ---- ふきだし（キャラの頭の上に出るセリフ） ----
+const bubs={};
+function say(p,txt,ms=2300){
+  if(!p||!txt||TEST)return;const L=$('bubL');if(!L)return;
+  let b=bubs[p.id];if(b){clearTimeout(b.t);b.el.remove()}
+  const el=document.createElement('div');el.className='bub';el.style.setProperty('--pc',p.col);
+  el.innerHTML=`<small>${esc(p.name)}</small>${esc(txt)}`;L.appendChild(el);
+  const o={el,t:0,end:performance.now()+ms*(fast?.6:1)};bubs[p.id]=o;
+  const f=now=>{if(bubs[p.id]!==o)return;const tk=$('tk'+p.id),tb=tk&&tk.querySelector('.tb'),mw=$('mapW').getBoundingClientRect();
+    if(tb){const r=tb.getBoundingClientRect();let x=r.left+r.width/2,y=r.top+r.height*.08;const off=x<mw.left+40||x>mw.right-40||y<mw.top+60||y>mw.bottom;
+      x=Math.max(mw.left+90,Math.min(mw.right-90,x));y=Math.max(mw.top+70,Math.min(mw.bottom-10,y));el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('off',off)}
+    if(now<o.end)raf(f);else{el.classList.add('bye');setTimeout(()=>el.remove(),260);delete bubs[p.id]}};
+  raf(f);
+}
+const sayW=async(p,txt,ms)=>{say(p,txt,ms);if(!TEST)await sleep(ms?Math.min(ms,1300):1100)};
+// persSay はトーストではなくキャラのふきだしに
+persSay=function(p,k){const P=PERS[p.pers];if(!P||!P.say[k])return;const l=pick(P.say[k]);if(l)say(p,l)};
+
+// ---- 新しい性格 ----
+PERS.shitsukoi={n:'しつこい',c:'#be123c',d:'やられた恨みは忘れない。仕返しするまで追いかけてくる',mag:.7,duel:.85,evil:.15,say:{turn:['…忘れてないからな','恨み帳に書いておこう','次は負けない'],duel:['ここで会ったが百年目！'],mean:['仕返しだ！'],evil:['恨みはらさでおくべきか']},pick:{}};
+PERS.nakama={n:'仲間思い',c:'#0d9488',d:'同盟が大好き。トップをみんなで止めようとする',mag:.45,duel:.55,evil:.05,say:{turn:['みんなで力を合わせよう！','ひとりじめはよくないよ','仲間がいると心強いね'],duel:['ごめんね、勝負！'],mean:['みんなのためなんだ'],evil:['…ちょっとだけ']},pick:{gold:8,spring:8}};
+
+// ---- 口ゲンカのセリフ ----
+const TAUNT={
+  ijiwaru:{t:['{n}の困った顔が見たいな～','ケケッ、{n}の町、落書きしちゃお','{n}、足元に気をつけな～'],r:['うるさいなあ！','いじわるはやめて！']},
+  gametsui:{t:['{n}、その財布ちょうだい','{n}ばっかりずるい！ お金よこせ','金持ち{n}め…'],r:['お金はあげないよ！','ケチで結構！']},
+  sentou:{t:['{n}！ 勝負しろ！','{n}、逃げるなよ！','{n}より強いのは俺だ！'],r:['望むところだ！','かかってこい！']},
+  collector:{t:['{n}のお宝、見せてほしいな','{n}、そのレア交換しない？'],r:['お宝は渡さないよ','ふふん、コレクションは負けないよ']},
+  akutou:{t:['{n}の宝はいただくぜ','ヒッヒッ、{n}、夜道に気をつけな','{n}の金庫、開けやすそうだな'],r:['悪党め！','ワルの言うことなんか聞かない！']},
+  seigi:{t:['{n}、悪いことはやめるんだ！','{n}、正々堂々といこう！'],r:['正義は負けない！','話せばわかる！']},
+  nonbiri:{t:['{n}、そんなに急がなくても～','{n}、いっしょにお昼寝しよ～'],r:['ふわぁ…なに？','まあまあ、なかよくしよ～']},
+  shitsukoi:{t:['{n}…あの時の恨み、忘れてないぞ','{n}、次こそ仕返しだ','{n}の名前、恨み帳に3回書いた'],r:['しつこいなあ！','まだ覚えてるの…？']},
+  nakama:{t:['{n}、ひとりじめはよくないよ！','みんな、{n}を止めよう！'],r:['なかよくしようよ～','協力しようよ！']}
+};
+const GRUDGE_L=['{n}、この前の恨み…！','{n}！ 仕返しの時間だ！','{n}、覚えてろよ…！'];
+const tl=(arr,n)=>pick(arr).replace('{n}',n);
+function leader(ex){const c=S.players.filter(o=>o!==ex&&!o.ko);return c.length?c.reduce((a,b)=>assets(a)>assets(b)?a:b):null}
+
+// ---- 根に持つ ----
+const grd=(p,o)=>(p.grd&&p.grd[o.id])||0;
+function grudge(p,o,v){if(!p||!o||p===o)return;p.grd=p.grd||{};p.grd[o.id]=Math.min(20,(p.grd[o.id]||0)+v*(p.pers==='shitsukoi'?2:p.pers==='nonbiri'?.5:1))}
+function grudgeTop(p){if(!p.grd)return null;let best=null,bv=2.5;for(const id in p.grd){const o=PB(+id);if(o&&!o.ko&&p.grd[id]>bv){bv=p.grd[id];best=o}}return best}
+
+// ---- 一時同盟 ----
+const allyRec=p=>S&&(S.ally||[]).find(a=>(a.a===p.id||a.b===p.id)&&a.until>=S.day);
+const allyOf=p=>{const a=allyRec(p);return a?PB(a.a===p.id?a.b:a.a):null};
+const allied=(p,o)=>allyOf(p)===o;
+function allyAccept(c,h){
+  const top=leader(null);if(top===c||top===h)return 0;
+  if(grd(c,h)>=3)return .1;
+  return {nakama:.95,seigi:.75,nonbiri:.7,gametsui:.5,collector:.55,sentou:.5,ijiwaru:.55,akutou:.6,shitsukoi:.45}[c.pers]??.5;
+}
+async function allyMake(a,b,why){
+  S.ally=(S.ally||[]).filter(x=>x.until>=S.day&&x.a!==a.id&&x.b!==a.id&&x.a!==b.id&&x.b!==b.id);
+  const tg=S.players.filter(o=>o!==a&&o!==b).reduce((x,y)=>assets(x)>assets(y)?x:y);
+  S.ally.push({a:a.id,b:b.id,tg:tg.id,until:S.day+5});
+  log(`${a.name}と${b.name}が同盟を組んだ！ ねらいは${tg.name}（5日間）`);render();sfx&&sfx('magic');
+  say(a,pick([`${b.name}、いっしょに${tg.name}を止めよう！`,`手を組もうぜ、${b.name}！`]));
+  await sleep(TEST?0:700);say(b,pick(['まかせて！','よし、組もう！','裏切らないでよ？']));
+  if(S.players.some(x=>x.human)&&!a.human&&!b.human){await sleep(TEST?0:900);toast(`🤝 ${a.name}と${b.name}が同盟！ ねらいは${tg.name}`)}
+}
+async function betray(p,why){
+  const o=allyOf(p);if(!o)return;
+  S.ally=S.ally.filter(x=>!(x.a===p.id||x.b===p.id));
+  const g=Math.round(o.gold*.15);o.gold-=g;p.gold+=g;grudge(o,p,6);
+  log(`${p.name}が${o.name}を裏切った！ ${g}Gを持ち逃げ`);render();shake();sfx('bad');
+  say(p,pick(['悪いね、ここまでだ！','同盟？ そんなの知らないね～','フフ…最初からこのつもりさ']));await sleep(TEST?0:800);say(o,pick(['うそでしょ！？','裏切り者～！','許さないからな！']));
+  if(o.human)await ask('裏切られた！',`<div class="evArt">${EV_ART.betray}</div><p>${esc(p.name)}が同盟を裏切った！<br>${g}Gを持ち逃げされた…</p>`,[{t:'許さない！',v:1}]);
+  else if(p.human)await note(p,'裏切り！',`${o.name}との同盟をやぶって${g}Gを奪った。${o.name}にうらまれた…`,'bad');
+}
+async function allyMenu(p){
+  const o=allyOf(p),a=allyRec(p);
+  if(o){const tg=PB(a.tg);
+    const v=await ask('同盟',`<div class="evArt">${EV_ART.ally}</div><p><b style="color:${o.col}">${esc(o.name)}</b>と同盟中（あと${a.until-S.day+1}日）。ねらいは<b style="color:${tg.col}">${esc(tg.name)}</b>。<br><small>同盟中はおたがいに勝負しない。${esc(tg.name)}と戦うと仲間が援護してくれる。</small></p>`,
+      [{t:'このまま',v:0,main:true},{t:`裏切る（${o.name}の所持金15%を奪う）`,v:1,s:'うらまれるよ'}]);
+    if(v)await betray(p);return}
+  if(p.allyD===S.day){await ask('同盟',`<p>今日はもう同盟を申しこんだよ。また明日。</p>`,[{t:'OK',v:1}]);return}
+  const top=leader(null);
+  const cs=S.players.filter(c=>!c.human&&!allyRec(c));
+  const opts=cs.map(c=>{const ch=allyAccept(c,p);return {html:`<span style="display:flex;gap:8px;align-items:center"><span style="width:34px;height:34px;flex:none">${charSvg(c.cls,c.col)}</span><span><b style="color:${c.col}">${esc(c.name)}</b>（${PERS[c.pers]?.n||''}）<br><small>乗り気度 ${'★'.repeat(Math.round(ch*5))}${'☆'.repeat(5-Math.round(ch*5))}${grd(c,p)>=3?'・あなたをうらんでいる':''}${c===top?'・トップなので組まない':''}</small></span></span>`,v:c,dis:ch<=0}});
+  const c=await ask('同盟を申しこむ',`<div class="evArt">${EV_ART.ally}</div><p>トップを止めるために、CPUと<b>5日間</b>手を組めるよ。<br><small>同盟中はおたがいに勝負しない。ねらう相手と戦うと仲間が援護。ただし裏切られることも…</small></p>`,opts.concat([{t:'やめる',v:null}]));
+  if(!c)return;p.allyD=S.day;
+  if(R()<allyAccept(c,p))await allyMake(p,c);
+  else{say(c,pick(['う～ん、やめとく','ひとりでやるよ','信用できないなあ']));await note(p,'ことわられた',`${c.name}「${pick(['今回はパス！','あなたと組むのはちょっと…','また今度ね'])}」`,'bad')}
+}
+// 援護攻撃：同盟の相手が狙いの敵と戦うとき
+async function allyAssist(a,b){
+  for(const [x,y] of [[a,b],[b,a]]){const r=allyRec(x);if(!r||r.tg!==y.id)continue;const m=allyOf(x);if(!m||m.ko)continue;
+    const d=Math.max(1,Math.min(y.hp-1,Math.round(y.maxHp*.15)));if(d<=0)continue;y.hp-=d;
+    const n=NODES[y.node];floatText(n.x,n.y-8,`援護 -${d}`,'#0d9488');shake();
+    say(m,pick([`${x.name}、援護するよ！`,`いけっ、${x.name}！`,`${y.name}、覚悟！`]));log(`${m.name}が${x.name}を援護！ ${y.name}に${d}ダメージ`);render();await sleep(TEST?0:900)}
+}
+
+// ---- 賞金首ボード ----
+const hbOf=p=>(S.hb&&S.hb[p.id])||0;
+function hbPut(by,o,g){S.hb=S.hb||{};S.hb[o.id]=(S.hb[o.id]||0)+g;by.gold-=g;grudge(o,by,1.5);log(`${by.name}が${o.name}に${g}Gの賞金をかけた！（合計${S.hb[o.id]}G）`);render()}
+async function hbClaim(w,l){
+  const g=hbOf(l);if(!g)return;S.hb[l.id]=0;w.gold+=g;w.hunt=(w.hunt||0)+g;render();confetti(w.node);sfx('coin');
+  log(`${w.name}が賞金首${l.name}をたおした！ ボードの賞金${g}G`);say(w,pick(['賞金いただき！','首はもらった！','がっぽり！']));
+  await note(w,'賞金首ボード',`賞金首<b>${esc(l.name)}</b>をたおした！ みんながかけた賞金<b>${g}G</b>をゲット！`);
+}
+async function hbBoard(){
+  const P=S.players.find(p=>p.human);
+  const keepOpen=async()=>{
+    const rows=[...S.players].sort((a,b)=>hbOf(b)+bounty0(b)-(hbOf(a)+bounty0(a))).map(o=>`<div class="hbR${o===P?' me':''}"><div class="hbP">${charSvg(o.cls,o.col,'idle',dkF(o))}<b>WANTED</b></div><div><b style="color:${o.col}">${esc(o.name)}</b>${o===P?'（あなた）':''}<br><small>資産${assets(o)}G・Lv${o.lv}${o.wanted>0?`・お尋ね者（王様の懸賞金${bounty(o)}G）`:''}</small></div><div class="hbG">${hbOf(o)}G</div></div>`).join('');
+    const rv=S.players.filter(o=>o!==P);
+    const opts=[];if(P&&S.players[S.turn]===P)for(const o of rv)for(const g of [100,500,1000])if(P.gold>=g)opts.push({t:`${o.name}に${g}G`,v:[o,g],cls:'sub hbBtn'});
+    const v=await ask('賞金首ボード',`<p><small>ライバルにお金をかけると、そいつを対決でたおした人が全部もらえる。だれがたおしてもOK。CPUもトップやうらんでいる相手にかけてくるよ。</small></p><div class="hbL">${rows}</div>${P&&S.players[S.turn]!==P?'<p><small>お金をかけられるのは自分のターン中だけ。</small></p>':''}`,opts.concat([{t:'とじる',v:null,main:true}]));
+    if(!v)return;hbPut(P,v[0],v[1]);say(v[0],pick(['な、なにィ！？','ひどい！','上等だ！']));return keepOpen()};
+  await keepOpen();
+}
+const bounty0=o=>o.wanted>0?bounty(o):0;
+
+// ---- 天気と季節 ----
+const SEASON=[['春','🌸','#f9a8d4'],['夏','🌻','#fbbf24'],['秋','🍁','#f97316'],['冬','⛄','#93c5fd']];
+const WX={sunny:['快晴','☀️','ルーレット+1',1],fine:['晴れ','🌤️','',0],cloud:['くもり','☁️','',0],rain:['雨','🌧️','ルーレット-1',-1],storm:['嵐','⛈️','ルーレット-2',-2],snow:['雪','🌨️','ルーレット-1',-1],bliz:['吹雪','❄️','ルーレット-2',-2]};
+const WX_W=[{sunny:15,fine:60,rain:25},{sunny:40,fine:30,storm:15,rain:15},{fine:50,cloud:25,rain:25},{snow:45,fine:30,bliz:25}];
+const seasonI=d=>(Math.ceil(d/7)-1)%4;
+const NORTH=new Set(['snow','ice']);
+const frozen=()=>S&&S.day&&seasonI(S.day)===3;
+const frozenBlock=(from,to)=>frozen()&&NORTH.has(NODES[to].reg)&&!NORTH.has(NODES[from].reg);
+function rollWx(){S.wx=wpick(WX_W[seasonI(S.day)]);}
+const wxDice=()=>S&&S.wx?WX[S.wx][3]:0;
+
+// ---- ランダム事件 ----
+const EV_ART={
+quake:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="#fde68a"/><path d="M0 46h120v24H0z" fill="#a16207"/><path d="M58 46l-6 8 7 4-5 12h10l3-10-6-5 5-9z" fill="#3A2628"/><g stroke="#3A2628" stroke-width="2.5" stroke-linejoin="round"><path d="M14 46l6-12 12 0 6 12z" fill="#fb923c" transform="rotate(-8 26 46)"/><path d="M80 46l4-16h16l4 16z" fill="#60a5fa" transform="rotate(10 92 46)"/></g><g fill="none" stroke="#3A2628" stroke-width="2" stroke-linecap="round"><path d="M8 20q4-4 0-8M112 20q-4-4 0-8M30 14q3-3 0-6M90 12q-3-3 0-6"/></g></svg>`,
+wild:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="#312e81"/><circle cx="96" cy="16" r="9" fill="#fef3c7"/><path d="M20 70q4-40 40-44 36 4 40 44z" fill="#7f1d1d" stroke="#3A2628" stroke-width="3"/><path d="M38 32l-8-16 14 10M82 32l8-16-14 10" fill="#fca5a5" stroke="#3A2628" stroke-width="2.5" stroke-linejoin="round"/><circle cx="48" cy="44" r="6" fill="#fde047" stroke="#3A2628" stroke-width="2"/><circle cx="72" cy="44" r="6" fill="#fde047" stroke="#3A2628" stroke-width="2"/><circle cx="48" cy="45" r="2.4" fill="#3A2628"/><circle cx="72" cy="45" r="2.4" fill="#3A2628"/><path d="M48 58l5-4 5 4 4-4 5 4 5-4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+crash:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="#fee2e2"/><path d="M12 56V12M12 56h98" stroke="#3A2628" stroke-width="2.5"/><path d="M16 20l18 6 14-8 16 18 14 4 22 22" fill="none" stroke="#dc2626" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 62l6-8-11 1z" fill="#dc2626" stroke="#3A2628" stroke-width="1.5"/></svg>`,
+boom:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="#dcfce7"/><path d="M12 56V12M12 56h98" stroke="#3A2628" stroke-width="2.5"/><path d="M16 52l18-8 14 6 16-20 14 4 22-20" fill="none" stroke="#16a34a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M106 8l-2 10-8-6z" fill="#16a34a" stroke="#3A2628" stroke-width="1.5"/></svg>`,
+gold:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="#bfdbfe"/>${[[20,14],[44,30],[70,10],[92,34],[30,48],[60,52],[100,14],[82,56]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="7" fill="#fbbf24" stroke="#3A2628" stroke-width="2"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="900" fill="#92400e">G</text></g>`).join('')}</svg>`,
+cold:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="#e0f2fe"/><path d="M34 62q-2-30 26-32 28 2 26 32z" fill="#7c3aed" stroke="#3A2628" stroke-width="3"/><circle cx="52" cy="44" r="3" fill="#3A2628"/><circle cx="68" cy="44" r="3" fill="#3A2628"/><ellipse cx="60" cy="52" rx="5" ry="3" fill="#ef4444" stroke="#3A2628" stroke-width="1.5"/><path d="M60 30v-10M56 22h8" stroke="#3A2628" stroke-width="2"/><rect x="50" y="10" width="20" height="10" rx="3" fill="#fff" stroke="#3A2628" stroke-width="2"/><path d="M92 20q6 4 0 8M98 14q8 6 0 14" fill="none" stroke="#3A2628" stroke-width="2" stroke-linecap="round"/><text x="20" y="28" font-size="14" font-weight="900" fill="#3A2628">ハクション!</text></svg>`,
+fest:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="#fef3c7"/><path d="M0 14q15 10 30 0t30 0 30 0 30 0" fill="none" stroke="#3A2628" stroke-width="2"/>${[8,22,38,52,68,82,98,112].map((x,i)=>`<path d="M${x-5} ${15+(i%2?4:2)}l5 10 5-10z" fill="${['#ef4444','#3b82f6','#22c55e','#f59e0b'][i%4]}" stroke="#3A2628" stroke-width="1.5"/>`).join('')}<path d="M40 64V40h40v24z" fill="#fb7185" stroke="#3A2628" stroke-width="2.5"/><path d="M34 42l26-14 26 14z" fill="#f59e0b" stroke="#3A2628" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="52" r="5" fill="#fde047" stroke="#3A2628" stroke-width="2"/></svg>`,
+ally:`<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#ccfbf1"/><path d="M28 40q10-14 22-8l12 6q6 4 0 8l-10-2" fill="#fcd34d" stroke="#3A2628" stroke-width="2.5" stroke-linejoin="round"/><path d="M92 40q-10-14-22-8l-12 6q-6 4 0 8l10-2" fill="#fdba74" stroke="#3A2628" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 8l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fde047" stroke="#3A2628" stroke-width="2"/></svg>`,
+betray:`<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#fecaca"/><path d="M60 10q-14-10-22 2-6 12 22 34 28-22 22-34-8-12-22-2z" fill="#ef4444" stroke="#3A2628" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 10l-5 12 8 6-6 10 3 8" fill="none" stroke="#3A2628" stroke-width="3" stroke-linejoin="round"/></svg>`
+};
+const regNodes=r=>NODES.filter(n=>n.reg===r);
+const EVENTS2=[
+ {k:'quake',w:3,go:async()=>{const br=NODES.filter(n=>n.bridge&&!(S.broken&&S.broken[n.id]>=S.day));const k=[...br].sort(()=>R()-.5).slice(0,ri(3,5));S.broken=S.broken||{};k.forEach(n=>S.broken[n.id]=S.day+2);shake();renderNodes();
+   for(const p of S.players)if(!p.ko){p.hp=Math.max(1,p.hp-Math.round(p.maxHp*.08))}render();
+   return ['大地震！','ゴゴゴゴ…！ 大きな地震で橋が'+k.length+'本くずれ落ちた！（3日間通れない）<br>みんなHPが少しへった。']}},
+ {k:'wild',w:3,go:async()=>{if(S.wild&&S.wild.until>=S.day)return null;const cand=NODES.filter(n=>n.t==='path'&&n.reg!=='cave'&&n.reg!=='plain'&&!S.players.some(p=>p.node===n.id));const n=pick(cand);
+   const lv=Math.round(S.players.reduce((s,p)=>s+p.lv,0)/S.players.length)+6;S.wild={node:n.id,lv,until:S.day+6,nm:pick(['さすらいの巨獣ドドンガ','暴れ大ムカデ','嵐のヌエ','ほえる岩トロル'])};renderNodes();
+   return ['伝説の魔物があらわれた！',`「${S.wild.nm}」（Lv${lv}）が${REG[n.reg].n}をうろついている！<br>マップの${spaceName(n)}にいる。たおせば大金とお宝！（6日で去る）`]}},
+ {k:'crash',w:2,go:async()=>{stkInit();const r=pick(Object.keys(S.stk));S.stk[r].m=Math.max(.2,S.stk[r].m*.55);return ['株の大暴落！',`${REG[r].n}株がドカーンと大暴落！ 価格が約半分に…<br>今が買いどき？`]}},
+ {k:'boom',w:2,go:async()=>{stkInit();const r=pick(Object.keys(S.stk));S.stk[r].m=S.stk[r].m*1.6;return ['株が大高騰！',`${REG[r].n}株が大人気！ 価格が1.6倍にはね上がった！`]}},
+ {k:'gold',w:2,go:async()=>{const g=120+S.day*8;S.players.forEach(p=>p.gold+=g);render();rainConfetti();return ['黄金の雨！',`空から金貨がふってきた！ みんな<b>${g}G</b>ゲット！`]}},
+ {k:'cold',w:3,go:async()=>{const regs=[...new Set(S.towns.map(t=>NODES[t.node].reg))];const r=pick(regs);let c=0;S.wnd=S.wnd||{};for(const t of S.towns)if(NODES[t.node].reg===r){S.wnd['t'+t.node]={f:Math.min(woundF('t'+t.node),.45),d:S.day};c++}renderNodes();
+   return ['番人たちが大風邪！',`${REG[r].n}の町の番人${c}匹が風邪でフラフラ（HP45%）！<br>弱いキャラでも町をうばうチャンス！`]}},
+ {k:'fest',w:2,go:async()=>{const regs=[...new Set(S.towns.map(t=>NODES[t.node].reg))];const r=pick(regs);let c=0;for(const t of S.towns)if(NODES[t.node].reg===r){t.val=Math.round(t.val*1.12);c++}renderNodes();render();
+   return ['大収穫祭！',`${REG[r].n}でお祭り！ 町${c}つの価値が12%アップ！`]}}
+];
+async function worldEvent(){
+  for(let i=0;i<4;i++){const e=wpick(Object.fromEntries(EVENTS2.map((e,j)=>[j,e.w])));const E=EVENTS2[+e];const r=await E.go();if(!r)continue;
+    log(`【事件】${r[0]}`);flash('#F59E0B');sfx('magic');
+    if(S.players.some(p=>p.human)&&!TEST){mCls='evT';await ask(`事件発生！ ${r[0]}`,`<div class="evArt">${EV_ART[E.k]}</div><p>${r[1]}</p>`,[{t:'なんだって！',v:1,main:true}])}
+    const c=S.players.filter(p=>!p.human);if(c.length)say(pick(c),pick(['えええ！？','チャンスだ！','うわあ…','これは大変だ！']));
+    return}
+}
+
+// ---- 1日のはじまり ----
+async function dayStart(){
+  if(!S||S.over)return;
+  rollWx();
+  for(const p of S.players)if(p.grd)for(const id in p.grd){p.grd[id]*=p.pers==='shitsukoi'?.97:.9;if(p.grd[id]<.5)delete p.grd[id]}
+  if(seasonI(S.day)===2)for(const t of S.towns)if(t.owner!==null&&!t.graf)t.bank=(t.bank||0)+Math.round(t.val*.01);
+  if(S.wild&&S.wild.until<S.day){log(`${S.wild.nm}はどこかへ去っていった`);S.wild=null}
+  if((S.day-1)%7===0){const s=SEASON[seasonI(S.day)];log(`季節が${s[0]}になった`);if(seasonI(S.day)===3)log('冬：北の地方（白雪の峰・ツルツル氷原）が凍って、外から入れない');
+    if(S.players.some(p=>p.human)&&S.day>1&&!TEST){mCls='evT';await ask(`${s[1]} ${s[0]}がきた！`,`<div class="evArt">${seasonArt(seasonI(S.day))}</div><p>${['春：ぽかぽか。快晴の日はルーレット+1。','夏：快晴が多いけど、嵐の日も。','秋：実りの秋！ 町の金庫が毎日多めにたまる。','冬：雪や吹雪でルーレットが減る。北の地方（白雪の峰・ツルツル氷原）が凍って外から入れない！'][seasonI(S.day)]}</p>`,[{t:'OK',v:1,main:true}])}}
+  // 同盟：期限切れ・裏切り
+  if(S.ally){for(const a of S.ally)if(a.until<S.day){log(`${PB(a.a).name}と${PB(a.b).name}の同盟が終わった`)}S.ally=S.ally.filter(a=>a.until>=S.day);
+    for(const a of [...S.ally]){for(const id of [a.a,a.b]){const p=PB(id),o=allyOf(p);if(!o||p.human)continue;
+      const base={ijiwaru:.16,akutou:.2,gametsui:.1,shitsukoi:.06,sentou:.05,collector:.04}[p.pers]||0;const ch=base*(assets(o)>assets(p)?1.6:1);
+      if(R()<ch){await betray(p);break}}}}
+  // CPU同士・CPUからの同盟のさそい
+  if(S.day>=5&&!(S.ally&&S.ally.length)&&R()<.3){
+    const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)),top=rank[0];
+    if(assets(top)>assets(rank[1])*1.25){const rest=rank.slice(1).filter(p=>!p.ko);
+      const cpus=rest.filter(p=>!p.human),h=rest.find(p=>p.human);
+      const inviter=cpus.sort((a,b)=>(b.pers==='nakama')-(a.pers==='nakama')||R()-.5)[0];
+      if(inviter){
+        if(h&&R()<.5&&grd(inviter,h)<3){say(inviter,`${h.name}、いっしょに${top.name}を止めない？`);
+          const v=TEST?0:await ask('同盟のさそい',`<div class="evArt">${EV_ART.ally}</div><p><b style="color:${inviter.col}">${esc(inviter.name)}</b>（${PERS[inviter.pers]?.n||''}）「${esc(top.name)}が強すぎる！ 5日間、手を組もうよ」</p><p><small>同盟中はおたがいに勝負しない。${esc(top.name)}と戦うと仲間が援護。裏切りもあるかも…</small></p>`,[{t:'組む！',v:1,main:true},{t:'ことわる',v:0}]);
+          if(v)await allyMake(inviter,h);else{say(inviter,'ちぇっ、残念');grudge(inviter,h,.5)}}
+        else{const other=cpus.find(c=>c!==inviter);if(other&&R()<allyAccept(other,inviter)+.2)await allyMake(inviter,other)}}}}
+  // CPUが賞金をかける（週のはじめ）
+  if((S.day-1)%7===0&&S.day>1)for(const p of S.players){if(p.human||p.ko||p.gold<600)continue;
+    const t=grudgeTop(p)||(p.pers==='seigi'?S.players.find(o=>o!==p&&(o.wanted>0||o.dark>0)):null)||leader(p);if(!t||t===p||allied(p,t))continue;
+    if(R()<({gametsui:.3,nonbiri:.25}[p.pers]||.7)){const g=Math.round(p.gold*(.06+R()*.06)/50)*50;if(g>=50){hbPut(p,t,g);say(p,`${t.name}の首に${g}Gだ！`)}}}
+  // 事件
+  if(S.day>=3&&R()<.2)await worldEvent();
+  render();
+}
+function seasonArt(i){
+  const sky=['#fde2ef','#bae6fd','#fed7aa','#e0f2fe'][i],gr=['#86efac','#4ade80','#d97706','#f8fafc'][i];
+  const deco=[
+    [12,30,50,70,92,108].map((x,j)=>`<circle cx="${x}" cy="${12+(j%3)*10}" r="3" fill="#f9a8d4" stroke="#3A2628" stroke-width="1"/>`).join(''),
+    `<circle cx="96" cy="18" r="11" fill="#fde047" stroke="#3A2628" stroke-width="2"/><g stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"><path d="M96 2v-0M78 18h-4M84 6l-3-3"/></g>`,
+    [14,34,58,80,104].map((x,j)=>`<path transform="translate(${x} ${14+(j%2)*12}) rotate(${j*40})" d="M0-5l2 3 3-1-1 3 3 2-4 1v4l-3-3-3 3v-4l-4-1 3-2-1-3 3 1z" fill="${['#f97316','#ef4444','#eab308'][j%3]}" stroke="#3A2628" stroke-width="1"/>`).join(''),
+    [10,26,42,58,74,90,106].map((x,j)=>`<circle cx="${x}" cy="${8+(j%3)*11}" r="2.4" fill="#fff" stroke="#94a3b8" stroke-width=".8"/>`).join('')+`<circle cx="60" cy="52" r="8" fill="#fff" stroke="#3A2628" stroke-width="2"/><circle cx="60" cy="38" r="6" fill="#fff" stroke="#3A2628" stroke-width="2"/><path d="M60 39l5 1-5 1z" fill="#f97316"/><circle cx="58" cy="36" r="1" fill="#3A2628"/><circle cx="62" cy="36" r="1" fill="#3A2628"/>`][i];
+  return `<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="10" fill="${sky}"/><path d="M0 50q30-10 60 0t60 0v20H0z" fill="${gr}" stroke="#3A2628" stroke-width="2"/>${deco}</svg>`;
+}
+
+// ---- 天気のレイヤー・HUD ----
+function renderWx(){
+  if(!S){$('wxB').style.display='none';$('wxL').className='';return}
+  if(!S.wx)rollWx();
+  const s=SEASON[seasonI(S.day)],w=WX[S.wx];const b=$('wxB');b.style.display='';b.style.setProperty('--sc',s[2]);
+  b.innerHTML=`<span>${s[1]}${s[0]}</span><b>${w[1]}${w[0]}</b>`;
+  b.dataset.tip=`${s[0]}・${w[0]}｜天気と季節｜${w[2]||'とくに影響なし'}${seasonI(S.day)===3?'｜冬：北の地方（白雪の峰・ツルツル氷原）が凍って外から入れない':seasonI(S.day)===2?'｜秋：町の金庫が毎日多めにたまる':''}`;
+  $('wxL').className='wx-'+S.wx;
+}
+
+// ---- 既存の処理につなぐ ----
+const _rt2=renderTop;renderTop=function(){_rt2();try{renderWx()}catch(e){}};
+const _ed2=endDay;endDay=async function(){await _ed2();if(S&&!S.over)await dayStart()};
+const _rd2=rollDice;rollDice=async function(p){
+  let v=await _rd2(p);const d=wxDice();
+  if(d&&S){const w=WX[S.wx];v=Math.max(1,v+d);const lab=$('msg').lastElementChild;if(lab)lab.innerHTML=`<div class="who">${esc(p.name)}</div><span class="dsum">${v}</span> マス進める！ <small>（${w[1]}${w[0]} ${d>0?'+':''}${d}）</small>`;if(!TEST)await sleep(350)}
+  return v};
+const _tt2=takeTurn;takeTurn=async function(p){
+  if(S&&!p.human&&!p.ko&&!(p.skip>0)&&R()<.4){
+    const g=grudgeTop(p),top=leader(p),t=g||top;
+    if(t&&!allied(p,t)){const T=TAUNT[p.pers];if(T){render();await sayW(p,g?tl(GRUDGE_L,t.name):tl(T.t,t.name),2400);
+      if(!t.human&&TAUNT[t.pers]&&R()<.8){await sayW(t,pick(TAUNT[t.pers].r),2000)}}}}
+  return _tt2(p)};
+const _rp2=renderPlayers;renderPlayers=function(){_rp2();if(!S)return;
+  for(const p of S.players){const el=$('pc'+p.id);if(!el)continue;let h='';const o=allyOf(p);
+    if(o)h+=`<span class="ptag al" style="--c:${o.col}">🤝${esc(o.name)}</span>`;
+    if(hbOf(p))h+=`<span class="ptag hb">🎯${hbOf(p)}G</span>`;
+    const g=grudgeTop(p);if(g&&!p.human)h+=`<span class="ptag gr" style="--c:${g.col}">💢${esc(g.name)}</span>`;
+    if(h)el.insertAdjacentHTML('beforeend',`<div class="ptags">${h}</div>`)}};
+// 伝説の魔物（さすらい）をマップに
+const _rn2=renderNodes;renderNodes=function(){_rn2();if(!S)return;let sv='';
+  if(S.wild&&S.wild.until>=S.day){const n=NODES[S.wild.node];const m=wildMon();sv+=`<div class="s3 wildM" style="left:${n.x*SC}px;top:${(n.y+1)*SC}px"><div class="wmB">${monSvg(m)}</div><b>${esc(S.wild.nm)} Lv${S.wild.lv}</b></div>`}
+  if(frozen()){for(const n of NODES)if(NORTH.has(n.reg)&&ADJ[n.id].some(x=>!NORTH.has(NODES[x].reg)))sv+=`<div class="s3 frzB" style="left:${n.x*SC}px;top:${(n.y-2)*SC}px"><b>❄️通行止め</b></div>`}
+  if(sv)$('spr').insertAdjacentHTML('beforeend',sv)};
+function wildMon(){const m=monster(S.wild.lv);m.name=S.wild.nm;m.maxHp=m.hp=Math.round(m.hp*1.7);m.at=Math.round(m.at*1.15);m.gold=Math.round(m.gold*2.5);m.exp=Math.round(m.exp*2);return wHp(m,'W'+S.wild.node)}
+WREG.W=.06;
+const _land2=land;land=async function(p){
+  if(S.wild&&S.wild.until>=S.day&&p.node===S.wild.node&&!p.ko){
+    const m=wildMon();let go=1;
+    if(p.human)go=await ask('伝説の魔物！',`<div class="evArt">${EV_ART.wild}</div><p>「${esc(m.name)}」Lv${m.lv}（HP${m.hp}/${m.maxHp}）がいる！ たおせば大金とお宝！</p>`,[{t:'たたかう！',v:1,main:true},{t:'こっそり通りすぎる',v:0}]);
+    else go=pPower(p)>power(m)*.9&&p.hp>p.maxHp*.6;
+    if(go){say(p,pick(['伝説の魔物、覚悟！','いざ勝負！']));const r=await fightMonster(p,m,{title:`伝説の魔物 ${m.name} があらわれた！`,canFlee:true});
+      if(r==='win'&&S.wild){const g=600+S.day*25;p.gold+=g;const lt=typeof dropLoot==='function'?dropLoot:null;S.wild=null;renderNodes();render();confetti(p.node);
+        log(`${p.name}が伝説の魔物をたおした！ ほうび${g}G`);await note(p,'伝説の魔物をたおした！',`王様からほうび<b>${g}G</b>！`);if(lt)try{await lt(p,m)}catch(e){}}
+      return}
+  }
+  return _land2(p)};
+// CPUのマス選び：恨み・同盟のねらい・さすらい魔物
+const _cp2=cpuPick;cpuPick=function(p,paths){
+  if(goalOK(p))return _cp2(p,paths);
+  const g=grudgeTop(p),ar=allyRec(p),tg=ar?PB(ar.tg):null,bonus={};
+  for(const [id] of paths){let s=0;for(const o of S.players){if(o===p||o.ko||o.node!==id)continue;if(o===g)s+=grd(p,o)*5;if(o===tg)s+=25;if(allied(p,o))s-=40}
+    if(S.wild&&S.wild.node===id&&S.wild.until>=S.day){const m=wildMon();s+=pPower(p)>power(m)*.95&&p.hp>p.maxHp*.7?60:-40}
+    if(s)bonus[id]=s}
+  if(!Object.keys(bonus).length)return _cp2(p,paths);
+  let best=_cp2(p,paths),bs=(bonus[best]||0)+30;for(const id in bonus)if(bonus[id]>bs&&paths.has(+id)){bs=bonus[id];best=+id}return best};
+
+globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a)};
 }
 </script>
 </body>
