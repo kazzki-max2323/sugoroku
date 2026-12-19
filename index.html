@@ -875,7 +875,7 @@ const ITEMS={
   curse:{n:'ショボショボ呪い',p:220,d:'3ターン、相手の攻撃と魔力を3割ダウン',fm:1},
   swap:{n:'ドロンと入れ替え',p:300,d:'自分と相手の場所を入れ替える',fm:1},
   meteor:{n:'ズドーン隕石落とし',p:600,d:'相手のHPを半分にして1回休み',fm:1},
-  bomb:{n:'ばくだん',p:160,d:'相手に投げてHPを3割けずる',tg:1},
+  bomb:{n:'ばくだん',p:160,d:'3マス以内のライバルか、町の魔物・番人に投げてHPを3割けずる',tg:1},
   elixir:{n:'万能薬',p:220,d:'HP全回復＋呪い・ネバネバも治す'},
   scroll:{n:'転移の巻物',p:180,d:'好きな町へワープ'},
   imo:{n:'ホカホカ焼きイモ',p:90,d:'HPを半分回復＋次のルーレット+2'},
@@ -4734,6 +4734,39 @@ const _de8=doEvil;doEvil=async function(p,v){
   await note(p,'客引き',`「いい宿ありますよ～」 7日間、${t.n}の宿代はあなたのふところに入る！`,'bad');
 };
 const _ds8=dayStart;dayStart=async function(){await _ds8();if(!S||S.over)return;for(const p of S.players)if(p.frz&&p.frz.length){const back=p.frz.filter(f=>f.until<=S.day);if(back.length){const g=back.reduce((a,f)=>a+f.g,0);p.gold+=g;p.frz=p.frz.filter(f=>f.until>S.day);log(`${p.name}のニセ札騒ぎがおさまって${g}Gがもどった`)}}render()};
+// --- ばくだん：3マス以内のライバル or 町の魔物・番人 ---
+ITEMS.bomb.d='3マス以内のライバルか、町の魔物・番人に投げてHPを3割けずる';
+const _useItemB=useItem;
+useItem=async function(p,idx,target){
+  if(p.items[idx]!=='bomb')return _useItemB(p,idx,target);
+  const near=new Set(nearIds(p.node,3));
+  const rv=S.players.filter(o=>o!==p&&!o.ko&&near.has(o.node));
+  const tw=S.towns.filter(t=>t.owner!==p.id&&near.has(t.node));
+  let ch=null;
+  if(p.human){
+    const opts=rv.map(o=>({t:o.name,v:{o},s:`ライバル・HP${o.hp}/${o.maxHp}・${spaceName(NODES[o.node])}`}))
+      .concat(tw.map(t=>{const f=woundF('t'+t.node),ow=t.owner!==null?PB(t.owner):null;return {t:t.n+(ow?'の番人':'の魔物'),v:{t},s:`${ow?esc(ow.name)+'の町':'魔物の町'}・Lv${guardLv(t)}・HP${Math.round(f*100)}%`}}));
+    if(!opts.length){await ask(ITEMS.bomb.n,'<p>3マス以内に投げる相手がいない…</p>',[{t:'OK',v:1}]);return}
+    ch=await ask(ITEMS.bomb.n,`<p>どこに投げる？（3マス以内）<br><small>${esc(ITEMS.bomb.d)}</small></p>`,opts.concat([{t:'やめる',v:null}]));
+    if(!ch)return;
+  }else{
+    if(target&&rv.includes(target))ch={o:target};
+    else if(rv.length&&R()<.5)ch={o:pick(rv)};
+    else{const c=tw.filter(t=>woundF('t'+t.node)>.4).sort((a,b)=>b.val-a.val)[0];if(c)ch={t:c};else if(rv.length)ch={o:pick(rv)}}
+    if(!ch)return;
+  }
+  if(ch.o)return _useItemB(p,idx,ch.o);
+  const t=ch.t,key='t'+t.node,ow=t.owner!==null?PB(t.owner):null;
+  p.items.splice(idx,1);
+  await fieldFx(p,{node:t.node},'#3A2628',ITEMS.bomb.n);shake();
+  S.wnd=S.wnd||{};const f0=woundF(key),f=Math.max(.02,f0-.3);S.wnd[key]={f,d:S.day};
+  const n=NODES[t.node];floatText(n.x,n.y-10,'ドッカーン!','#f97316');
+  renderNodes();render();jxp(p,'magic');
+  log(`${p.name}が${t.n}の${ow?'番人':'魔物'}にばくだんを投げた`);
+  if(!p.human)toast(`${p.name}が${t.n}にばくだん！`);
+  await note(p,ITEMS.bomb.n,`ドッカーン！ ${t.n}の${ow?'番人':'魔物'}のHPが3割へった！（いま${Math.round(f*100)}%・毎日すこしずつ回復）`);
+  if(ow&&ow.human&&!p.human)await ask('町の番人がやられた！',`<p>${esc(p.name)}が${esc(t.n)}にばくだんを投げこんだ！ 番人のHPが${Math.round(f*100)}%に…</p>`,[{t:'ぐぬぬ',v:1}]);
+};
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
