@@ -1562,7 +1562,7 @@ function showDetail(id){
     <div class="row"><span>いる場所</span><span>${esc(spaceName(NODES[p.node]))}</span></div>
     <div class="row"><span>状態</span><span>${state}</span></div>
     <h4>装備・魔法</h4><div class="chips">${eq}<span>攻撃魔法：${p.am?AMAG[p.am].n:'なし'}</span><span>防御魔法：${p.dm?DMAG[p.dm].n:'なし'}</span></div>
-    <h4>職業（必殺技「${CLASSES[p.cls].sk}」）</h4><div class="chips">${Object.keys(CLASSES).filter(c=>(p.jx||{})[c]!==undefined).map(c=>`<span>${c} 職Lv${jobL(p,c)}</span>`).join('')}</div>
+    <h4>職業（必殺技「${[p.cls,...(p.wz||[]).filter(k=>k!==p.cls&&CLASSES[k])].map(k=>CLASSES[k].sk).join('」「')}」）</h4><div class="chips">${Object.keys(CLASSES).filter(c=>(p.jx||{})[c]!==undefined).map(c=>`<span>${c} 職Lv${jobL(p,c)}</span>`).join('')}</div>
     <h4>持ち物（${p.items.length}/6）</h4><div class="chips">${it}</div>
     <h4>装備袋（${(p.bag||[]).length}/12）</h4><div class="chips">${(p.bag||[]).map(b=>`<span>${esc(bagName(b))}</span>`).join('')||'<small>からっぽ</small>'}</div>
     <h4>お宝（${trCount(p)}個・${trWorth(p)}G／図鑑 ${Object.keys(p.seen||{}).length}/${TRL.length}）${p.thf?`　盗みの腕前Lv${Math.min(8,p.thf)}`:''}</h4><div class="chips">${Object.keys(p.tr||{}).filter(k=>p.tr[k]>0).map(k=>`<span>${TR[k].n}${p.tr[k]>1?'×'+p.tr[k]:''}</span>`).join('')||'<small>なし</small>'}</div>
@@ -1636,7 +1636,7 @@ function slashFx(side,heavy){
   fxSvg(side,h,700,'blend');
 }
 function onoma(side,txt,col='#fff'){
-  const c=figCenter(side),d=document.createElement('div');d.className='ono';d.textContent=txt;d.style.cssText=`left:${c.x+(side==='A'?-c.w*.35:c.w*.35)}px;top:${c.y-c.w*.45}px;color:${col}`;
+  const c=figCenter(side),d=document.createElement('div');d.className='ono';d.textContent=txt;d.style.cssText=`left:${c.x+(side==='A'?c.w*.42:-c.w*.42)}px;top:${c.y+c.w*.02}px;color:${col}`;
   fxBox().appendChild(d);setTimeout(()=>d.remove(),900);
 }
 async function magicFx(from,to,col){
@@ -4106,7 +4106,7 @@ async function skillMenu(p){
   mCls='skT';
   const v=await ask('スキルツリー',`<div class="jobH">${charSvg(c,p.col,'idle')}<div><b>${esc(c)}</b> 職業レベル <b>${L}</b>${L<5?`<div class="jxB"><i style="width:${Math.round((x-px)/(nx-px)*100)}%"></i></div><small>次のレベルまで ${nx-x}</small>`:'<small>　きわめた！</small>'}<span class="spN">スキルポイント <b>${p.spt||0}</b>pt</span><small>${esc(tags)}をするとポイントがたまりやすい</small></div></div>
 ${treeHtml(p,c)}
-<p class="skSub">セット中 ${p.sk.length}/${p.slots}：${p.sk.map(id=>skChip(id,1)).join(' ')||'なし'}</p>${comboHtml(p)}<p><small>枝はどちらから伸ばしてもOK。ポイントがあれば両方とれるよ。枝の先は強い【奥義】。セットの入れかえ・転職は「転職の神殿」と王様の城で。</small></p>`,buy.concat(acts,[{t:'とじる',v:null,main:true}]));
+<p class="skSub">セット中 ${p.sk.length}/${p.slots}：${p.sk.map(id=>skChip(id,1)).join(' ')||'なし'}</p><p class="skSub">必殺技：${[p.cls,...(p.wz||[]).filter(k=>k!==p.cls&&CLASSES[k])].map(k=>wzChip(k)).join(' ')}</p>${comboHtml(p)}<p><small>枝はどちらから伸ばしてもOK。ポイントがあれば両方とれるよ。枝の先は強い【奥義】。セットの入れかえ・転職は「転職の神殿」と王様の城で。</small></p>`,buy.concat(acts,[{t:'とじる',v:null,main:true}]));
   if(!v)return;
   if(v.use)return await useSkill(p,v.use);
   if(v.nd){await buyNode(p,c,v.nd);render();noPin=true;keepScroll=lastScroll}
