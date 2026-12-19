@@ -55,6 +55,8 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .wndL{display:block;font-style:normal;font-size:.8em;color:#fff;background:#dc2626;border-radius:6px;padding:0 4px;margin-top:1px}
 .wnd{border:2.5px solid var(--ink);border-radius:12px;background:#fee2e2;padding:5px 8px;margin:4px 0;font-size:13px}.wnd span{font-weight:900;color:#b91c1c}.wnd small{display:block;color:var(--mute);font-size:11px}.hpW{height:10px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:3px 0}.hpW i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b);animation:hpBlink 1s ease-in-out infinite alternate}@keyframes hpBlink{to{opacity:.55}}
 .buyR{display:flex;align-items:center;gap:6px}.buyR>b{margin-left:auto;color:#7c3aed;font-size:15px}#mBtns button.lrnB{background:#f3e8ff}
+#tipBox{position:fixed;z-index:60;pointer-events:none;max-width:260px;background:#fffdf5;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:0 4px 0 var(--ink);font-size:13px;line-height:1.4;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}#tipBox.show{opacity:1;transform:none}#tipBox b{display:block;font-size:15px}#tipBox em{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#7c3aed;border-radius:999px;padding:0 6px}#tipBox span{display:block;margin-top:3px}
+.tn{cursor:help}
 .spN{display:inline-block;margin:2px 0;padding:1px 8px;border:2px solid var(--ink);border-radius:999px;background:#f3e8ff;font-size:13px}.spN b{color:#7c3aed;font-size:16px}
 .tree{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0;padding:6px;border:2.5px solid var(--ink);border-radius:14px;background:repeating-linear-gradient(45deg,#faf5ff,#faf5ff 8px,#f5f3ff 8px,#f5f3ff 16px)}
 .tbr{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tcol{display:flex;flex-direction:column;align-items:center}.tcol em{font-style:normal;font-weight:900;font-size:12px;background:var(--ink);color:#fff;border-radius:999px;padding:0 8px}
@@ -699,6 +701,7 @@ svg .chr *,svg .mon *{vector-effect:none}
 </div>
 <div id="modal"><div id="mBox"><h2 id="mT"></h2><div id="mB"></div><div id="mBtns"></div></div></div>
 <div id="stkM"><div id="stkBox"></div></div>
+<div id="tipBox"></div>
 <div id="flash"></div>
 <div id="toast"></div>
 <div id="pd" role="dialog" aria-label="プレイヤーの詳細"><div id="pdBox"></div></div>
@@ -3944,7 +3947,7 @@ function cpuSpend(p){
 function respec(p,c){const u=(p.spUse||{})[c]||[];let g=0;for(const [id,cost] of u){g+=cost;p.skl=p.skl.filter(x=>x!==id);p.sk=p.sk.filter(x=>x!==id)}p.spt=(p.spt||0)+g;p.spUse[c]=[];return g}
 function treeHtml(p,c){
   const T=TREE[c],ns=treeNodes(c),L=jobL(p,c);
-  const cell=nd=>{const st=nodeSt(p,c,nd),S2=SKILLS[nd.id];return `<div class="tn ${st}${S2.cap?' cap':''}" style="--sc:${SKT[S2.t][1]}" title="${esc(S2.d)}">${skIcon(S2.t)}<b>${esc(S2.n)}</b><small>${st==='got'?'習得ずみ':st==='lock'?'前のスキルが先':st==='jl'?`職Lv${nd.jl}から・${nd.cost}pt`:`${nd.cost}pt`}</small><span class="tip">${esc(S2.d)}</span></div>`};
+  const cell=nd=>{const st=nodeSt(p,c,nd),S2=SKILLS[nd.id];return `<div class="tn ${st}${S2.cap?' cap':''}" style="--sc:${SKT[S2.t][1]}" data-tip="${esc(S2.n+'｜'+SKT[S2.t][0]+'｜'+S2.d+(st==='jl'?'｜職業レベル'+nd.jl+'から覚えられる':st==='lock'?'｜上のスキルを先に覚えてね':st==='ok'||st==='sp'?'｜'+nd.cost+'ポイントで覚える':''))}">${skIcon(S2.t)}<b>${esc(S2.n)}</b><small>${st==='got'?'習得ずみ':st==='lock'?'前のスキルが先':st==='jl'?`職Lv${nd.jl}から・${nd.cost}pt`:`${nd.cost}pt`}</small><span class="tip">${esc(S2.d)}</span></div>`};
   const br=b=>ns.filter(n=>n.br===b).map(cell).join('<i class="tl"></i>');
   return `<div class="tree"><div class="troot">${cell(ns[0])}</div><div class="tbr"><div class="tcol"><em>${esc(T[1])}</em><i class="tl"></i>${br(1)}</div><div class="tcol"><em>${esc(T[3])}</em><i class="tl"></i>${br(2)}</div></div></div>`;
 }
@@ -3966,7 +3969,7 @@ function jxp(p,kind,amt=1){
   p.spx=(p.spx||0)+g;while(p.spx>=4){p.spx-=4;p.spt=(p.spt||0)+1;p.spNew=(p.spNew||0)+1}
 }
 function skIcon(t){const c=(SKT[t]||SKT.bt)[1];return `<svg class="skI" viewBox="-10 -10 20 20"><circle r="9" fill="${c}" stroke="${INK}" stroke-width="1.6"/>${{bt:'<path d="M-4 4l7-7M1-5l4 0 0 4M-5 2l3 3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',map:'<path d="M0-5c-3 0-4.4 2-4.4 4 0 3 4.4 6.4 4.4 6.4S4.4 2 4.4-1C4.4-3 3-5 0-5z" fill="#fff"/><circle cy="-1" r="1.6" fill="'+c+'"/>',mon:'<circle r="4.6" fill="#FFE082" stroke="#fff" stroke-width="1.2"/><text y="2.6" text-anchor="middle" font-size="7" font-weight="900" fill="#92400e">G</text>',evil:'<path d="M-5-1q0-5 5-5t5 5v5h-10z" fill="#1e1b4b"/><circle cx="-2" cy="-1" r="1" fill="#facc15"/><circle cx="2" cy="-1" r="1" fill="#facc15"/>',life:'<path d="M0 5s-5-3-5-6.4C-5-3.6-3-5-1.6-5-.6-5 0-4 0-4s.6-1 1.6-1C3-5 5-3.6 5-1.4 5 2 0 5 0 5z" fill="#fff"/>'}[t]||''}</svg>`}
-function skChip(id,on){const S2=SKILLS[id];return `<span class="skC${on?' on':''}" style="--sc:${SKT[S2.t][1]}">${skIcon(S2.t)}<b>${esc(S2.n)}</b></span>`}
+function skChip(id,on){const S2=SKILLS[id];return `<span class="skC${on?' on':''}" style="--sc:${SKT[S2.t][1]}" data-tip="${esc(S2.n+'｜'+SKT[S2.t][0]+'｜'+S2.d)}">${skIcon(S2.t)}<b>${esc(S2.n)}</b></span>`}
 const combosOf=p=>Object.entries(COMBOS).filter(([k])=>hc(p,k));
 async function skLearn(p,id){
   skFix(p);if(!SKILLS[id]||p.skl.includes(id))return false;
@@ -4203,6 +4206,13 @@ $('modal').addEventListener('click',e=>{
   if(b)b.click();else if(bs.length===1&&!/挑む|たたかう|戦う/.test(bs[0].textContent))bs[0].click();
 });
 $('stkM').addEventListener('click',e=>{if(e.target===$('stkM'))stkClose()});
+
+// カーソルをあてると説明
+{const tb=$('tipBox');let cur=null;
+ addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el===cur)return;cur=el;if(!el){tb.classList.remove('show');return}
+   const [n,t,...d]=el.dataset.tip.split('｜');tb.innerHTML=`<b>${esc(n)}</b>${t?`<em>${esc(t)}</em>`:''}<span>${d.map(esc).join('<br>')}</span>`;tb.classList.add('show')});
+ addEventListener('mousemove',e=>{if(!cur)return;const w=tb.offsetWidth,h=tb.offsetHeight;let x=e.clientX+16,y=e.clientY+18;if(x+w>innerWidth-6)x=e.clientX-w-12;if(y+h>innerHeight-6)y=e.clientY-h-12;tb.style.left=x+'px';tb.style.top=y+'px'});
+ addEventListener('mousedown',()=>{tb.classList.remove('show');cur=null});}
 globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null};
 }
 </script>
