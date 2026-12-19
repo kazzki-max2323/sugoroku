@@ -1546,7 +1546,7 @@ function renderPlayers(){
 function showDetail(id){
   const p=S&&S.players.find(x=>x.id===id);if(!p)return;
   const eq=Object.entries(EQUIP).map(([s,E])=>`<span>${E.n}：${p.eq[s]>=0?esc(E.l[p.eq[s]][0])+`（${STN[E.k].slice(0,1)}+${E.l[p.eq[s]][1]}）`:'なし'}</span>`).join('');
-  const it=p.items.length?p.items.map(k=>`<span>${ITEMS[k].n}</span>`).join(''):'<small>なし</small>';
+  const it=p.items.length?p.items.map(k=>`<span data-tip="${esc(ITEMS[k].n+'｜アイテム｜'+ITEMS[k].d)}">${ITEMS[k].n}</span>`).join(''):'<small>なし</small>';
   const tw=townsOf(p);const twH=tw.length?tw.map(t=>`<span>${esc(t.n)} ${t.val}G</span>`).join(''):'<small>まだ無い</small>';
   const st=[['攻撃',p.at,AT(p)],['防御',p.df,DF(p)],['魔力',p.mg,MG(p)],['素早さ',p.sp,SPD(p)]].map(([l,b,v])=>`<div><small>${l}</small>${v}${v>b?`<em> +${v-b}</em>`:''}</div>`).join('');
   const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)).indexOf(p)+1;
@@ -1950,7 +1950,7 @@ async function spoils(w,l,ko){
   let msg='';
   if(c==='gold'){l.gold-=g;w.gold+=g;msg=`${g}Gを奪われた`}
   if(c==='item'){
-    const i=w.human?await ask('どれを奪う？','',l.items.map((k,i)=>({t:ITEMS[k].n,v:i}))):ri(0,l.items.length-1);
+    const i=w.human?await ask('どれを奪う？','',l.items.map((k,i)=>({t:ITEMS[k].n,v:i,s:ITEMS[k].d}))):ri(0,l.items.length-1);
     const k=l.items.splice(i,1)[0];if(w.items.length<6)w.items.push(k);msg=`${ITEMS[k].n}を奪われた`;
   }
   if(c==='town'){
@@ -2460,7 +2460,7 @@ const bounty=p=>p.bnty>0?p.bnty:250+p.lv*30+S.day*8;
 async function sellGoods(p){
   while(true){
     const opts=[];
-    p.items.forEach((k,i)=>opts.push({t:`${ITEMS[k].n}　→ ${Math.round(ITEMS[k].p/2)}G`,v:{k,i},s:'アイテム'}));
+    p.items.forEach((k,i)=>opts.push({t:`${ITEMS[k].n}　→ ${Math.round(ITEMS[k].p/2)}G`,v:{k,i},s:'アイテム：'+ITEMS[k].d}));
     for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`,cls:'eqOn'})}
     if(p.am)opts.push({t:`${AMAG[p.am].n}　→ ${Math.round(AMAG[p.am].p/2)}G`,v:{am:1},s:'装備中の攻撃魔法（売ると使えなくなる）',cls:'eqOn'});
     if(p.dm)opts.push({t:`${DMAG[p.dm].n}　→ ${Math.round(DMAG[p.dm].p/2)}G`,v:{dm:1},s:'装備中の防御魔法（売ると使えなくなる）',cls:'eqOn'});
