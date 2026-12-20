@@ -74,6 +74,7 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .tn.got{background:color-mix(in srgb,var(--sc) 22%,#fff)}.tn.got small{color:#15803d;font-weight:900}.tn.ok{box-shadow:0 0 0 3px #facc15;animation:tnGlow 1s ease-in-out infinite alternate}.tn.lock,.tn.jl,.tn.sp{opacity:.55}.tn.lock{filter:grayscale(.8)}
 .tn.cap{border-width:3px;background-image:linear-gradient(90deg,#fff7d6,#fff)}.tn.cap.got{background:linear-gradient(90deg,#FFE082,color-mix(in srgb,var(--sc) 25%,#fff))}
 .tn.sp{animation:none}
+.mpb{height:4px;background:#d9d0bd;border-radius:3px;overflow:hidden;margin:1px 0;border:1px solid var(--ink)}.mpb i{display:block;height:100%;background:#38bdf8;transition:width .35s}.mpT{color:#0369a1}.mpC{font-size:11px;color:#fff;background:#0284c7;border-radius:999px;padding:0 6px;margin-left:4px}
 @keyframes tnGlow{to{box-shadow:0 0 0 5px #facc1588}}
 .pactSum{text-align:center;font-weight:800;margin:4px 0}
 .pactTop{display:flex;gap:8px;align-items:center}.pactTop .pactSvg{width:120px;flex:none}.pactTop p{margin:0}
@@ -1534,7 +1535,7 @@ function renderPlayers(){
     el.innerHTML=`<div class="top"><div class="av" style="--pcol:${p.dark>0?'#c4b5fd':shade(p.col,.7)}">${charFace(p.cls,p.col,dkF(p))}</div><div><div class="nm" style="color:${p.col}">${esc(p.name)}</div><div class="lv">Lv${p.lv}・${p.cls}${p.pers?`<span class="prs" style="background:${PERS[p.pers].c}">${PERS[p.pers].n}</span>`:''}</div></div></div>
       <div class="hp${r<.35?' low':''}"><i style="width:${Math.round(r*100)}%"></i></div>
       <div class="g">${p.gold}G</div>
-      <div class="more">HP ${p.hp}/${p.maxHp}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${SPD(p)}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
+      <div class="mpb"><i style="width:${Math.round(mpOf(p)/mpMax(p)*100)}%"></i></div><div class="more">HP ${p.hp}/${p.maxHp} ・ MP ${mpOf(p)}/${mpMax(p)}<br>攻${AT(p)} 防${DF(p)} 魔${MG(p)} 速${SPD(p)}<br>町${townsOf(p).length} ・ 資産 <b style="color:var(--ink)">${assets(p)}G</b></div>
       ${p.human?'<span class="you">YOU</span>':''}${p.skip>0?`<span class="tag">${p.ko?'ダウン':'おやすみ'}${p.skip}</span>`:p.dark>0?`<span class="tag dk">${DFORM[p.dform||'demon'].sh}${p.dark}</span>`:p.wanted>0?`<span class="tag wt">懸賞${bounty(p)}G</span>`:p.curse>0?`<span class="tag cu">呪い${p.curse}</span>`:p.glue?'<span class="tag gl">ネバネバ</span>':''}`;
     if(prevG[p.id]!==undefined&&prevG[p.id]!==p.gold){
       const d=p.gold-prevG[p.id],s=document.createElement('span');
@@ -1814,10 +1815,10 @@ async function battle(A,B,o={}){
     }
     let aC;
     if(att.human){
-      bMsg('<b>攻撃のチャンス！</b> どうする？');
-      aC=await choose([{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},{t:att.am?AMAG[att.am].n:'魔法',v:'mag',s:`魔力${att.mg}で攻撃`},{t:'必殺技：'+CLASSES[att.cls].sk,v:'sk',s:att.skUsed?'この戦闘ではもう使った':CLASSES[att.cls].sd,dis:att.skUsed,cls:'skB'}].concat(((att.ref&&att.ref.wz)||[]).filter(k=>k!==att.cls&&CLASSES[k]).map(k=>({t:'必殺技：'+CLASSES[k].sk,v:'w:'+k,s:att.skUsed?'この戦闘ではもう使った':'覚えた技：'+CLASSES[k].sd,dis:att.skUsed,cls:'skB'})),o.canFlee?[{t:'逃げる',v:'flee',s:att.cls==='影の怪盗'?'必ず逃げられる':'素早さ勝負'}]:[]),$('bBtns'));
+      bMsg(`<b>攻撃のチャンス！</b> どうする？${att.ref?`<small>（MP ${fMP(att)}）</small>`:''}`);
+      aC=await choose(mpAtkOpts(att).concat(o.canFlee?[{t:'逃げる',v:'flee',s:att.cls==='影の怪盗'?'必ず逃げられる':'素早さ勝負'}]:[]),$('bBtns'));
       setCard('cd'+side(att),aC==='sk'?'必殺技':A_N[aC],'mine');
-    }else{aC=cpuAtk(att);if(aC==='sk'&&att.ref&&att.ref.wz&&att.ref.wz.length&&R()<.6)aC='w:'+pick(att.ref.wz);if(show)setCard('cd'+side(att),'?','hide')}
+    }else{aC=mpCpuAtk(att);if(aC==='sk'&&att.ref&&att.ref.wz&&att.ref.wz.length&&R()<.6)aC='w:'+pick(att.ref.wz);if(show)setCard('cd'+side(att),'?','hide')}
     att.wzc=null;if(typeof aC==='string'&&aC.startsWith('w:')){att.wzc=aC.slice(2);aC='sk';if(att.human&&show)setCard('cd'+side(att),'必殺技','mine')}
     if(aC==='flee'){
       if(att.cls==='影の怪盗'||att.cls==='シュシュッと忍者'||hs(att.ref,'nigeru')||R()<clamp(.45+(att.sp-def.sp)*.05+(att.cls==='盗賊'?.15:0),.15,.95)){bMsg('うまく逃げ切った！');await sleep(900);$('bt').className='';sync(A);sync(B);return {fled:true}}
@@ -1826,10 +1827,10 @@ async function battle(A,B,o={}){
     let dC;
     if(def.human){
       bMsg(`<b>${esc(att.name)}</b> が何か仕掛けてくる…！ どう守る？`);
-      dC=await choose([{t:'防御',v:'guard',s:'普通の攻撃を軽減'},{t:'カウンター',v:'counter',s:'強攻撃をはね返す'},{t:'魔法防御',v:'mguard',s:def.dm?DMAG[def.dm].n+'：'+DMAG[def.dm].d:'魔法を大きく軽減'}],$('bBtns'));
-      setCard('cd'+side(def),D_N[dC],'mine');
+      dC=await choose(mpDefOpts(def),$('bBtns'));
+      setCard('cd'+side(def),D_N[dC==='mguardS'?'mguard':dC],'mine');
     }else{dC=cpuDef(att);if(show)setCard('cd'+side(def),'?','hide')}
-    if(aC==='sk')att.skUsed=true;
+    mpAtkPay(att,aC);dC=mpDefFix(def,dC);
     const r=resolve(aC,dC,att,def),tgt=r.to==='def'?def:att,src=tgt===att?def:att;
     tgt.hp=Math.max(0,tgt.hp-r.dmg);dealt.set(src,dealt.get(src)+r.dmg);
     if(r.heal)att.hp=Math.min(att.maxHp,att.hp+r.heal);
@@ -2529,7 +2530,7 @@ async function shop2(p){
     const lines=[];
     if(bought){log(`${p.name}は${nm}で${bought}を買った`);lines.push(`「${bought}」を買った！`)}
     if(p.gold<60&&p.items.length>=3){const i=p.items.findIndex(k=>k!=='heal'&&k!=='full');if(i>=0){const k=p.items.splice(i,1)[0];const g=Math.round(ITEMS[k].p/2);p.gold+=g;log(`${p.name}は${ITEMS[k].n}を売った`);lines.push(`「${ITEMS[k].n}」を${g}Gで売った`)}}
-    if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>ITEMS[k].fm)):pick(its.filter(k=>['heal','full','shoe','bomb','elixir'].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}
+    if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>ITEMS[k].fm)):pick(its.filter(k=>[...['heal','full','shoe','bomb','elixir'],...(mpOf(p)<mpMax(p)*.6?['mpw','mpw','mpx']:[])].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}
     render();
     if(!lines.length)lines.push(pick(['ながめただけで帰った…','お金が足りなかった…','「また来るよ」']));
     await cpuShopShow(p,kind,t,nm,lines);
@@ -3413,7 +3414,7 @@ async function cpuEvil(p){
   if(p.pers==='seigi'||p.pers==='nonbiri')return;
   const ev=(EVIL_BASE[p.cls]||.14)+(p.dark>0?.3:0)+(p.wanted>0?.15:0)+(PERS[p.pers]?.evil||0);
   if(R()>ev*.6)return;
-  const o=evilOpts(p).map(x=>x.v);if(!o.length)return;
+  const o=evilOpts(p).filter(x=>!x.dis).map(x=>x.v);if(!o.length)return;
   const w={};if(o.includes('king')&&pPower(p)>power(royalGuard(p))*.8)w.king=3;if(o.includes('town'))w.town=3;if(o.includes('smash'))w.smash=1.5;if(o.includes('bridge'))w.bridge=1;if(o.includes('pit'))w.pit=1.5;if(o.includes('rumor'))w.rumor=.35;
   for(const k of ['suri','graffiti','fake','poison','forge','sic','nisesatsu','kyaku'])if(o.includes(k))w[k]=1.5;if(o.includes('bribe')&&p.gold>bounty(p))w.bribe=4;
   if(p.pers==='ijiwaru'){for(const k of ['pit','bridge','rumor','smash','graffiti','fake','poison','sic'])if(w[k])w[k]*=3}
@@ -3557,7 +3558,7 @@ const EVILS={
 };
 for(const k in EVILS)EVILS[k].p=Math.round(EVILS[k].p*1.6/10)*10;
 EVILS.rumor.p=1000;
-const hasEvil=(p,k)=>!!(p.evils&&p.evils[k])||pactOn(p);
+const hasEvil=(p,k)=>(!!(p.evils&&p.evils[k])&&evOK(p,k))||pactOn(p);
 const pactOn=p=>!!(p&&p.pact&&p.dark>0);
 function usePick(p){const i=p.items.indexOf('lockpick');if(i<0)return false;p.items.splice(i,1);toast(`${p.name}：万能ピッキングでカチャリ！`);return true}
 Object.assign(ITEMS,{
@@ -3616,12 +3617,12 @@ async function darkShop(p){
   while(true){
     const opts=[];
     for(const [k,e] of Object.entries(EVILS)){const c=dc(e.p);if(p.evils[k]&&p.evils[k]<evMax(p))opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#7c3aed"></i>${esc(e.n)} を補充（あと${p.evils[k]}回→${evMax(p)}回）　${Math.round(c*.7)}G</span>`,v:{refE:k,c:Math.round(c*.7)},s:'回数をいっぱいにもどす：'+e.d,dis:p.gold<Math.round(c*.7)});
-      opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}（あと${p.evils[k]}回）　→ ${Math.round(c/2*p.evils[k]/evMax(p))}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2*p.evils[k]/evMax(p))},s:'覚えている悪さ：'+e.d,cls:'bOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
+      opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}（MP${evMP(p,k)}）　→ ${Math.round(c/2*p.evils[k]/evMax(p))}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2*p.evils[k]/evMax(p))},s:'覚えている悪さ：'+e.d,cls:'bOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
     for(const k of BAD_IT){const c=dc(ITEMS[k].p);opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#84cc16"></i>${esc(ITEMS[k].n)}　${c}G</span>`,v:{buyI:k,c},s:'悪いアイテム：'+ITEMS[k].d,dis:p.gold<c||p.items.length>=6})}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0)opts.push({t:`${TR[k].n}${p.tr[k]>1?' ×'+p.tr[k]:''}　→ ${Math.round(TR[k].v*1.3)}G`,v:{tr:k},s:`お宝をこっそり高く買い取り（${stars(TR[k].r)}）`,cls:'eqBag'});
     opts.push({t:'闇市を出る',v:null,main:true});
     mCls='darkT';
-    const v=await ask('ヒミツの闇市',`<div class="shopH">${darkKeeper()}<p><b>「${esc(pick(DARK_SAY))}」</b><br>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${p.wanted>0?`・懸賞金 ${bounty(p)}G`:''}<br><small>悪さの技を覚えると、ターン中の「わるさ」で使えるよ（覚えた技は1回使うと消える。スキル「闇のコネ」をセットしていれば2回）。${p.cls==='盗賊'||p.cls==='影の怪盗'?'<b>盗賊は2割引き！</b>':''}</small></p></div>`,opts);
+    const v=await ask('ヒミツの闇市',`<div class="shopH">${darkKeeper()}<p><b>「${esc(pick(DARK_SAY))}」</b><br>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${p.wanted>0?`・懸賞金 ${bounty(p)}G`:''}<br><small>悪さの技を覚えると、ターン中の「わるさ」で使えるよ（覚えた技は何度でも使えるけど、使うたびにMPが要る）。${p.cls==='盗賊'||p.cls==='影の怪盗'?'<b>盗賊は2割引き！</b>':''}</small></p></div>`,opts);
     if(!v)return;
     if(v.refE){p.gold-=v.c;p.evils[v.refE]=evMax(p);sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.refE].n}」を補充した`);render();noPin=true;keepScroll=lastScroll}
     else if(v.buyE){p.gold-=v.c;p.evils[v.buyE]=evMax(p);sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.buyE].n}」を覚えた`);render();await buyFx(p,{n:EVILS[v.buyE].n,evil:1},v.c,0);noPin=true;keepScroll=lastScroll}
@@ -4715,12 +4716,11 @@ const _nt6=note;note=async function(p,title,msg,kind){
   return _nt6(p,title,msg,kind)};
 
 // ---- 悪さは回数制（各3回、闇市で補充） ----
-const evMax=p=>hs(p,'yamikone')?2:1;
-function evUse(p,k){if(!p.evils||!p.evils[k]){return}if(pactOn(p))return;p.evils[k]=(p.evils[k]===true?1:p.evils[k])-1;
-  if(p.evils[k]<=0){delete p.evils[k];log(`${p.name}の悪さ「${EVILS[k].n}」は使い切った`);if(p.human)toast(`悪さ「${EVILS[k].n}」を使い切った！ 闇市でまた覚えられるよ`)}}
+const evMax=p=>1;
+function evUse(p,k){if(pactOn(p))return;p.mp=Math.max(0,mpOf(p)-evMP(p,k));render()}
 const _de7=doEvil;doEvil=async function(p,v){if(EVILS[v])evUse(p,v);return _de7(p,v)};
 const _rs7=robShop;robShop=async function(p,...a){evUse(p,'shoprob');return _rs7(p,...a)};
-const _eo7=evilOpts;evilOpts=function(p){const o=_eo7(p);for(const x of o){const n=p.evils&&p.evils[x.v];if(pactOn(p))x.s=(x.s||'')+'（契約中は使い放題）';else if(n)x.t+=`（あと${n}回）`}return o};
+const _eo7=evilOpts;evilOpts=function(p){const o=_eo7(p);for(const x of o){const n=p.evils&&p.evils[x.v];if(pactOn(p))x.s=(x.s||'')+'（契約中は使い放題）';else{const c=evMP(p,x.v);x.t+=`（MP${c}）`;if(mpOf(p)<c){x.dis=true;x.s='MPが足りない（いま MP'+mpOf(p)+'）'}}}return o};
 
 // ---- 新しい悪さ：ニセ札・客引き ----
 const _de8=doEvil;doEvil=async function(p,v){
@@ -4768,7 +4768,107 @@ useItem=async function(p,idx,target){
   await note(p,ITEMS.bomb.n,`ドッカーン！ ${t.n}の${ow?'番人':'魔物'}のHPが3割へった！（いま${Math.round(f*100)}%・毎日すこしずつ回復）`);
   if(ow&&ow.human&&!p.human)await ask('町の番人がやられた！',`<p>${esc(p.name)}が${esc(t.n)}にばくだんを投げこんだ！ 番人のHPが${Math.round(f*100)}%に…</p>`,[{t:'ぐぬぬ',v:1}]);
 };
-globalThis.__G={get S(){return S},set S(v){S=v},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
+// ===== MP制：必殺技・魔法・フィールド魔法/スキル・悪さはMPで使う（自動回復なし） =====
+function mpMax(p){return Math.round(6+(p.mg||0)*1.5+(p.lv||1))}
+function mpOf(p){if(!p)return 0;if(p.mp==null)p.mp=mpMax(p);p.mp=Math.max(0,Math.min(p.mp,mpMax(p)));return p.mp}
+function mpGain(p,v,show){if(!p)return 0;const b=mpOf(p);p.mp=Math.min(mpMax(p),b+Math.round(v));const g=p.mp-b;if(g>0&&show&&NODES[p.node]){const n=NODES[p.node];floatText(n.x,n.y-9,`MP+${g}`,'#38bdf8')}return g}
+const mpFull=(p,show)=>mpGain(p,mpMax(p),show);
+// 戦闘（fighter は ref が本人。魔物は MP 無制限）
+const AM_MP={fire:4,ice:5,bolt:6,star:8,drag:10,galaxy:12},DM_MP={cotton:2,mirror:3,song:3,holy:4,muteki:6};
+const magMP=a=>a.am?(AM_MP[a.am]||5):3,skMP=a=>a.wzc?8:6,dmMP=d=>d.dm?(DM_MP[d.dm]||3):0;
+const fMP=a=>a&&a.ref&&!a.monster?mpOf(a.ref):999;
+const mpOK=(a,c)=>!a||!a.ref||a.monster||fMP(a)>=c;
+function mpPay(a,c){if(!a||!a.ref||a.monster||!c)return;a.ref.mp=Math.max(0,mpOf(a.ref)-c)}
+function mpCpuAtk(a){
+  if(!a.ref||a.monster)return cpuAtk(a);
+  const rs=Math.round(mpMax(a.ref)*.3),ok=k=>k==='sk'?mpOK(a,6+rs):k==='mag'?mpOK(a,magMP(a)+rs):true;
+  if(ok('sk')&&R()<.25)return 'sk';
+  const w={atk:4,str:3};if(ok('mag'))w.mag=a.mg>a.at?5:2;return wpick(w);
+}
+function mpAtkOpts(att){
+  const mc=magMP(att),sc=6,wc=8,b=`（MP${fMP(att)}）`;
+  return [{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},
+    {html:`${esc(att.am?AMAG[att.am].n:'魔法')} <b class="mpC">MP${mc}</b>`,v:'mag',s:mpOK(att,mc)?`魔力${att.mg}で攻撃`:'MPが足りない',dis:!mpOK(att,mc)},
+    {html:`必殺技：${esc(CLASSES[att.cls].sk)} <b class="mpC">MP${encFree(att)?0:sc}</b>`,v:'sk',s:mpOK(att,encFree(att)?0:sc)?CLASSES[att.cls].sd:'MPが足りない',dis:!mpOK(att,encFree(att)?0:sc),cls:'skB'}]
+    .concat(((att.ref&&att.ref.wz)||[]).filter(k=>k!==att.cls&&CLASSES[k]).map(k=>({html:`必殺技：${esc(CLASSES[k].sk)} <b class="mpC">MP${encFree(att)?0:wc}</b>`,v:'w:'+k,s:mpOK(att,encFree(att)?0:wc)?'覚えた技：'+CLASSES[k].sd:'MPが足りない',dis:!mpOK(att,encFree(att)?0:wc),cls:'skB'})));
+}
+const encFree=a=>a&&a.ref&&!a._enc&&hs(a.ref,'utahime');
+function mpAtkPay(att,aC){if(aC==='mag')mpPay(att,magMP(att));if(aC==='sk'){if(encFree(att)){att._enc=1}else mpPay(att,skMP(att))}}
+function mpDefOpts(def){
+  const o=[{t:'防御',v:'guard',s:'普通の攻撃を軽減'},{t:'カウンター',v:'counter',s:'強攻撃をはね返す'},{t:'魔法防御',v:'mguard',s:'魔法を大きく軽減（MPなし）'}];
+  if(def.dm){const c=dmMP(def);o.push({html:`${esc(DMAG[def.dm].n)} <b class="mpC">MP${c}</b>`,v:'mguardS',s:mpOK(def,c)?DMAG[def.dm].d:'MPが足りない',dis:!mpOK(def,c)})}
+  return o;
+}
+function mpDefFix(def,dC){
+  def._noDm=false;
+  if(dC==='mguardS'){mpPay(def,dmMP(def));return 'mguard'}
+  if(dC==='mguard'&&def.dm&&def.ref&&!def.monster){
+    if(!def.human&&mpOK(def,dmMP(def))&&R()<.75)mpPay(def,dmMP(def));else def._noDm=true;
+  }
+  return dC;
+}
+const _rvM=resolve;resolve=function(aC,dC,a,d){if(d&&d._noDm){const x=d.dm;d.dm=null;try{return _rvM(aC,dC,a,d)}finally{d.dm=x}}return _rvM(aC,dC,a,d)};
+const _plM=plate;plate=function(c){let h=_plM(c);if(c.ref&&!c.monster&&c.ref.maxHp){const p=c.ref,m=mpOf(p),M=mpMax(p);h+=`<div class="mpb"><i style="width:${Math.round(m/M*100)}%"></i></div><small class="mpT">MP ${m} / ${M}</small>`}return h};
+// フィールド魔法：使ってもなくならない・MPを払う
+const FM_MP={sock:3,tag:3,glue:4,curse:5,bliz:6,tor:6,bell:6,swap:7,meteor:12};
+for(const k in FM_MP)if(ITEMS[k]){ITEMS[k].p*=2;ITEMS[k].d+=`（MP${FM_MP[k]}・使ってもなくならない）`}
+Object.assign(ITEMS,{
+  mpw:{n:'まほうの水',p:70,d:'MPを10回復'},
+  mpx:{n:'魔力のしずく',p:220,d:'MPを全回復'}
+});
+ITEMS.elixir.d='HP・MP全回復＋呪い・ネバネバも治す';
+DROP_IT.mpw=3;DROP_IT.mpx=1;
+const _shopIM=shopItems;shopItems=function(kind,t){const b=_shopIM(kind,t);b.splice(1,0,'mpw');if(kind==='M'||t>=2)b.push('mpx');return b};
+const _useItemM=useItem;
+useItem=async function(p,idx,target){
+  const k=p.items[idx];
+  if(k==='mpw'||k==='mpx'){p.items.splice(idx,1);const g=mpGain(p,k==='mpw'?10:mpMax(p),1);sfx('magic');log(`${p.name}は${ITEMS[k].n}を使った`);render();if(p.human)await note(p,ITEMS[k].n,`MPが${g}回復した！（MP ${mpOf(p)}/${mpMax(p)}）`);else{toast(`${p.name}が${ITEMS[k].n}を飲んだ`);await sleep(500)}return}
+  if(k==='elixir'){mpFull(p)}
+  if(FM_MP[k]){const c=FM_MP[k];
+    if(mpOf(p)<c){if(p.human)await ask(ITEMS[k].n,`<p>MPが足りない…（必要 MP${c}・いま MP${mpOf(p)}）<br><small>まほうの水や宿屋、回復の泉でMPを回復しよう。</small></p>`,[{t:'OK',v:1}]);return}
+    const n0=p.items.length,r=await _useItemM(p,idx,target);
+    if(p.items.length<n0){p.items.splice(Math.min(idx,p.items.length),0,k);p.mp=mpOf(p)-c;render()}
+    return r;
+  }
+  return _useItemM(p,idx,target);
+};
+// フィールドスキル：日数待ちのかわりにMP
+const SK_MP={teleport:8,ashidome:6};
+SKILLS.teleport.d='城か自分の町へワープ（MP8・「スキル」から使う）';SKILLS.ashidome.d='ライバル1人を1回休み（MP6・「スキル」から使う）';
+const _usM=useSkill;useSkill=async function(p,id,tgt){
+  const c=SK_MP[id]||0;if(mpOf(p)<c){if(p.human)await ask(SKILLS[id].n,`<p>MPが足りない…（必要 MP${c}・いま MP${mpOf(p)}）</p>`,[{t:'OK',v:1}]);return}
+  const r=await _usM(p,id,tgt);p.skCd=p.skCd||{};
+  if(p.skCd[id]>0){p.mp=mpOf(p)-c;render()}p.skCd[id]=0;
+  return r;
+};
+// 悪さ：回数のかわりにMP
+const EV_MP={rumor:12,pit:5,graffiti:5,smash:7,bribe:4,bridge:7,suri:6,poison:6,fake:7,shoprob:8,sic:9,town:10,forge:10,king:14,nisesatsu:8,kyaku:8};
+const evMP=(p,k)=>pactOn(p)?0:Math.ceil((EV_MP[k]||6)*(hs(p,'yamikone')?.7:1));
+function evOK(p,k){return pactOn(p)||mpOf(p)>=evMP(p,k)}
+SKILLS.yamikone.d='闇市の買い物25%引き・悪さに使うMPが3割へる';
+SKILLS.shizen.d='毎日HPとMPが10%回復';
+SKILLS.utahime.d='【奥義】戦闘ごとに最初の必殺技はMPなしで使える';
+// 自然治癒はMPも回復
+const _dsM=dayStart;dayStart=async function(){await _dsM();if(!S||S.over)return;for(const p of S.players)if(hs(p,'shizen')&&!p.ko)mpGain(p,mpMax(p)*(hc(p,'gourmet')?.2:.1));render()};
+// 宿・城・泉でMP回復
+const _landM=land;land=async function(p){
+  const n=NODES[p.node],m0=mpOf(p),g0=p.gold;
+  if(n.t==='castle'){mpFull(p,1)}
+  if(n.t==='spring'&&!(S.poison&&S.poison[n.id]!==undefined&&S.poison[n.id]!==p.id))mpGain(p,mpMax(p)*.5,1);
+  const r=await _landM(p);
+  if(n.t==='town'){const t=S.towns[n.town];
+    if(t&&bl(t,'inn')&&(t.owner===p.id||(t.owner!==null&&p.gold<g0))&&mpOf(p)<mpMax(p)){const g=mpFull(p,1);if(g>0){render();await note(p,`${t.n}の宿屋`,`ぐっすり休んで MPが${g}回復した！（MP ${mpOf(p)}/${mpMax(p)}）`)}}
+  }
+  return r;
+};
+// ランダム事件：魔力の泉
+EVENTS2.push({k:'mpfount',w:2.5,go:async()=>{for(const p of S.players)if(!p.ko)mpGain(p,mpMax(p)*.5,1);render();return ['魔力の泉がわいた！','王国じゅうにキラキラの魔力がふりそそいだ！ みんなMPが半分回復した。']}});
+// CPU：MPが減ったらまほうの水
+const _cmM=cpuMagic;cpuMagic=async function(p){
+  if(mpOf(p)<mpMax(p)*.35){const i=p.items.findIndex(k=>k==='mpx'||k==='mpw');if(i>=0)await useItem(p,i)}
+  return _cmM(p);
+};
+globalThis.__G={get S(){return S},set S(v){S=v},mp:{mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
 </body>
