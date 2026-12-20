@@ -2531,6 +2531,7 @@ async function shop2(p){
     const lines=[];
     if(bought){log(`${p.name}は${nm}で${bought}を買った`);lines.push(`「${bought}」を買った！`)}
     if(p.gold<60&&p.items.length>=3){const i=p.items.findIndex(k=>k!=='heal'&&k!=='full');if(i>=0){const k=p.items.splice(i,1)[0];const g=Math.round(ITEMS[k].p/2);p.gold+=g;log(`${p.name}は${ITEMS[k].n}を売った`);lines.push(`「${ITEMS[k].n}」を${g}Gで売った`)}}
+    {const nP=p.items.filter(k=>k==='mpw'||k==='mpx').length,mr=mpOf(p)/mpMax(p);if(mr<.75&&nP<2&&p.items.length<6){const k=mr<.35&&p.gold>700&&shopItems(kind,t).includes('mpx')?'mpx':'mpw',c=pr(p,ITEMS[k].p,kind);if(p.gold>=c+60){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}}
     if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>ITEMS[k].fm)):pick(its.filter(k=>[...['heal','full','shoe','bomb','elixir'],...(mpOf(p)<mpMax(p)*.6?['mpw','mpw','mpx']:[])].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}
     render();
     if(!lines.length)lines.push(pick(['ながめただけで帰った…','お金が足りなかった…','「また来るよ」']));
@@ -2746,12 +2747,12 @@ function cpuPick(p,paths){
   for(const [id] of paths){
     const n=NODES[id];let s=R()*10;
     switch(n.t){
-      case 'castle':s+=hr<.5?45:p.name!==p.orig?28:2;break;
+      case 'castle':s+=(hr<.5?45:p.name!==p.orig?28:2)+(mpOf(p)<mpMax(p)*.3?18:0);break;
       case 'path':s+=4;break;
       case 'cbattle':s+=hr>.7&&pw>power(monster(p.lv+5))*.9?30:-5;break;
       case 'ctreasure':s+=hr>.5?45:15;break;
       case 'boss':{const sl=S.boss&&S.boss[id]&&S.day-S.boss[id]<7;s+=sl?20:pw>power(bossMon(p,n))*1.0&&hr>.8?75:-30;break}
-      case 'spring':s+=hr<.6?30:3;break;
+      case 'spring':s+=(hr<.6?30:3)+(mpOf(p)<mpMax(p)*.35?25:0);break;
       case 'legend':{const sl=S.legend&&S.legend[id]&&S.day-S.legend[id]<10;s+=sl?8:pw>power(legendMon(n))*1.05&&hr>.85?120:-40;break}
       case 'battle':s+=hr>.6?20:1;break;
       case 'gold':s+=16;break;
@@ -4866,7 +4867,7 @@ const _landM=land;land=async function(p){
 EVENTS2.push({k:'mpfount',w:2.5,go:async()=>{for(const p of S.players)if(!p.ko)mpGain(p,mpMax(p)*.5,1);render();return ['魔力の泉がわいた！','王国じゅうにキラキラの魔力がふりそそいだ！ みんなMPが半分回復した。']}});
 // CPU：MPが減ったらまほうの水
 const _cmM=cpuMagic;cpuMagic=async function(p){
-  if(mpOf(p)<mpMax(p)*.35){const i=p.items.findIndex(k=>k==='mpx'||k==='mpw');if(i>=0)await useItem(p,i)}
+  if(mpOf(p)<mpMax(p)*.45){const i=p.items.findIndex(k=>k==='mpw')>=0&&mpMax(p)-mpOf(p)<20?p.items.indexOf('mpw'):p.items.findIndex(k=>k==='mpx'||k==='mpw');if(i>=0)await useItem(p,i)}
   return _cmM(p);
 };
 // ===== 魔法は装備しない：覚えた魔法・必殺技を戦闘コマンドから選ぶ =====
