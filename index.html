@@ -75,6 +75,7 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .tn.cap{border-width:3px;background-image:linear-gradient(90deg,#fff7d6,#fff)}.tn.cap.got{background:linear-gradient(90deg,#FFE082,color-mix(in srgb,var(--sc) 25%,#fff))}
 .tn.sp{animation:none}
 .mpb{height:4px;background:#d9d0bd;border-radius:3px;overflow:hidden;margin:1px 0;border:1px solid var(--ink)}.mpb i{display:block;height:100%;background:#38bdf8;transition:width .35s}.mpT{color:#0369a1}.mpC{font-size:11px;color:#fff;background:#0284c7;border-radius:999px;padding:0 6px;margin-left:4px}
+#btns button.mgB{background:#e0f2fe!important}
 @keyframes tnGlow{to{box-shadow:0 0 0 5px #facc1588}}
 .pactSum{text-align:center;font-weight:800;margin:4px 0}
 .pactTop{display:flex;gap:8px;align-items:center}.pactTop .pactSvg{width:120px;flex:none}.pactTop p{margin:0}
@@ -922,7 +923,7 @@ const DK=p=>p.dark>0?DFORM[p.dform||'demon'].mul+(p.dbonus||0):1,CU=p=>p.curse>0
 const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A'))*DK(p)),SPD=p=>p.sp+eqv(p,'R'),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const PB=id=>S.players.find(x=>x.id===id);
-const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.ams||[]).reduce((s,k)=>s+AMAG[k].p/2,0)+(p.dms||[]).reduce((s,k)=>s+DMAG[k].p/2,0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
+const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.ams||[]).reduce((s,k)=>s+AMAG[k].p/2,0)+(p.dms||[]).reduce((s,k)=>s+DMAG[k].p/2,0)+(p.fms||[]).reduce((s,k)=>s+(typeof FSP!=='undefined'&&FSP[k]?FSP[k].p/2:0),0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
 const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p)+stkWorth(p));
 const power=c=>(c.at+c.df+c.mg*.6+(c.monster&&c.hp!==undefined?c.hp:c.maxHp)/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
@@ -2264,12 +2265,13 @@ async function useItem(p,idx,target){
 async function humanField(p){
   if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true,s:'スペースキーでもOK'},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'スキル',v:'skill',cls:'sub skB'},{t:'株',v:'stock',cls:'sub stB'},{t:allyOf(p)?`同盟（${allyOf(p).name}）`:'同盟',v:'ally',cls:'sub alB'},{t:pactOn(p)?'わるさ（全部）':'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true,s:'スペースキーでもOK'},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'魔法・技',v:'fmag',cls:'sub mgB'},{t:'スキル',v:'skill',cls:'sub skB'},{t:'株',v:'stock',cls:'sub stB'},{t:allyOf(p)?`同盟（${allyOf(p).name}）`:'同盟',v:'ally',cls:'sub alB'},{t:pactOn(p)?'わるさ（全部）':'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='evil'){await humanEvil(p);if(p.ko)return 'stop';continue}
     if(v==='gear'){await gearMenu(p);continue}
     if(v==='stock'){await stockMenu(p);continue}
     if(v==='ally'){await allyMenu(p);continue}
+    if(v==='fmag'){const r=await fieldMenu(p);if(r==='warp')return 'warp';if(p.ko)return 'stop';continue}
     if(v==='skill'){if(await skillMenu(p)==='moved')return 'warp';continue}
     if(v==='dark'){p.darkUsed=S.day;await darkPower(p);if(p.ko||p.node===0&&p.skip>0)return 'stop';continue}
     const i=await ask('アイテム','<p>どれを使う？</p>',p.items.map((k,i)=>({t:ITEMS[k].n,v:i,s:ITEMS[k].d})).concat([{t:'やめる',v:-1}]));
@@ -2465,6 +2467,7 @@ async function sellGoods(p){
     p.items.forEach((k,i)=>opts.push({t:`${ITEMS[k].n}　→ ${Math.round(ITEMS[k].p/2)}G`,v:{k,i},s:'アイテム：'+ITEMS[k].d}));
     for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`,cls:'eqOn'})}
     (p.ams||[]).forEach(k=>opts.push({t:`${AMAG[k].n}　→ ${Math.round(AMAG[k].p/2)}G`,v:{am:k},s:'覚えている攻撃魔法（売ると忘れる）',cls:'eqOn'}));
+    (p.fms||[]).forEach(k=>FSP[k]&&opts.push({t:`${FSP[k].n}　→ ${Math.round(FSP[k].p/2)}G`,v:{fs:k},s:'覚えているフィールド魔法（売ると忘れる）',cls:'eqOn'}));
     (p.dms||[]).forEach(k=>opts.push({t:`${DMAG[k].n}　→ ${Math.round(DMAG[k].p/2)}G`,v:{dm:k},s:'覚えている防御魔法（売ると忘れる）',cls:'eqOn'}));
     (p.bag||[]).forEach((b,i)=>opts.push({t:`${bagName(b)}　→ ${bagPrice(b)}G`,v:{bag:i+1},s:`装備袋の${bagSlot(b)}（装備していない）`,cls:'eqBag'}));
     opts.push({t:'売るのをやめる',v:null,main:true});
@@ -2475,6 +2478,7 @@ async function sellGoods(p){
     else if(v.eq){const l=EQUIP[v.eq].l[p.eq[v.eq]];g=Math.round(l[2]/2);nm=l[0];p.eq[v.eq]=-1}
     else if(v.am){g=Math.round(AMAG[v.am].p/2);nm=AMAG[v.am].n;p.ams=p.ams.filter(x=>x!==v.am)}
     else if(v.dm){g=Math.round(DMAG[v.dm].p/2);nm=DMAG[v.dm].n;p.dms=p.dms.filter(x=>x!==v.dm)}
+    else if(v.fs){g=Math.round(FSP[v.fs].p/2);nm=FSP[v.fs].n;p.fms=p.fms.filter(x=>x!==v.fs)}
     else if(v.bag){const b=p.bag.splice(v.bag-1,1)[0];g=bagPrice(b);nm=bagName(b)}
     g=Math.round(g*sellX(p));p.gold+=g;jxp(p,'trade');log(`${p.name}は${nm}を${g}Gで売った`);render();
   }
@@ -2531,8 +2535,9 @@ async function shop2(p){
     const lines=[];
     if(bought){log(`${p.name}は${nm}で${bought}を買った`);lines.push(`「${bought}」を買った！`)}
     if(p.gold<60&&p.items.length>=3){const i=p.items.findIndex(k=>k!=='heal'&&k!=='full');if(i>=0){const k=p.items.splice(i,1)[0];const g=Math.round(ITEMS[k].p/2);p.gold+=g;log(`${p.name}は${ITEMS[k].n}を売った`);lines.push(`「${ITEMS[k].n}」を${g}Gで売った`)}}
+    if(kind==='M'){const fs=shopGoods(p,'M',t).filter(g=>g.fs&&pr(p,g.c,'M')<=p.gold-120);if(fs.length&&R()<.6){const g=pick(fs);p.gold-=pr(p,g.c,'M');magLearn(p,'fs',g.fs);log(`${p.name}は${g.n}を覚えた`);lines.push(`「${g.n}」を覚えた`)}}
     {const nP=p.items.filter(k=>k==='mpw'||k==='mpx').length,mr=mpOf(p)/mpMax(p);if(mr<.75&&nP<2&&p.items.length<6){const k=mr<.35&&p.gold>700&&shopItems(kind,t).includes('mpx')?'mpx':'mpw',c=pr(p,ITEMS[k].p,kind);if(p.gold>=c+60){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}}
-    if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>ITEMS[k].fm)):pick(its.filter(k=>[...['heal','full','shoe','bomb','elixir'],...(mpOf(p)<mpMax(p)*.6?['mpw','mpw','mpx']:[])].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}
+    if(p.gold>220&&p.items.length<5){const its=shopItems(kind,t),k=kind==='M'?pick(its.filter(k=>k!=='heal')):pick(its.filter(k=>[...['heal','full','shoe','bomb','elixir'],...(mpOf(p)<mpMax(p)*.6?['mpw','mpw','mpx']:[])].includes(k)));const c=pr(p,ITEMS[k].p,kind);if(p.gold>=c){p.gold-=c;p.items.push(k);log(`${p.name}は${ITEMS[k].n}を買った`);lines.push(`「${ITEMS[k].n}」を買った`)}}
     render();
     if(!lines.length)lines.push(pick(['ながめただけで帰った…','お金が足りなかった…','「また来るよ」']));
     await cpuShopShow(p,kind,t,nm,lines);
@@ -2546,14 +2551,14 @@ async function shop2(p){
       if(g.eq){
         const E=EQUIP[g.eq],cur=p.eq[g.eq],refund=cur>=0?E.l[cur][2]/2:0,base=STATF[E.k](p),now=eqv(p,g.eq);
         opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${esc(g.n)}　${{at:"攻",df:"防",mg:"魔",sp:"速"}[E.k]} ${base}⇒<b>${base-now+g.v}</b>　${c}G</span>`,v:{g,c},s:refund?`${E.n}・今の装備は袋にしまう`:E.n,dis:p.gold<c});
-      }else if(g.am||g.dm){
-        const col=g.am?AMAG[g.am].c:'#7dd3fc';
+      }else if(g.am||g.dm||g.fs){
+        const col=g.am?AMAG[g.am].c:g.fs?FSP[g.fs].c:'#7dd3fc';
         opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}<i class="mgI" style="background:${col}"></i>${esc(g.n)}　${c}G</span>`,v:{g,c},s:g.d,dis:p.gold<c});
       }else{const it=ITEMS[g.k];opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${it.fm?'<i class="mgI" style="background:#a3e635"></i>':''}${esc(it.n)}　${c}G</span>`,v:{g,c},s:(it.fm?'フィールド魔法：':'')+it.d,dis:p.gold<c||p.items.length>=6})}
     }
     opts.unshift({t:'持ち物を売る',v:{act:'sell'},s:'アイテム・装備・魔法を半額で買い取り',cls:'sellB'},...(hasEvil(p,'shoprob')?[{t:'店をおそう（商品を盗む）',v:{act:'rob'},s:'成功すれば タダ！ 失敗したら店主とバトル',cls:'robB'}]:[]));
     opts.push({t:'店を出る',v:null,main:true});
-    const eqTxt=kind==='M'?`覚えた攻撃魔法：${magNames(p,'am')} ／ 防御魔法：${magNames(p,'dm')}（魔法は装備しないで、戦闘の「魔法」から選んで使う）`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
+    const eqTxt=kind==='M'?`覚えた攻撃魔法：${magNames(p,'am')} ／ 防御魔法：${magNames(p,'dm')} ／ フィールド魔法：${(p.fms||[]).map(k=>FSP[k]?FSP[k].n:'').join('・')||'なし'}（魔法は装備しないで、戦闘の「魔法」から選んで使う）`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
     mCls='shopT shop'+kind;
     const v=await ask(nm,`<div class="shopH">${shopSign(kind,t)}<p><span class="tierB t${t}">品ぞろえ ${'★'.repeat(t+1)}${'☆'.repeat(3-t)}</span> 所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${disc(p,kind)<1?` ・ <b style="color:#E11D48">${Math.round((1-disc(p,kind))*100)}%引き</b>`:''}<br><small>${eqTxt}${t<3?'<br>お城から遠い店ほど、強い品物を売ってるらしい…':''}</small></p></div>`,opts);
     if(!v)break;
@@ -2563,6 +2568,7 @@ async function shop2(p){
     if(g.k){p.items.push(g.k);log(`${p.name}は${g.n}を買った`)}
     else if(g.am){equipNew(p,{am:g.am});log(`${p.name}は${g.n}を覚えた`);sfx('magic')}
     else if(g.dm){equipNew(p,{dm:g.dm});log(`${p.name}は${g.n}を覚えた`);sfx('mshield')}
+    else if(g.fs){magLearn(p,'fs',g.fs);log(`${p.name}は${g.n}を覚えた`);sfx('magic')}
     else{equipNew(p,{s:g.eq,i:g.i});log(`${p.name}は${g.n}を装備した`);sfx('clang')}
     render();
     await buyFx(p,g,v.c,before);noPin=true;keepScroll=sy;
@@ -3520,7 +3526,7 @@ function goodsArt(g){
   if(g.eq==='A')return `<g ${L}><path d="M20 10l12 6 12-6 10 8-6 10v26H16V28l-6-10z" fill="#94a3b8"/><path d="M24 30h16M24 38h16M24 46h16" stroke="#e2e8f0" stroke-width="2"/><path d="M26 14l6 6 6-6" fill="none" stroke="#F59E0B" stroke-width="2"/></g>`;
   if(g.eq==='M')return `<g ${L}><path d="M22 56l16-36" stroke-width="5"/><path d="M22 56l16-36" stroke="#8b5a2b" stroke-width="2.8"/><circle cx="41" cy="14" r="8" fill="#c084fc"/><circle cx="38.5" cy="11.5" r="2.4" fill="#fff" stroke="none"/><path d="M50 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#FFE082" stroke-width="1.2"/></g>`;
   if(g.eq==='R')return `<g ${L}><circle cx="32" cy="38" r="15" fill="none" stroke-width="9"/><circle cx="32" cy="38" r="15" fill="none" stroke="#FFD54F" stroke-width="5"/><path d="M24 20l8-10 8 10-8 6z" fill="#34d399"/></g>`;
-  if(g.am)return `<g ${L}><circle cx="32" cy="32" r="18" fill="${AMAG[g.am].c}"/><path d="M32 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" stroke-width="1.6"/></g>`;
+  if(g.am||g.fs)return `<g ${L}><circle cx="32" cy="32" r="18" fill="${g.fs?FSP[g.fs].c:AMAG[g.am].c}"/><path d="M32 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" stroke-width="1.6"/></g>`;
   if(g.dm)return `<g ${L}><circle cx="32" cy="32" r="20" fill="#7dd3fc" fill-opacity=".55"/><path d="M32 16l12 4v9q0 11-12 17-12-6-12-17v-9z" fill="#e0f2fe"/><ellipse cx="25" cy="22" rx="5" ry="3" fill="#fff" stroke="none" transform="rotate(-30 25 22)"/></g>`;
   if(g.evil)return `<g ${L}><path d="M14 12h36v40H14z" fill="#3b0764"/><path d="M14 12q-6 0-6 6h6M50 52q6 0 6-6h-6" fill="#6d28d9"/><path d="M24 34q0-12 8-12t8 12q0 4-3 5v4H27v-4q-3-1-3-5z" fill="#f5f5f4"/><circle cx="28.5" cy="33" r="2" fill="${INK}"/><circle cx="35.5" cy="33" r="2" fill="${INK}"/></g>`;
   const it=ITEMS[g.k]||{};
@@ -3529,7 +3535,7 @@ function goodsArt(g){
 }
 async function buyFx(p,g,cost,before){
   if(TEST)return;
-  const sub=g.evil?'悪さの技を覚えた！ 「わるさ」で使えるよ':g.eq?`${STN[EQUIP[g.eq].k]} ${before} ⇒ <b>${STATF[EQUIP[g.eq].k](p)}</b>`:g.am?'攻撃魔法を覚えた！':g.dm?'防御魔法を覚えた！':`持ち物 ${p.items.length}/6`;
+  const sub=g.evil?'悪さの技を覚えた！ 「わるさ」で使えるよ':g.eq?`${STN[EQUIP[g.eq].k]} ${before} ⇒ <b>${STATF[EQUIP[g.eq].k](p)}</b>`:g.am?'攻撃魔法を覚えた！':g.dm?'防御魔法を覚えた！':g.fs?'フィールド魔法を覚えた！ 「魔法・技」で使えるよ':`持ち物 ${p.items.length}/6`;
   const d=document.createElement('div');d.id='buyFx';
   d.innerHTML=`<div class="bfBox"><div class="bfRays"></div><svg class="bfArt" viewBox="0 0 64 64">${goodsArt(g)}</svg><div class="bfName">${esc(g.n)}</div><div class="bfSub">${sub}</div><div class="bfPrice">-${cost}G</div><div class="bfStamp">まいどあり！</div></div>`;
   document.body.appendChild(d);sfx('coin');
@@ -4871,10 +4877,10 @@ const _cmM=cpuMagic;cpuMagic=async function(p){
   return _cmM(p);
 };
 // ===== 魔法は装備しない：覚えた魔法・必殺技を戦闘コマンドから選ぶ =====
-function magFix(p){if(!p||p.monster)return;p.ams=p.ams||[];p.dms=p.dms||[];
+function magFix(p){if(!p||p.monster)return;p.ams=p.ams||[];p.dms=p.dms||[];p.fms=p.fms||[];if(p.items&&p.items.some(k=>ITEMS[k]&&ITEMS[k].fm)){p.items=p.items.filter(k=>{if(ITEMS[k]&&ITEMS[k].fm){if(!p.fms.includes(k))p.fms.push(k);return false}return true})}
   if(p.am){if(!p.ams.includes(p.am))p.ams.push(p.am);p.am=null}if(p.dm){if(!p.dms.includes(p.dm))p.dms.push(p.dm);p.dm=null}
   if(p.bag&&p.bag.some(b=>b.am||b.dm)){for(const b of p.bag){if(b.am&&!p.ams.includes(b.am))p.ams.push(b.am);if(b.dm&&!p.dms.includes(b.dm))p.dms.push(b.dm)}p.bag=p.bag.filter(b=>!b.am&&!b.dm)}}
-function magLearn(p,t,k){magFix(p);const L=t==='am'?p.ams:p.dms;if(!L.includes(k))L.push(k);render()}
+function magLearn(p,t,k){magFix(p);const L=t==='am'?p.ams:t==='dm'?p.dms:p.fms;if(!L.includes(k))L.push(k);render()}
 const _eqNM=equipNew;equipNew=function(p,b){if(b.am)return magLearn(p,'am',b.am);if(b.dm)return magLearn(p,'dm',b.dm);return _eqNM(p,b)};
 const _fiM=fighter;fighter=function(p){magFix(p);return _fiM(p)};
 const _rnM=render;render=function(...a){if(S&&S.players)S.players.forEach(magFix);return _rnM(...a)};
@@ -5005,7 +5011,99 @@ const _phG=playHit;playHit=async function(r,aC,dC,att,def,side){
   if(dC==='mguard'&&def.dm&&DMAG[def.dm]&&!def.monster)setTimeout(()=>{if(TEST)return;shieldFx(side(def),true);onoma(side(def),DMAG[def.dm].n.replace(/(の|ぜったい).*$/,'')+'!',DMAG[def.dm].fx||'#fff')},TEST?0:600);
   return _phG(r,aC,dC,att,def,side);
 };
-globalThis.__G={get S(){return S},set S(v){S=v},mp:{resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
+// ===== フィールド魔法・フィールド技（ターン中の「魔法・技」ボタン） =====
+function fNear(p,r){return r?new Set(nearIds(p.node,r)):null}
+function fTargets(p,r,kinds){const nr=fNear(p,r),out=[];
+  if(kinds.includes('r'))for(const o of S.players)if(o!==p&&!o.ko&&(!nr||nr.has(o.node))&&!(o.barr>=S.day))out.push({o});
+  if(kinds.includes('g'))for(const t of S.towns)if(t.owner!==p.id&&(!nr||nr.has(t.node))&&!(t.owner!==null&&PB(t.owner).barr>=S.day))out.push({t});
+  return out}
+async function fPick(p,title,d,list){
+  if(!list.length){if(p.human)await ask(title,'<p>とどく相手がいない…</p>',[{t:'OK',v:1}]);return null}
+  if(p.human)return await ask(title,`<p>だれに使う？<br><small>${esc(d)}</small></p>`,list.map(x=>x.o?{t:x.o.name,v:x,s:`ライバル・HP${x.o.hp}/${x.o.maxHp}・${spaceName(NODES[x.o.node])}`}:{t:x.t.n+(x.t.owner!==null?'の番人':'の魔物'),v:x,s:`${x.t.owner!==null?esc(PB(x.t.owner).name)+'の町':'魔物の町'}・番人Lv${guardLv(x.t)}・HP${Math.round(woundF('t'+x.t.node)*100)}%`}).concat([{t:'やめる',v:null}]));
+  const rv=list.filter(x=>x.o),gd=list.filter(x=>x.t&&woundF('t'+x.t.node)>.45);
+  const top=rv.length?rv.reduce((a,b)=>assets(a.o)>assets(b.o)?a:b):null;
+  return (top&&(R()<.6||!gd.length))?top:gd.length?gd.sort((a,b)=>b.t.val-a.t.val)[0]:top;
+}
+async function fHit(p,x,frac,lbl,col){
+  if(x.o){const o=x.o,h=Math.min(o.hp-1,Math.round(o.maxHp*frac));o.hp-=h;await fieldFx(p,o,col,lbl);render();grudge(o,p,2);
+    await note(p,lbl,`${o.name}のHPが${h}へった！`);if(o.human&&!p.human)await ask(lbl+'をくらった！',`<p>${esc(p.name)}の${esc(lbl)}！ HPが${h}へった…</p>`,[{t:'ぐぬぬ',v:1}]);return}
+  const t=x.t,k='t'+t.node,f=Math.max(.02,woundF(k)-frac);S.wnd=S.wnd||{};S.wnd[k]={f,d:S.day};await fieldFx(p,{node:t.node},col,lbl);renderNodes();render();
+  await note(p,lbl,`${t.n}の${t.owner!==null?'番人':'魔物'}に命中！ HPが${Math.round(f*100)}%に下がった（毎日すこしずつ回復）`);
+}
+function fHeal(p,frac,lbl){const h=Math.min(p.maxHp-p.hp,Math.round(p.maxHp*frac));p.hp+=h;const n=NODES[p.node];floatText(n.x,n.y-6,`+${h}HP`,'#10B981');sfx('heal');render();return h}
+const FSP={
+  heal:{n:'ホワホワ回復',t:0,mp:4,p:120,c:'#34d399',d:'自分のHPを40%回復',k:'self',go:async p=>{await note(p,'ホワホワ回復',`あたたかい光…HPが${fHeal(p,.4)}回復した！`)}},
+  cure:{n:'キラリ浄化',t:0,mp:3,p:100,c:'#fef08a',d:'呪い・ネバネバ・クサイ靴下を消して、HPも15%回復',k:'self',go:async p=>{p.curse=0;p.glue=false;p.sock=false;const h=fHeal(p,.15);await note(p,'キラリ浄化',`体がスッキリ！ 悪い状態が消えて、HPも${h}回復した。`)}},
+  fire:{n:'メラメラ火の玉',t:0,mp:5,p:160,c:'#ff7043',d:'4マス以内のライバルか町の魔物・番人のHPを2割けずる',k:'rg',r:4,go:async(p,x)=>fHit(p,x,.2,'メラメラ火の玉','#ff7043')},
+  sock:{legacy:1,t:0},tag:{legacy:1,t:0},glue:{legacy:1,t:0},
+  haste:{n:'ビュンビュン加速',t:1,mp:4,p:220,c:'#38bdf8',d:'次のルーレット+3',k:'self',go:async p=>{p.imo=true;p.pray=true;const n=NODES[p.node];floatText(n.x,n.y-6,'次+3！','#38bdf8');sfx('magic');await note(p,'ビュンビュン加速','足に風がまとわりつく！ 次のルーレット+3。')}},
+  sleepF:{n:'すやすや眠りの霧',t:1,mp:6,p:300,c:'#a5b4fc',d:'5マス以内のライバル1人を1回休み',k:'r',r:5,go:async(p,x)=>{const o=x.o;o.skip=Math.max(o.skip||0,1);await fieldFx(p,o,'#a5b4fc','すやすや');render();await note(p,'すやすや眠りの霧',`${o.name}はぐっすり…1回休み！`);if(o.human&&!p.human)await ask('眠らされた！',`<p>${esc(p.name)}の眠りの霧で1回休み…</p>`,[{t:'ぐぬぬ',v:1}])}},
+  weaken:{n:'ヘロヘロ衰弱',t:1,mp:6,p:320,c:'#a855f7',d:'4マス以内の町の魔物・番人のHPを4割けずる',k:'g',r:4,go:async(p,x)=>fHit(p,x,.4,'ヘロヘロ衰弱','#a855f7')},
+  curse:{legacy:1,t:1},bliz:{legacy:1,t:1},tor:{legacy:1,t:1},
+  healF:{n:'もりもり大回復',t:2,mp:8,p:500,c:'#10b981',d:'HP全回復＋悪い状態も消す',k:'self',go:async p=>{p.curse=0;p.glue=false;p.sock=false;const h=fHeal(p,1);await note(p,'もりもり大回復',`HPが${h}回復して元気いっぱい！`)}},
+  thunder:{n:'ピシャーン雷撃',t:2,mp:8,p:560,c:'#facc15',d:'7マス以内のライバルか町の魔物・番人のHPを3割けずる',k:'rg',r:7,go:async(p,x)=>{flash('#fef08a');await fHit(p,x,.3,'ピシャーン雷撃','#facc15')}},
+  barrier:{n:'まもりの結界',t:2,mp:6,p:480,c:'#7dd3fc',d:'3日間、ライバルの魔法・技で狙われない（自分の町の番人も）',k:'self',go:async p=>{p.barr=S.day+3;sfx('mshield');const n=NODES[p.node];floatText(n.x,n.y-6,'結界！','#7dd3fc');await note(p,'まもりの結界','キラキラの結界につつまれた！ 3日間ライバルの魔法・技で狙われない。')}},
+  bell:{legacy:1,t:2},swap:{legacy:1,t:2},
+  quake:{n:'ゴゴゴ大地震',t:3,mp:10,p:900,c:'#a16207',d:'5マス以内のライバル全員のHP-15%、3マス以内の町の魔物・番人のHP-2割',k:'self',go:async p=>{shake();sfx('boom');const os=fTargets(p,5,'r'),gs=fTargets(p,3,'g');for(const x of os){const o=x.o,h=Math.min(o.hp-1,Math.round(o.maxHp*.15));o.hp-=h;const n=NODES[o.node];floatText(n.x,n.y-6,`-${h}`,'#a16207')}for(const x of gs){const k='t'+x.t.node;S.wnd=S.wnd||{};S.wnd[k]={f:Math.max(.02,woundF(k)-.2),d:S.day};dust(NODES[x.t.node].x,NODES[x.t.node].y)}renderNodes();render();await note(p,'ゴゴゴ大地震',`大地がゆれた！ ライバル${os.length}人と、町${gs.length}つの番人にダメージ！`)}},
+  goldF:{n:'ジャラジャラ黄金の雨',t:3,mp:12,p:1100,c:'#f59e0b',d:`空から金貨がふってくる（150G＋日数×8G）`,k:'self',go:async p=>{const g=150+S.day*8;p.gold+=g;coinBurst(p.node);sfx('coin');const n=NODES[p.node];floatText(n.x,n.y-6,`+${g}G`,'#F59E0B');render();await note(p,'ジャラジャラ黄金の雨',`ジャラジャラ～！ ${g}Gふってきた！`)}},
+  meteor:{legacy:1,t:3}
+};
+for(const k in FSP){const F=FSP[k];if(F.legacy){const I=ITEMS[k];Object.assign(F,{n:I.n,mp:FM_MP[k]||6,p:I.p,c:{sock:'#84cc16',tag:'#facc15',glue:'#a3e635',curse:'#7c3aed',bliz:'#7dd3fc',tor:'#22d3ee',bell:'#f59e0b',swap:'#f472b6',meteor:'#f97316'}[k],d:I.d.replace(/（MP\d+・使ってもなくならない）/,''),k:'r'})}}
+// 職業ごとのフィールド技（今の職業の得意分野・職業Lv2から）
+const FTECH={
+  fight:{n:'突進ダッシュ',mp:3,c:'#ef4444',d:'次のルーレット+2',k:'self',go:async p=>{p.imo=true;const n=NODES[p.node];floatText(n.x,n.y-6,'次+2！','#ef4444');await note(p,'突進ダッシュ','うおおお！ 次のルーレット+2。')}},
+  magic:{n:'魔力弾',mp:4,c:'#c084fc',d:'3マス以内のライバルか町の魔物・番人のHPを15%けずる',k:'rg',r:3,go:async(p,x)=>fHit(p,x,.15,'魔力弾','#c084fc')},
+  evil:{n:'影ぬい',mp:5,c:'#334155',d:'3マス以内のライバル1人の影をぬいとめて1回休み',k:'r',r:3,go:async(p,x)=>{const o=x.o;o.skip=Math.max(o.skip||0,1);await fieldFx(p,o,'#334155','影ぬい');render();await note(p,'影ぬい',`${o.name}の影をぬいとめた！ 1回休み。`)}},
+  trade:{n:'ちょこっと行商',mp:5,c:'#f59e0b',d:'その場で商売して 80G＋日数×4G かせぐ',k:'self',go:async p=>{const g=80+S.day*4;p.gold+=g;coinBurst(p.node);sfx('coin');render();await note(p,'ちょこっと行商',`「いらっしゃい！」 ${g}Gかせいだ！`)}},
+  cook:{n:'まかないごはん',mp:3,c:'#10b981',d:'自分のHPを50%回復',k:'self',go:async p=>{const h=fHeal(p,.5);await note(p,'まかないごはん',`もぐもぐ…HPが${h}回復！`)}},
+  build:{n:'とんかち修理',mp:4,c:'#a16207',d:'自分の町の番人のケガを全部なおして、いる町の価値+3%',k:'self',go:async p=>{let c=0;for(const t of townsOf(p))if(S.wnd&&S.wnd['t'+t.node]){delete S.wnd['t'+t.node];c++}const n=NODES[p.node];if(n.t==='town'&&S.towns[n.town].owner===p.id){const t=S.towns[n.town];t.val=Math.round(t.val*1.03)}renderNodes();render();sfx('clang');await note(p,'とんかち修理',`トントン！ 番人${c}人のケガをなおした。`)}},
+  fun:{n:'応援歌',mp:3,c:'#f472b6',d:'HP20%回復＋次のルーレット+1',k:'self',go:async p=>{fHeal(p,.2);p.pray=true;await note(p,'応援歌','♪～ 元気が出た！ 次のルーレット+1。')}}
+};
+const fTechs=p=>jobL(p,p.cls)>=2?[...new Set((CTAG[p.cls]||'').split(' ').filter(k=>FTECH[k]))]:[];
+async function fCast(p,F,key){
+  if(mpOf(p)<F.mp){if(p.human)await ask(F.n,`<p>MPが足りない…（必要 MP${F.mp}・いま MP${mpOf(p)}）</p>`,[{t:'OK',v:1}]);return false}
+  let x=null;
+  if(F.legacy){x=await fPick(p,F.n,F.d,fTargets(p,null,'r'));if(!x)return false;
+    p.items.push(key);const n0=p.items.length;await _useItemM(p,n0-1,x.o);if(p.items.length===n0){p.items.pop();return false}}
+  else{if(F.k!=='self'){x=await fPick(p,F.n,F.d,fTargets(p,F.r,F.k==='rg'?'rg':F.k));if(!x)return false}
+    p.mp=mpOf(p)-F.mp;render();await F.go(p,x)}
+  if(F.legacy){p.mp=mpOf(p)-F.mp}
+  log(`${p.name}は${F.n}を使った（MP${F.mp}）`);jxp(p,'magic');render();return true;
+}
+async function fieldMenu(p){
+  magFix(p);
+  while(true){
+    const ch=(F,v,tag)=>({html:`${tag} ${esc(F.n)} <b class="mpC">MP${F.mp}</b>`,v,s:mpOf(p)>=F.mp?F.d:'MPが足りない',dis:mpOf(p)<F.mp});
+    const opts=p.fms.filter(k=>FSP[k]).map(k=>ch(FSP[k],'f:'+k,'🔮')).concat(fTechs(p).map(k=>ch(FTECH[k],'t:'+k,'⚡')))
+      .concat(p.sk.filter(id=>SKILLS[id].act).map(id=>({html:`✨ ${esc(SKILLS[id].n)} <b class="mpC">MP${SK_MP[id]||0}</b>`,v:'s:'+id,s:SKILLS[id].d,dis:mpOf(p)<(SK_MP[id]||0)})));
+    mCls='fmT';
+    const v=await ask('魔法・技',`<p>MP <b>${mpOf(p)} / ${mpMax(p)}</b><br><small>🔮 フィールド魔法は魔法屋で覚える。⚡ 技は今の職業（職業Lv2から）で使える。✨ はセット中のスキル。</small></p>${opts.length?'':'<p>まだ使える魔法や技がない…<br><small>魔法屋でフィールド魔法を覚えよう。</small></p>'}`,opts.concat([{t:'もどる',v:null,main:true}]));
+    if(!v)return;
+    const [ty,k]=[v.slice(0,1),v.slice(2)];
+    if(ty==='s'){const r=await useSkill(p,k);if(r==='moved')return 'warp';continue}
+    const F=ty==='f'?FSP[k]:FTECH[k];
+    const ok=await fCast(p,F,k);if(p.ko)return;if(ok)return;
+  }
+}
+// CPU：ターンのはじめにフィールド魔法・技を1つ使うかも
+async function cpuFM(p){
+  magFix(p);const rs=Math.round(mpMax(p)*.3);
+  const all=p.fms.filter(k=>FSP[k]).map(k=>[k,FSP[k]]).concat(fTechs(p).map(k=>[k,FTECH[k]]));
+  const can=all.filter(([k,F])=>mpOf(p)>=F.mp);if(!can.length)return;
+  const heal=can.filter(([k,F])=>/回復|ごはん|応援/.test(F.d+F.n)&&F.k==='self');
+  if(p.hp<p.maxHp*.45&&heal.length){const [k,F]=heal.sort((a,b)=>b[1].mp-a[1].mp)[0];await fCast(p,F,k);return}
+  if(R()>persV(p,'mag',.5))return;
+  const off=can.filter(([k,F])=>mpOf(p)>=F.mp+rs&&!heal.some(h=>h[0]===k)&&!(F.k==='self'&&/結界|大地震/.test(F.n)&&R()<.5));if(!off.length)return;
+  const [k,F]=pick(off);if(F.k!=='self'&&!fTargets(p,F.legacy?null:F.r,F.k==='rg'?'rg':F.k).length)return;
+  if(p.pers)persSay(p,'mean');await fCast(p,F,k);
+}
+// 魔法屋：フィールド魔法を「覚える」
+const _shopIF=shopItems;shopItems=function(kind,t){return _shopIF(kind,t).filter(k=>!(ITEMS[k]&&ITEMS[k].fm))};
+const _sgF=shopGoods;shopGoods=function(p,kind,t){const g=_sgF(p,kind,t);if(kind!=='M')return g;magFix(p);
+  const fs=Object.entries(FSP).filter(([k,F])=>F.t<=t&&F.t>=t-1&&!p.fms.includes(k)).map(([k,F])=>({n:F.n,c:F.p,fs:k,d:`フィールド魔法（MP${F.mp}）：${F.d}`}));
+  const i=g.findIndex(x=>x.k);g.splice(i<0?g.length:i,0,...fs);return g};
+const _cmF=cpuMagic;cpuMagic=async function(p){try{await cpuFM(p)}catch(e){console.error(e)}return _cmF(p)};
+globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
 </body>
