@@ -2132,6 +2132,7 @@ async function land(p){
         else pay=p.pers==='seigi'||p.pers==='nonbiri'?true:p.pers==='akutou'?false:!(EVIL_BASE[p.cls]>.4)||R()<.3;
         if(pay){p.gold-=g;p.wanted=0;p.bnty=0;render();await note(p,'王様のおしかり',`罰金${g}Gを払って、お尋ね者を許してもらった。`,'bad')}}
       await kingBuy(p);
+      if(p.human){if(p.gold>=spCost(p)&&await ask('王様の城',`<div class="king">${kingSvg()}<div class="kq"><small>王様より</small><b>修行の成果を買っていくか？</b><span>スキルポイント 1pt ${spCost(p)}G</span></div></div>`,[{t:'スキルポイントを買う',v:1},{t:'また今度',v:0,main:true}]))await spShop(p,'王様')}else await spShop(p,'王様');
       if(p.human){if(p.skl.length>p.sk.length&&await ask('王様の城',`<div class="king">${kingSvg()}<div class="kq"><small>王様より</small><b>スキルを入れ替えていくか？</b><span>転職は「転職の神殿」でできるぞ</span></div></div>`,[{t:'スキルを入れ替える',v:1},{t:'また今度',v:0,main:true}]))await skillSwap(p)}
       else cpuSkillSet(p);
       break;
@@ -4194,12 +4195,28 @@ const kgB=p=>(hs(p,'kagiake')?.15:0)+(hc(p,'oodorobo')?.15:0)+(p&&p.cls==='大�
 const sellX=p=>(hs(p,'shoubai')?1.25:1)*(hc(p,'tenbai')?1.15:1);
 function skBoot(p){p.jx={[p.cls]:0};p.skl=[];p.sk=[];p.slots=3;p.skCd={};const f=TREE[p.cls]&&TREE[p.cls][0];p.spt=0;p.spx=0;if(f){p.skl.push(f);p.sk.push(f)}return p}
 function skFix(p){if(!p.skl){skBoot(p)}return p}
-function jxp(p,kind,amt=1){
-  if(!p||!p.cls)return;skFix(p);
+function jxp(p,kind,amt=1,noSp){
+  if(!p||!p.cls)return;skFix(p);if(kind==='fight')noSp=1; // 戦闘では職業経験だけ。スキルポイントは入らない（Kkk 2026-12-21）
   const tag=(CTAG[p.cls]||'').split(' ').includes(kind);
   const g=Math.round((amt+(tag?2:0))*(hs(p,'shokunin')?1.5:1));
   p.jx[p.cls]=(p.jx[p.cls]||0)+g;
+  if(noSp)return;
   p.spx=(p.spx||0)+g;while(p.spx>=4){p.spx-=4;p.spt=(p.spt||0)+1;p.spNew=(p.spNew||0)+1}
+}
+// スキルポイントをお金で買う（神殿・城）。買うたびに少しずつ高くなる
+const spCost=p=>Math.min(1500,300+100*((p&&p.spBuy)||0));
+async function spShop(p,where){
+  skFix(p);
+  if(!p.human){let n=0;while(n<3&&p.gold>=spCost(p)+700&&R()<.55){p.gold-=spCost(p);p.spBuy=(p.spBuy||0)+1;p.spt=(p.spt||0)+1;n++}
+    if(n){log(`${p.name}が${where}でスキルポイントを${n}pt買った`);toast(`${p.name}がスキルポイント+${n}（お金で購入）`);cpuSpend(p)}return}
+  while(true){const c=spCost(p);
+    const v=await ask('スキルポイントを買う',`<p>${esc(where)}「お布施をくれれば、修行の成果を授けよう」<br>スキルポイント <b>${p.spt||0}</b>pt　所持金 <b>${p.gold}</b>G<br><small>1ptずつ買える。買うたびに100Gずつ高くなる（最高1500G）。戦いではポイントは手に入らないよ。</small></p>`,[
+      {t:`1pt買う　${c}G`,v:1,dis:p.gold<c,main:p.gold>=c},{t:'スキルツリーを見る',v:'tree'},{t:'もういい',v:null}]);
+    if(!v)return;
+    if(v==='tree'){await skillMenu(p);continue}
+    p.gold-=c;p.spBuy=(p.spBuy||0)+1;p.spt=(p.spt||0)+1;sfx('coin');render();
+    const n0=NODES[p.node];floatText(n0.x,n0.y-16,'スキルポイント+1','#a855f7');log(`${p.name}がスキルポイントを${c}Gで買った`);
+  }
 }
 function skIcon(t){const c=(SKT[t]||SKT.bt)[1];return `<svg class="skI" viewBox="-10 -10 20 20"><circle r="9" fill="${c}" stroke="${INK}" stroke-width="1.6"/>${{bt:'<path d="M-4 4l7-7M1-5l4 0 0 4M-5 2l3 3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',map:'<path d="M0-5c-3 0-4.4 2-4.4 4 0 3 4.4 6.4 4.4 6.4S4.4 2 4.4-1C4.4-3 3-5 0-5z" fill="#fff"/><circle cy="-1" r="1.6" fill="'+c+'"/>',mon:'<circle r="4.6" fill="#FFE082" stroke="#fff" stroke-width="1.2"/><text y="2.6" text-anchor="middle" font-size="7" font-weight="900" fill="#92400e">G</text>',evil:'<path d="M-5-1q0-5 5-5t5 5v5h-10z" fill="#1e1b4b"/><circle cx="-2" cy="-1" r="1" fill="#facc15"/><circle cx="2" cy="-1" r="1" fill="#facc15"/>',life:'<path d="M0 5s-5-3-5-6.4C-5-3.6-3-5-1.6-5-.6-5 0-4 0-4s.6-1 1.6-1C3-5 5-3.6 5-1.4 5 2 0 5 0 5z" fill="#fff"/>'}[t]||''}</svg>`}
 function skChip(id,on){const S2=SKILLS[id];return `<span class="skC${on?' on':''}" style="--sc:${SKT[S2.t][1]}" data-tip="${esc(S2.n+'｜'+SKT[S2.t][0]+'｜'+S2.d)}">${skIcon(S2.t)}<b>${esc(S2.n)}</b></span>`}
@@ -4260,11 +4277,11 @@ async function skillMenu(p){
   skFix(p);
   while(true){
   const c=p.cls,L=jobL(p,c),x=p.jx[c]||0,nx=JXP_T[L]||null,px=JXP_T[L-1];
-  const tags=(CTAG[c]||'').split(' ').map(k=>KIND_N[k]).join('・');
+  const tags=(CTAG[c]||'').split(' ').filter(k=>k!=='fight').map(k=>KIND_N[k]).join('・');
   const buy=treeNodes(c).filter(nd=>nodeSt(p,c,nd)==='ok').map(nd=>({html:`<span class="buyR">${skChip(nd.id,1)}を覚える<b>${nd.cost}pt</b></span>`,v:{nd},s:SKILLS[nd.id].d,cls:'lrnB'})).concat(wzNodes(c).filter(w=>wzSt(p,c,w)==='ok').map(w=>({html:`<span class="buyR">${wzChip(w.k)}を覚える<b>${w.cost}pt</b></span>`,v:{wz:w},s:'必殺技：'+CLASSES[w.k].sd,cls:'lrnB'})));
   const acts=p.sk.filter(id=>SKILLS[id].act).map(id=>{const cd=(p.skCd||{})[id]||0;return {html:`<span class="buyR">${skChip(id,1)}を使う</span>`,v:{use:id},s:cd>S.day?`あと${cd-S.day}日で使える`:SKILLS[id].d,dis:cd>S.day}});
   mCls='skT';
-  const v=await ask('スキルツリー',`<div class="jobH">${charSvg(c,p.col,'idle')}<div><b>${esc(c)}</b> 職業レベル <b>${L}</b>${L<5?`<div class="jxB"><i style="width:${Math.round((x-px)/(nx-px)*100)}%"></i></div><small>次のレベルまで ${nx-x}</small>`:'<small>　きわめた！</small>'}<span class="spN">スキルポイント <b>${p.spt||0}</b>pt</span><small>${esc(tags)}をするとポイントがたまりやすい</small></div></div>
+  const v=await ask('スキルツリー',`<div class="jobH">${charSvg(c,p.col,'idle')}<div><b>${esc(c)}</b> 職業レベル <b>${L}</b>${L<5?`<div class="jxB"><i style="width:${Math.round((x-px)/(nx-px)*100)}%"></i></div><small>次のレベルまで ${nx-x}</small>`:'<small>　きわめた！</small>'}<span class="spN">スキルポイント <b>${p.spt||0}</b>pt</span><small>${tags?esc(tags)+'をするとポイントがたまりやすい。':''}戦いではポイントは入らない（神殿・城でお金で買える）</small></div></div>
 ${treeHtml(p,c)}
 <p class="skSub">セット中 ${p.sk.length}/${p.slots}：${p.sk.map(id=>skChip(id,1)).join(' ')||'なし'}</p>${(p.skl||[]).filter(id=>globalThis.permSk&&permSk(id)).length?`<p class="skSub">ずっと有効：${p.skl.filter(id=>permSk(id)).map(id=>skChip(id,1)).join(' ')}</p>`:''}<p class="skSub">必殺技：${[p.cls,...(p.wz||[]).filter(k=>k!==p.cls&&CLASSES[k])].map(k=>wzChip(k)).join(' ')}</p>${comboHtml(p)}<p><small>枝はどちらから伸ばしてもOK。ポイントがあれば両方とれるよ。枝の先は強い【奥義】。セットの入れかえ・転職は「転職の神殿」と王様の城で。</small></p>`,buy.concat(acts,[{t:'とじる',v:null,main:true}]));
   if(!v)return;
@@ -4300,16 +4317,18 @@ async function templeSpace(p,n){
   if(!p.human){
     const c=cpuJob(p);if(c&&(bl0||p.gold>=jobFee(p,c)+150)){if(!bl0)p.gold-=jobFee(p,c);await doJob(p,c)}
     if(p.slots<6&&p.gold>bookP+900&&R()<.6){p.gold-=bookP;p.slots++;log(`${p.name}がスキルの書を買った（枠${p.slots}）`);toast(`${p.name}がスキルの書でスキル枠+1！`)}
-    cpuSkillSet(p);return;
+    await spShop(p,'神官');cpuSkillSet(p);return;
   }
   while(true){
     mCls='skT';
     const v=await ask('転職の神殿',`<div class="tmpH"><svg viewBox="-14 -21 28 27">${templeArt()}</svg><p><b>「よくぞ来た、旅の者よ」</b><br>今：<b>${esc(p.cls)}</b> 職Lv${jobL(p,p.cls)}　所持金 ${p.gold}G<br><small>${bl0?'✨ 祝福中：今回の転職はタダ！':'転職は200G（上級500G・特別な職業800G）'}</small></p></div>`,[
       {t:'転職する',v:'job'},{t:'スキルを入れかえる',v:'swap',s:`セット中 ${p.sk.length}/${p.slots}・控え ${p.skl.filter(id=>!p.sk.includes(id)&&!(globalThis.permSk&&permSk(id))).length}`},
       {t:'忘れ草を飲む　600G',v:'forget',s:`${p.cls}のツリーで使ったポイントを全部返してもらう（ふり直し）`,dis:p.gold<600||!((p.spUse||{})[p.cls]||[]).length},
+      {t:`スキルポイントを買う　${spCost(p)}G`,v:'spbuy',s:`今 ${p.spt||0}pt・お金でスキルポイントを1ptずつ買える`},
       {t:`スキルの書を買う　${bookP}G`,v:'book',s:p.slots>=6?'スキル枠は最大6まで':`スキル枠 ${p.slots}→${p.slots+1}`,dis:p.slots>=6||p.gold<bookP},{t:'神殿を出る',v:null,main:true}]);
     if(!v)return;
     if(v==='swap')await skillSwap(p);
+    if(v==='spbuy')await spShop(p,'神官');
     if(v==='forget'){p.gold-=600;const g=respec(p,p.cls);sfx('magic');render();await note(p,'忘れ草',`ふわ〜…${p.cls}のスキルを忘れて、スキルポイント${g}ptが戻ってきた！`)}
     if(v==='book'){p.gold-=bookP;p.slots++;sfx('magic');render();await note(p,'スキルの書',`スキル枠が${p.slots}つになった！`)}
     if(v==='job'){const r=await templeJob(p,bl0);if(r)return}
@@ -4386,7 +4405,7 @@ land=async function(p){const t=NODES[p.node].t;await _landS(p);if(t==='event'||t
 const _fightMonsterS=fightMonster;
 fightMonster=async function(p,m,o){const r=await _fightMonsterS(p,m,o);await jxFlush(p);return r};
 const _levelCheckS=levelCheck;
-levelCheck=async function(p){const l0=p.lv;await _levelCheckS(p);if(p.lv>l0)jxp(p,'x',2*(p.lv-l0))};
+levelCheck=async function(p){const l0=p.lv;await _levelCheckS(p);if(p.lv>l0)jxp(p,'x',2*(p.lv-l0),1)};
 const _endDayS=endDay;
 endDay=async function(){
   for(const p of S.players){skFix(p);
@@ -5355,6 +5374,8 @@ async function kingDeep(p){
 const _deK=doEvil;doEvil=async function(p,v){if(v==='king')return kingDeep(p);return _deK(p,v)};
 // ===== 鍛冶・エンチャント・のろいの装備・腕輪（Kkk 2026-12-21） =====
 EQUIP.B={k:'df',n:'腕輪',l:[['ぽかぽか腕輪',1,260],['ちょろちょろ湧き水の腕輪',1,300],['ほっこり元気の腕輪',2,900],['ドクドク命の腕輪',3,1800],['キラキラ魔力の腕輪',3,2000],['不死鳥のブレスレット',6,5000],['永遠のいのちの腕輪',10,16000,1]]};
+// ステータスを上げる装備は高め（Kkk 2026-12-21：お金中心の経済に）。伝説の装備は除く
+for(const k in EQUIP)EQUIP[k].l.forEach(e=>{if(!e[3])e[2]=Math.round(e[2]*2/10)*10});
 SHOP_SLOTS.S.push('B');
 const ENCH={
   pow:{n:'ちからの紋',c:'#ef4444',fx:{at:3},t:0,p:300},
