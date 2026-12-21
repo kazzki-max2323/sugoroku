@@ -2790,12 +2790,11 @@ function reach(start,n){
   const out=new Map();
   const dfs=(node,prev,left,path)=>{
     if(left===0){if(!out.has(node))out.set(node,path);return}
-    const ok=x=>!(S&&S.broken&&S.broken[x]>=S.day)&&!(fz&&frozenBlock(node,x));
+    const ok=x=>!(S&&S.broken&&S.broken[x]>=S.day);
     const nx=ADJ[node].filter(x=>x!==prev&&ok(x));
     for(const x of (nx.length?nx:ADJ[node].filter(ok)))dfs(x,node,left-1,[...path,x]);
   };
-  let fz=1;dfs(start,null,n,[]);
-  if(!out.size){fz=0;dfs(start,null,n,[])}
+  dfs(start,null,n,[]);
   return out;
 }
 async function rollDice(p){
@@ -4606,9 +4605,6 @@ const SEASON=[['春','🌸','#f9a8d4'],['夏','🌻','#fbbf24'],['秋','🍁','#
 const WX={sunny:['快晴','☀️','',0],fine:['晴れ','🌤️','',0],cloud:['くもり','☁️','',0],rain:['雨','🌧️','',0],storm:['嵐','⛈️','',0],snow:['雪','🌨️','',0],bliz:['吹雪','❄️','',0]};
 const WX_W=[{sunny:15,fine:60,rain:25},{sunny:40,fine:30,storm:15,rain:15},{fine:50,cloud:25,rain:25},{snow:45,fine:30,bliz:25}];
 const seasonI=d=>(Math.ceil(d/14)-1)%4;
-const NORTH=new Set(['snow','ice']);
-const frozen=()=>S&&S.day&&seasonI(S.day)===3;
-const frozenBlock=(from,to)=>frozen()&&NORTH.has(NODES[to].reg)&&!NORTH.has(NODES[from].reg);
 function rollWx(){S.wx=wpick(WX_W[seasonI(S.day)]);}
 const wxDice=()=>S&&S.wx?WX[S.wx][3]:0;
 
@@ -4655,8 +4651,8 @@ async function dayStart(){
   for(const p of S.players)if(p.grd)for(const id in p.grd){p.grd[id]*=p.pers==='shitsukoi'?.97:.9;if(p.grd[id]<.5)delete p.grd[id]}
   if(seasonI(S.day)===2)for(const t of S.towns)if(t.owner!==null&&!t.graf)t.bank=(t.bank||0)+Math.round(t.val*.01);
   if(S.wild&&S.wild.until<S.day){log(`${S.wild.nm}はどこかへ去っていった`);S.wild=null}
-  if((S.day-1)%14===0){const s=SEASON[seasonI(S.day)];log(`季節が${s[0]}になった`);if(seasonI(S.day)===3)log('冬：北の地方（白雪の峰・ツルツル氷原）が凍って、外から入れない');
-    if(S.players.some(p=>p.human)&&S.day>1&&!TEST){mCls='evT';await ask(`${s[1]} ${s[0]}がきた！`,`<div class="evArt">${seasonArt(seasonI(S.day))}</div><p>${['春：ぽかぽか。お散歩びより！','夏：快晴が多いけど、たまに嵐も。','秋：実りの秋！ 町の金庫が毎日多めにたまる。','冬：雪がちらつく季節。北の地方（白雪の峰・ツルツル氷原）が凍って外から入れない！'][seasonI(S.day)]}</p>`,[{t:'OK',v:1,main:true}])}}
+  if((S.day-1)%14===0){const s=SEASON[seasonI(S.day)];log(`季節が${s[0]}になった`);
+    if(S.players.some(p=>p.human)&&S.day>1&&!TEST){mCls='evT';await ask(`${s[1]} ${s[0]}がきた！`,`<div class="evArt">${seasonArt(seasonI(S.day))}</div><p>${['春：ぽかぽか。お散歩びより！','夏：快晴が多いけど、たまに嵐も。','秋：実りの秋！ 町の金庫が毎日多めにたまる。','冬：雪がちらつく季節。こたつが恋しい～'][seasonI(S.day)]}</p>`,[{t:'OK',v:1,main:true}])}}
   // 同盟：期限切れ・裏切り
   if(S.ally){for(const a of S.ally)if(a.until<S.day){log(`${PB(a.a).name}と${PB(a.b).name}の同盟が終わった`)}S.ally=S.ally.filter(a=>a.until>=S.day);
     for(const a of [...S.ally]){for(const id of [a.a,a.b]){const p=PB(id),o=allyOf(p);if(!o||p.human)continue;
@@ -4697,7 +4693,7 @@ function renderWx(){
   if(!S.wx)rollWx();
   const s=SEASON[seasonI(S.day)],w=WX[S.wx];const b=$('wxB');b.style.display='';b.style.setProperty('--sc',s[2]);
   b.innerHTML=`<span>${s[1]}${s[0]}</span><b>${w[1]}${w[0]}</b>`;
-  b.dataset.tip=`${s[0]}・${w[0]}｜天気と季節｜${w[2]||'とくに影響なし'}${seasonI(S.day)===3?'｜冬：北の地方（白雪の峰・ツルツル氷原）が凍って外から入れない':seasonI(S.day)===2?'｜秋：町の金庫が毎日多めにたまる':''}`;
+  b.dataset.tip=`${s[0]}・${w[0]}｜天気と季節｜${w[2]||'とくに影響なし'}${seasonI(S.day)===2?'｜秋：町の金庫が毎日多めにたまる':''}`;
   $('wxL').className='wx-'+S.wx;wxAnim(S.wx);
 }
 
@@ -4791,7 +4787,6 @@ const _rp2=renderPlayers;renderPlayers=function(){_rp2();if(!S)return;
 // 伝説の魔物（さすらい）をマップに
 const _rn2=renderNodes;renderNodes=function(){_rn2();if(!S)return;let sv='';
   if(S.wild&&S.wild.until>=S.day){const n=NODES[S.wild.node];const m=wildMon();sv+=`<div class="s3 wildM" style="left:${n.x*SC}px;top:${(n.y+1)*SC}px"><div class="wmB">${monSvg(m)}</div><b>${esc(S.wild.nm)} Lv${S.wild.lv}</b></div>`}
-  if(frozen()){for(const n of NODES)if(NORTH.has(n.reg)&&ADJ[n.id].some(x=>!NORTH.has(NODES[x].reg)))sv+=`<div class="s3 frzB" style="left:${n.x*SC}px;top:${(n.y-2)*SC}px"><b>❄️通行止め</b></div>`}
   if(sv)$('spr').insertAdjacentHTML('beforeend',sv)};
 function wildMon(){const m=monster(S.wild.lv);m.name=S.wild.nm;m.maxHp=m.hp=Math.round(m.hp*1.7);m.at=Math.round(m.at*1.15);m.gold=Math.round(m.gold*2.5);m.exp=Math.round(m.exp*2);return wHp(m,'W'+S.wild.node)}
 WREG.W=.06;
@@ -6464,7 +6459,7 @@ globalThis.__MB={sneakShop:(...a)=>sneakShop(...a),sneakCh};
   };
   globalThis.__AB={easyFight};
 }
-globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
+globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 /* 町・城・神殿・マスの絵（Geminiで作ったドット絵風の素材） */
 (function(){const U=window.MAPUI;if(!U)return;
  let defs='';for(const g of ['t','b'])for(const k in U[g]){const [u,w,h]=U[g][k];defs+=`<image id="mu_${g}_${k}" href="${u}" width="${w}" height="${h}"/>`}
