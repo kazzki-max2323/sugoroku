@@ -4206,7 +4206,7 @@ async function jxFlush(p){
 async function skillSwap(p){
   skFix(p);
   while(true){
-    const opts=p.skl.map(id=>{const on=p.sk.includes(id);return {html:`${skChip(id,on)}${on?'　<em>セット中</em>':''}`,v:id,s:SKILLS[id].d,cls:on?'bOn':'',dis:!on&&p.sk.length>=p.slots&&false}});
+    const opts=p.skl.map(id=>{if(globalThis.permSk&&permSk(id))return {html:`${skChip(id,true)}　<em>ずっと有効</em>`,v:'__perm',s:SKILLS[id].d,dis:true};const on=p.sk.includes(id);return {html:`${skChip(id,on)}${on?'　<em>セット中</em>':''}`,v:id,s:SKILLS[id].d,cls:on?'bOn':'',dis:!on&&p.sk.length>=p.slots&&false}});
     opts.push({t:'これでOK',v:null,main:true});
     mCls='skT';
     const v=await ask('スキルの入れかえ',`<p>スキル枠 <b>${p.sk.length}/${p.slots}</b>　タップでセット／はずす。${p.sk.length>=p.slots?'<br><small>枠がいっぱいのときは、どれかをはずしてからセットしてね。</small>':''}</p>${comboHtml(p)}`,opts);
@@ -4234,7 +4234,7 @@ async function skillMenu(p){
   mCls='skT';
   const v=await ask('スキルツリー',`<div class="jobH">${charSvg(c,p.col,'idle')}<div><b>${esc(c)}</b> 職業レベル <b>${L}</b>${L<5?`<div class="jxB"><i style="width:${Math.round((x-px)/(nx-px)*100)}%"></i></div><small>次のレベルまで ${nx-x}</small>`:'<small>　きわめた！</small>'}<span class="spN">スキルポイント <b>${p.spt||0}</b>pt</span><small>${esc(tags)}をするとポイントがたまりやすい</small></div></div>
 ${treeHtml(p,c)}
-<p class="skSub">セット中 ${p.sk.length}/${p.slots}：${p.sk.map(id=>skChip(id,1)).join(' ')||'なし'}</p><p class="skSub">必殺技：${[p.cls,...(p.wz||[]).filter(k=>k!==p.cls&&CLASSES[k])].map(k=>wzChip(k)).join(' ')}</p>${comboHtml(p)}<p><small>枝はどちらから伸ばしてもOK。ポイントがあれば両方とれるよ。枝の先は強い【奥義】。セットの入れかえ・転職は「転職の神殿」と王様の城で。</small></p>`,buy.concat(acts,[{t:'とじる',v:null,main:true}]));
+<p class="skSub">セット中 ${p.sk.length}/${p.slots}：${p.sk.map(id=>skChip(id,1)).join(' ')||'なし'}</p>${(p.skl||[]).filter(id=>globalThis.permSk&&permSk(id)).length?`<p class="skSub">ずっと有効：${p.skl.filter(id=>permSk(id)).map(id=>skChip(id,1)).join(' ')}</p>`:''}<p class="skSub">必殺技：${[p.cls,...(p.wz||[]).filter(k=>k!==p.cls&&CLASSES[k])].map(k=>wzChip(k)).join(' ')}</p>${comboHtml(p)}<p><small>枝はどちらから伸ばしてもOK。ポイントがあれば両方とれるよ。枝の先は強い【奥義】。セットの入れかえ・転職は「転職の神殿」と王様の城で。</small></p>`,buy.concat(acts,[{t:'とじる',v:null,main:true}]));
   if(!v)return;
   if(v.use)return await useSkill(p,v.use);
   if(v.nd){await buyNode(p,c,v.nd);render();noPin=true;keepScroll=lastScroll}
@@ -4273,7 +4273,7 @@ async function templeSpace(p,n){
   while(true){
     mCls='skT';
     const v=await ask('転職の神殿',`<div class="tmpH"><svg viewBox="-14 -21 28 27">${templeArt()}</svg><p><b>「よくぞ来た、旅の者よ」</b><br>今：<b>${esc(p.cls)}</b> 職Lv${jobL(p,p.cls)}　所持金 ${p.gold}G<br><small>${bl0?'✨ 祝福中：今回の転職はタダ！':'転職は200G（上級500G・特別な職業800G）'}</small></p></div>`,[
-      {t:'転職する',v:'job'},{t:'スキルを入れかえる',v:'swap',s:`セット中 ${p.sk.length}/${p.slots}・控え ${p.skl.length-p.sk.length}`},
+      {t:'転職する',v:'job'},{t:'スキルを入れかえる',v:'swap',s:`セット中 ${p.sk.length}/${p.slots}・控え ${p.skl.filter(id=>!p.sk.includes(id)&&!(globalThis.permSk&&permSk(id))).length}`},
       {t:'忘れ草を飲む　600G',v:'forget',s:`${p.cls}のツリーで使ったポイントを全部返してもらう（ふり直し）`,dis:p.gold<600||!((p.spUse||{})[p.cls]||[]).length},
       {t:`スキルの書を買う　${bookP}G`,v:'book',s:p.slots>=6?'スキル枠は最大6まで':`スキル枠 ${p.slots}→${p.slots+1}`,dis:p.slots>=6||p.gold<bookP},{t:'神殿を出る',v:null,main:true}]);
     if(!v)return;
@@ -6251,7 +6251,7 @@ globalThis.__C={levelCheck:(...a)=>levelCheck(...a),casinoSpace:(...a)=>casinoSp
 // ===== ステータス画面：MPバーと、装備・スキルの効果（プラス／マイナス） =====
 {const FXL={fsucc:v=>`強化の成功率+${Math.round(v*100)}%`,fcost:v=>`鍛冶屋の料金-${Math.round(v*100)}%`,enslot:v=>`エンチャント枠+${v}`,est:v=>`装備はぎ・しのびこみ成功率+${Math.round(v*100)}%`,bmk:v=>`闇市の買取+${Math.round(v*100)}%`};
  const KEYS=['at','df','mg','sp','lk','hpr','mpr','crit','eva','burn','vamp','gold','fsucc','fcost','enslot','est','bmk'];
- function fxSrc(p,k){const out=[];if(p.sk)for(const id of p.sk){const f=SKILLS[id]&&SKILLS[id].fx;if(f&&f[k])out.push('スキル「'+SKILLS[id].n+'」')}
+ function fxSrc(p,k){const out=[];if(p.skl)for(const id of p.skl){const f=SKILLS[id]&&SKILLS[id].fx;if(f&&f[k])out.push('スキル「'+SKILLS[id].n+'」')}
   for(const s in EQUIP)if(p.eq&&p.eq[s]>=0)for(const e of eqEn(p,s)){const f=ENCH[e]&&ENCH[e].fx;if(f&&f[k])out.push(EQUIP[s].l[p.eq[s]][0]+'の'+ENCH[e].n)}return out}
  function fxHtml(p){const pos=[],neg=[];
   for(const k of KEYS){const v=fxS(p,k);if(!v)continue;const t=FXL[k]?FXL[k](Math.round(v*100)/100):fxTxt({[k]:Math.round(v*100)/100});if(!t)continue;pos.push(`<span class="fxC up" data-tip="${esc(t+'｜プラス効果｜'+fxSrc(p,k).join('、'))}">▲ ${esc(t)}</span>`)}
@@ -6265,6 +6265,22 @@ globalThis.__C={levelCheck:(...a)=>levelCheck(...a),casinoSpace:(...a)=>casinoSp
   const st=box.querySelector('.pdS');if(st)st.insertAdjacentHTML('afterend',fxHtml(p))};
  document.head.insertAdjacentHTML('beforeend',`<style>.fxBox{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}.fxC{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;border:2px solid #3A2628}.fxC.up{background:#dcfce7;color:#166534}.fxC.dn{background:#fee2e2;color:#b91c1c}</style>`);
  globalThis.__S2={fxHtml,showDetail:id=>showDetail(id)};}
+// ===== 数値が上がるスキル（能力・自動回復・会心・成功率・割引など）は覚えたらずっと有効（セット不要・転職しても） =====
+{const HSP=new Set(['kairiki','katai','maryoku','hayate']);
+ const pure=id=>{const S0=SKILLS[id];if(!S0)return false;if(HSP.has(id))return true;const f=S0.fx;return !!(f&&Object.keys(f).length)};
+ globalThis.permSk=pure;
+ for(const id in SKILLS)if(pure(id))SKILLS[id].d+='（覚えたらずっと有効・セット不要）';
+ const learned=(p,id)=>!!(p&&p.skl&&p.skl.includes(id));
+ const purge=p=>{if(p&&p.sk)p.sk=p.sk.filter(id=>!pure(id))};
+ const _hsP=hs;hs=function(p,id){return _hsP(p,id)||(pure(id)&&learned(p,id))};
+ const _hcP=hc;hc=function(p,id){const C=COMBOS[id];if(!C||!p||!p.sk)return _hcP(p,id);return C.a.every(k=>p.sk.includes(k)||(pure(k)&&learned(p,k)))};
+ const _fxP=fxS;fxS=function(p,k){let v=_fxP(p,k);if(p&&p.skl)for(const id of p.skl){if(p.sk&&p.sk.includes(id))continue;const f=SKILLS[id]&&SKILLS[id].fx;if(f&&f[k])v+=f[k]}return v};
+ const _ssP=skillSwap;skillSwap=async function(p){purge(p);const r=await _ssP(p);purge(p);return r};
+ const _smP=skillMenu;skillMenu=async function(p){purge(p);const r=await _smP.apply(this,arguments);purge(p);render();return r};
+ const _csP=cpuSkillSet;cpuSkillSet=function(p){const sv=p.skl;if(sv)p.skl=sv.filter(id=>!pure(id));let r;try{r=_csP.apply(this,arguments)}finally{p.skl=sv}purge(p);return r};
+ const _slP=skLearn;skLearn=async function(p){const r=await _slP.apply(this,arguments);purge(p);return r};
+ const _dsP=dayStart;dayStart=async function(){if(S)S.players.forEach(purge);return _dsP.apply(this,arguments)};
+ globalThis.__P={pure,purge};}
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
