@@ -4923,24 +4923,27 @@ useItem=async function(p,idx,target){
   if(ow&&ow.human&&!p.human)await ask('町の番人がやられた！',`<p>${esc(p.name)}が${esc(t.n)}にばくだんを投げこんだ！ 番人のHPが${Math.round(f*100)}%に…</p>`,[{t:'ぐぬぬ',v:1}]);
 };
 // ===== MP制：必殺技・魔法・フィールド魔法/スキル・悪さはMPで使う（自動回復なし） =====
-function mpMax(p){return Math.round(6+(p.mg||0)*1.5+(p.lv||1)+(p.mpB||0))}
+function mpMax(p){return Math.round(9+(p.mg||0)*1.4+(p.lv||1)*1.5+(p.mpB||0))}
 function mpOf(p){if(!p)return 0;if(p.mp==null)p.mp=mpMax(p);p.mp=Math.max(0,Math.min(p.mp,mpMax(p)));return p.mp}
 function mpGain(p,v,show){if(!p)return 0;const b=mpOf(p);p.mp=Math.min(mpMax(p),b+Math.round(v));const g=p.mp-b;if(g>0&&show&&NODES[p.node]){const n=NODES[p.node];floatText(n.x,n.y-9,`MP+${g}`,'#38bdf8')}return g}
 const mpFull=(p,show)=>mpGain(p,mpMax(p),show);
 // 戦闘（fighter は ref が本人。魔物は MP 無制限）
 const AM_MP={fire:4,ice:5,bolt:6,star:8,drag:10,galaxy:12},DM_MP={cotton:2,mirror:3,song:3,holy:4,muteki:6};
-const magMP=a=>a.am?(AM_MP[a.am]||5):3,skMP=a=>a.wzc?8:6,dmMP=d=>d.dm?(DM_MP[d.dm]||3):0;
+// 必殺技の消費MP：強さに合わせて職業ごと（Kkk 2026-12-21「メテオの消費MP少なすぎる」）。ほかの職業から覚えた技は+2
+const SK_COST={'戦士':8,'魔法使い':9,'盗賊':6,'行商人':5,'鉄壁ガードマン':6,'お天気博士':11,'影の怪盗':7,'モグモグ料理人':8,'トントン大工':7,'ピロロン吟遊詩人':7,'ワンワン猛獣使い':8,'ドスコイ力士':8,'シュシュッと忍者':8,'ムキムキ・シェフ':10,'カラクリ博士':9,'チョキチョキ美容師':7,'ド派手・不動産王':8,'王国の大スター':10,'聖騎士':11,'大賢者':15,'大商人':10,'魔法剣士':10,'大怪盗':9,'闇の魔導士':13,'カンカン鍛冶師':9,'ルーン細工師':10};
+const skCost=(c,learned)=>(SK_COST[c]||8)+(learned?2:0);
+const magMP=a=>a.am?(AM_MP[a.am]||5):3,skMP=a=>a.wzc?skCost(a.wzc,1):skCost(a.cls),dmMP=d=>d.dm?(DM_MP[d.dm]||3):0;
 const fMP=a=>a&&a.ref&&!a.monster?mpOf(a.ref):999;
 const mpOK=(a,c)=>!a||!a.ref||a.monster||fMP(a)>=c;
 function mpPay(a,c){if(!a||!a.ref||a.monster||!c)return;a.ref.mp=Math.max(0,mpOf(a.ref)-c)}
 function mpCpuAtk(a){
   if(!a.ref||a.monster)return cpuAtk(a);
-  const rs=Math.round(mpMax(a.ref)*.3),ok=k=>k==='sk'?mpOK(a,6+rs):k==='mag'?mpOK(a,magMP(a)+rs):true;
+  const rs=Math.round(mpMax(a.ref)*.3),ok=k=>k==='sk'?mpOK(a,skCost(a.cls)+rs):k==='mag'?mpOK(a,magMP(a)+rs):true;
   if(ok('sk')&&R()<.25)return 'sk';
   const w={atk:4,str:3};if(ok('mag'))w.mag=a.mg>a.at?5:2;return wpick(w);
 }
 function mpAtkOpts(att){
-  const mc=magMP(att),sc=6,wc=8,b=`（MP${fMP(att)}）`;
+  const mc=magMP(att),sc=skCost(att.cls),wc=8,b=`（MP${fMP(att)}）`;
   return [{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},
     {html:`${esc(att.am?AMAG[att.am].n:'魔法')} <b class="mpC">MP${mc}</b>`,v:'mag',s:mpOK(att,mc)?`魔力${att.mg}で攻撃`:'MPが足りない',dis:!mpOK(att,mc)},
     {html:`必殺技：${esc(CLASSES[att.cls].sk)} <b class="mpC">MP${encFree(att)?0:sc}</b>`,v:'sk',s:mpOK(att,encFree(att)?0:sc)?CLASSES[att.cls].sd:'MPが足りない',dis:!mpOK(att,encFree(att)?0:sc),cls:'skB'}]
@@ -4964,7 +4967,7 @@ function mpDefFix(def,dC){
 const _rvM=resolve;resolve=function(aC,dC,a,d){if(d&&d._noDm){const x=d.dm;d.dm=null;try{return _rvM(aC,dC,a,d)}finally{d.dm=x}}return _rvM(aC,dC,a,d)};
 const _plM=plate;plate=function(c){let h=_plM(c);if(c.ref&&!c.monster&&c.ref.maxHp){const p=c.ref,m=mpOf(p),M=mpMax(p);h+=`<div class="mpb"><i style="width:${Math.round(m/M*100)}%"></i></div><small class="mpT">MP ${m} / ${M}</small>`}return h};
 // フィールド魔法：使ってもなくならない・MPを払う
-const FM_MP={sock:3,tag:3,glue:4,curse:5,bliz:6,tor:6,bell:6,swap:7,meteor:12};
+const FM_MP={sock:3,tag:3,glue:4,curse:5,bliz:7,tor:6,bell:6,swap:7,meteor:16};
 for(const k in FM_MP)if(ITEMS[k]){ITEMS[k].p*=2;ITEMS[k].d+=`（MP${FM_MP[k]}・使ってもなくならない）`}
 Object.assign(ITEMS,{
   mpw:{n:'まほうの水',p:70,d:'MPを10回復'},
@@ -4996,7 +4999,7 @@ const _usM=useSkill;useSkill=async function(p,id,tgt){
   return r;
 };
 // 悪さ：回数のかわりにMP
-const EV_MP={rumor:12,pit:5,graffiti:5,smash:7,bribe:4,bridge:7,suri:6,poison:6,fake:7,shoprob:8,sic:9,town:10,forge:10,king:14,nisesatsu:8,kyaku:8};
+const EV_MP={rumor:12,pit:5,graffiti:5,smash:7,bribe:4,bridge:7,suri:8,poison:6,fake:7,shoprob:8,sic:9,town:10,forge:10,king:14,nisesatsu:8,kyaku:8};
 const evMP=(p,k)=>pactOn(p)?0:Math.ceil((EV_MP[k]||6)*(hs(p,'yamikone')?.7:1));
 function evOK(p,k){return pactOn(p)||mpOf(p)>=evMP(p,k)}
 SKILLS.yamikone.d='闇市の買い物25%引き・悪さに使うMPが3割へる';
@@ -5034,12 +5037,12 @@ mpAtkOpts=function(att){
   const L=(att.ref&&att.ref.ams)||[],cheap=3,wz=((att.ref&&att.ref.wz)||[]).filter(k=>k!==att.cls&&CLASSES[k]),ef=encFree(att);
   return [{t:'攻撃',v:'atk',s:'安定。防御で軽減される'},{t:'強攻撃',v:'str',s:'防御を砕く。カウンターに弱い'},
     {html:`魔法 ▶`,v:'mag',s:mpOK(att,cheap)?`覚えた魔法から選ぶ（${L.length+1}種類）`:'MPが足りない',dis:!mpOK(att,cheap)},
-    {html:`必殺技 ▶`,v:'skm',s:mpOK(att,ef?0:6)?`覚えた必殺技から選ぶ（${wz.length+1}種類）`:'MPが足りない',dis:!mpOK(att,ef?0:6),cls:'skB'}];
+    {html:`必殺技 ▶`,v:'skm',s:mpOK(att,ef?0:Math.min(skCost(att.cls),...wz.map(k=>skCost(k,1))))?`覚えた必殺技から選ぶ（${wz.length+1}種類）`:'MPが足りない',dis:!mpOK(att,ef?0:Math.min(skCost(att.cls),...wz.map(k=>skCost(k,1)))),cls:'skB'}];
 };
 function magList(att){const ms=[['',null]].concat(((att.ref&&att.ref.ams)||[]).map(k=>[k,AMAG[k]]));
   return ms.map(([k,M])=>{const c=k?AM_MP[k]||5:3;return {html:`${esc(M?M.n:'ふつうの魔法')} <b class="mpC">MP${c}</b>`,v:k||'_',s:mpOK(att,c)?(M?M.d:'魔力で攻撃（威力1.1倍）'):'MPが足りない',dis:!mpOK(att,c)}})}
 function skList(att){const ef=encFree(att),ks=[att.cls].concat(((att.ref&&att.ref.wz)||[]).filter(k=>k!==att.cls&&CLASSES[k]));
-  return ks.map((k,i)=>{const c=ef?0:(i?8:6);return {html:`${esc(CLASSES[k].sk)} <b class="mpC">MP${c}</b>`,v:i?'w:'+k:'sk',s:mpOK(att,c)?(i?'覚えた技：':'')+CLASSES[k].sd:'MPが足りない',dis:!mpOK(att,c),cls:'skB'}})}
+  return ks.map((k,i)=>{const c=ef?0:skCost(k,i>0);return {html:`${esc(CLASSES[k].sk)} <b class="mpC">MP${c}</b>`,v:i?'w:'+k:'sk',s:mpOK(att,c)?(i?'覚えた技：':'')+CLASSES[k].sd:'MPが足りない',dis:!mpOK(att,c),cls:'skB'}})}
 async function mpChooseAtk(att,opts,box){
   while(true){att.am=null;const v=await choose(opts,box);
     if(v==='mag'){const k=await choose(magList(att).concat([{t:'もどる',v:'back'}]),box);if(k==='back')continue;att.am=k==='_'?null:k;return 'mag'}
@@ -5082,11 +5085,11 @@ const _mcaM=mpCpuAtk;mpCpuAtk=function(a){
   ['poison',1,5,{n:'ドクドク毒きのこ胞子',p:280,m:1.2,c:'#a855f7',d:'威力1.2倍・相手をショボショボ（攻撃・魔力3割ダウン）',fx:'poison',o:'モワ~ン'}],
   ['bolt',2,6,{c:'#FFE082',fx:'bolt',o:'バリバリッ!'}],
   ['mana',2,4,{n:'ペロリ魔力どろぼう',p:450,m:1.2,c:'#6366f1',d:'威力1.2倍・相手のMPを6うばう',fx:'mana',o:'スゥーッ'}],
-  ['quake',2,8,{n:'ゴゴゴ大地割れ',p:700,m:1.8,c:'#a16207',d:'威力1.8倍・魔法防御されても7割通る',pr:.7,fx:'quake',o:'ゴゴゴゴ!!'}],
+  ['quake',2,9,{n:'ゴゴゴ大地割れ',p:700,m:1.8,c:'#a16207',d:'威力1.8倍・魔法防御されても7割通る',pr:.7,fx:'quake',o:'ゴゴゴゴ!!'}],
   ['star',3,8,{c:'#c084fc',fx:'star',o:'キラキラドーン!'}],
-  ['holyL',3,9,{n:'ピカピカ天使の光',p:1200,m:2,c:'#fde047',d:'威力2倍・自分のHPを15%回復',fx:'holy',o:'ピカーッ!'}],
-  ['drag',3,10,{c:'#f97316',fx:'drag',o:'ゴウゴウ!!'}],
-  ['galaxy',9,12,{c:'#e879f9',fx:'galaxy',o:'ギャラギャラ!!'}]];
+  ['holyL',3,10,{n:'ピカピカ天使の光',p:1200,m:2,c:'#fde047',d:'威力2倍・自分のHPを15%回復',fx:'holy',o:'ピカーッ!'}],
+  ['drag',3,12,{c:'#f97316',fx:'drag',o:'ゴウゴウ!!'}],
+  ['galaxy',9,18,{c:'#e879f9',fx:'galaxy',o:'ギャラギャラ!!'}]];
  for(const [k,t,mp,o] of A){AMAG[k]=Object.assign({},A0[k]||{},o,{t});AM_MP[k]=mp}
  const D=[
   ['cotton',0,2,{fx:'#fbcfe8'}],
@@ -5190,7 +5193,7 @@ const FSP={
   barrier:{n:'まもりの結界',t:2,mp:6,p:480,c:'#7dd3fc',d:'3日間、ライバルの魔法・技で狙われない（自分の町の番人も）',k:'self',go:async p=>{p.barr=S.day+3;sfx('mshield');const n=NODES[p.node];floatText(n.x,n.y-6,'結界！','#7dd3fc');await note(p,'まもりの結界','キラキラの結界につつまれた！ 3日間ライバルの魔法・技で狙われない。')}},
   bell:{legacy:1,t:2},swap:{legacy:1,t:2},
   quake:{n:'ゴゴゴ大地震',t:3,mp:10,p:900,c:'#a16207',d:'5マス以内のライバル全員のHP-15%、3マス以内の町の魔物・番人のHP-2割',k:'self',go:async p=>{shake();sfx('boom');const os=fTargets(p,5,'r'),gs=fTargets(p,3,'g');for(const x of os){const o=x.o,h=Math.min(o.hp-1,Math.round(o.maxHp*.15));o.hp-=h;const n=NODES[o.node];floatText(n.x,n.y-6,`-${h}`,'#a16207')}for(const x of gs){const k='t'+x.t.node;S.wnd=S.wnd||{};S.wnd[k]={f:Math.max(.02,woundF(k)-.2),d:S.day};dust(NODES[x.t.node].x,NODES[x.t.node].y)}renderNodes();render();await note(p,'ゴゴゴ大地震',`大地がゆれた！ ライバル${os.length}人と、町${gs.length}つの番人にダメージ！`)}},
-  goldF:{n:'ジャラジャラ黄金の雨',t:3,mp:12,p:1100,c:'#f59e0b',d:`空から金貨がふってくる（150G＋日数×8G）`,k:'self',go:async p=>{const g=150+S.day*8;p.gold+=g;coinBurst(p.node);sfx('coin');const n=NODES[p.node];floatText(n.x,n.y-6,`+${g}G`,'#F59E0B');render();await note(p,'ジャラジャラ黄金の雨',`ジャラジャラ～！ ${g}Gふってきた！`)}},
+  goldF:{n:'ジャラジャラ黄金の雨',t:3,mp:14,p:1100,c:'#f59e0b',d:`空から金貨がふってくる（150G＋日数×8G）`,k:'self',go:async p=>{const g=150+S.day*8;p.gold+=g;coinBurst(p.node);sfx('coin');const n=NODES[p.node];floatText(n.x,n.y-6,`+${g}G`,'#F59E0B');render();await note(p,'ジャラジャラ黄金の雨',`ジャラジャラ～！ ${g}Gふってきた！`)}},
   meteor:{legacy:1,t:3}
 };
 for(const k in FSP){const F=FSP[k];if(F.legacy){const I=ITEMS[k];Object.assign(F,{n:I.n,mp:FM_MP[k]||6,p:I.p,c:{sock:'#84cc16',tag:'#facc15',glue:'#a3e635',curse:'#7c3aed',bliz:'#7dd3fc',tor:'#22d3ee',bell:'#f59e0b',swap:'#f472b6',meteor:'#f97316'}[k],d:I.d.replace(/（MP\d+・使ってもなくならない）/,''),k:'r'})}}
@@ -5295,7 +5298,7 @@ function magDetail(p){magFix(p);
   const wz=[p.cls,...(p.wz||[]).filter(k=>k!==p.cls&&CLASSES[k])];
   return g('⚔ 攻撃魔法（戦闘の「魔法 ▶」）',p.ams.map(k=>chip(AMAG[k].n,'攻撃魔法',AM_MP[k]||5,AMAG[k].d,AMAG[k].c)))
    +g('🛡 防御魔法（戦闘の「防御魔法 ▶」）',p.dms.map(k=>chip(DMAG[k].n,'防御魔法',DM_MP[k]||3,DMAG[k].d,DMAG[k].fx||'#7dd3fc')))
-   +g('💥 必殺技（戦闘の「必殺技 ▶」）',wz.map((k,i)=>chip(CLASSES[k].sk,i?'覚えた必殺技':'必殺技',i?8:6,CLASSES[k].sd,'#f59e0b')))
+   +g('💥 必殺技（戦闘の「必殺技 ▶」）',wz.map((k,i)=>chip(CLASSES[k].sk,i?'覚えた必殺技':'必殺技',skCost(k,i>0),CLASSES[k].sd,'#f59e0b')))
    +g('🔮 フィールド魔法（「魔法・技」）',p.fms.filter(k=>FSP[k]).map(k=>chip(FSP[k].n,'フィールド魔法',FSP[k].mp,FSP[k].d,FSP[k].c)))
    +g('⚡ 職業の技（「魔法・技」・職業Lv2から）',fTechs(p).map(k=>chip(FTECH[k].n,'職業の技',FTECH[k].mp,FTECH[k].d,FTECH[k].c)).concat(p.sk.filter(id=>SKILLS[id].act).map(id=>chip(SKILLS[id].n,'スキル',SK_MP[id]||0,SKILLS[id].d,'#c084fc'))));
 }
