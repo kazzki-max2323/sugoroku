@@ -727,7 +727,7 @@ svg .chr *,svg .mon *{vector-effect:none}
   <section id="ps" aria-label="プレイヤー"></section>
   <section id="mapW">
     <div id="hudL"><div class="badge" id="dayB">準備中</div><div class="badge" id="wxB" style="display:none"></div><button class="badge" id="qB" style="display:none"></button></div>
-    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="hbB">賞金首</button><button id="twB">町</button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
+    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="fsB" aria-label="全画面" title="全画面（もう一度押すと戻る）">⛶</button><button id="hbB">賞金首</button><button id="twB">町</button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
     <div id="stage"><div id="plane">
     <canvas id="bgC"></canvas>
     <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
@@ -6340,6 +6340,11 @@ GRUDGE_L.push('{n}…あの時の借りを返す！','{n}、今日こそ決着�
   if(S&&!p.human&&!p.ko&&R()<.18){const rk=[...S.players].sort((a,b)=>assets(b)-assets(a));const k=rk[0]===p&&R()<.5?'rich':rk[rk.length-1]===p&&R()<.5?'poor':S.wx==='snow'&&R()<.5?'winter':'idle';sayK(p,k,1)}
   return _tkZ(p)};
  globalThis.__LN={LN,BL,PBL,TAUNT};}
+// ===== 全画面ボタン =====
+{const b=$('fsB');const up=()=>{const on=!!document.fullscreenElement;b.textContent=on?'🗗':'⛶';b.title=on?'全画面をやめる':'全画面（もう一度押すと戻る）';b.classList.toggle('on',on)};
+ b.onclick=async()=>{sfx('click');try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){toast('このブラウザでは全画面にできないみたい（F11キーでもできるよ）')}};
+ document.addEventListener('fullscreenchange',()=>{up();setTimeout(()=>{try{window.dispatchEvent(new Event('resize'))}catch(e){}},150)});up();
+ if(!document.fullscreenEnabled)b.style.display='none';}
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
