@@ -5707,6 +5707,89 @@ const _deM=doEvil;doEvil=async function(p,v){if(v==='mheist')return maouHeist(p)
 const _eoM=evilOpts;evilOpts=function(p){const o=_eoM(p),n=NODES[p.node];if((n.t==='mfort'||n.t==='mcastle')&&canMH(p))o.push({t:`${n.t==='mcastle'?'大魔王の城':mfortName(n)}にしのびこむ`,v:'mheist',s:`成功率${Math.round(mhCh(p,n,1)*100)}%・奥ほどお宝（全${n.t==='mcastle'?5:3}階）。懸賞金はつかない`});return o};
 const _landM2=land;land=async function(p){const n=NODES[p.node];const r=await _landM2(p);if(S&&!S.over&&!p.ko&&p.node===n.id&&(n.t==='mfort'||n.t==='mcastle'))await maouSpace(p,n);return r};
 
+// ===== 伝説の魔物（さすらい魔物）を12種類に：それぞれ絵・すみか・特徴・ごほうびがちがう（Kkk 2026-12-21） =====
+const WILD=[
+ {k:'dodonga',n:'さすらいの巨獣ドドンガ',t:6,c:'#78716c',reg:['plain','forest','island','desert'],tr:'tough',hp:2.4,at:1.1,df:1.2,gm:1.5,d:'体がかたくて受けるダメージ-25%。ほうびのお金1.5倍',bg:'#365314',
+  deco:`<path d="M20 30q-8-6-6-16 4 6 10 8M44 30q8-6 6-16-4 6-10 8" fill="#f5f5f4"/>`},
+ {k:'mukade',n:'暴れ大ムカデ',t:4,c:'#b45309',reg:['forest','desert','volcano'],tr:'double',hp:1.6,at:1.2,gm:1,it:1,d:'30%でもう1回かみつく。たおすとアイテム',bg:'#713f12',
+  deco:`<path d="M14 50l-6 4M16 44l-7 2M50 50l6 4M48 44l7 2M18 56l-4 5M46 56l4 5" stroke-width="2.2"/>`},
+ {k:'nue',n:'嵐のヌエ',t:9,c:'#4338ca',reg:['snow','ice','sky','plain'],tr:'evade',hp:1.6,at:1.15,gm:1.2,roam:1,d:'すばやく20%で攻撃をかわす。毎日うろうろ移動する',bg:'#1e1b4b',
+  deco:`<path d="M6 12l5 7-3 1 5 8M58 8l-4 7 3 1-4 8" fill="none" stroke="#fde047" stroke-width="2.4"/>`},
+ {k:'troll',n:'ほえる岩トロル',t:3,c:'#6b7280',reg:['snow','volcano','dragon'],tr:'rage',hp:2,at:1.2,df:1.3,gm:1.2,d:'HPが半分を切るとブチギレて攻撃1.5倍',bg:'#44403c',
+  deco:`<path d="M16 22q4-4 8 0M40 22q4-4 8 0" stroke="#4d7c0f" stroke-width="3" fill="none"/><circle cx="12" cy="46" r="3" fill="#a8a29e"/><circle cx="54" cy="44" r="2.4" fill="#a8a29e"/>`},
+ {k:'vamp',n:'吸血伯爵ヴァンプル',t:2,c:'#7f1d1d',reg:['abyss','maou','forest'],tr:'drain',hp:1.7,at:1.15,mg:1.2,gm:1.3,st:2,d:'与えたダメージの25%を吸い取る。たおすとエンチャントの石',bg:'#2e1065',
+  deco:`<path d="M24 14h16l-2-9h-12z" fill="#111827"/><path d="M22 14h20" stroke-width="2.4"/><path d="M27 11h10" stroke="#dc2626" stroke-width="1.6"/>`},
+ {k:'golem',n:'黄金ゴーレム・ピカドン',t:3,c:'#eab308',reg:['desert','candy','plain','sky'],tr:'mres',hp:2.2,at:1.05,df:1.4,gm:3,d:'魔法のダメージ半分。体じゅう金ピカでほうびのお金3倍！',bg:'#78350f',
+  deco:`<g fill="#fff"><path d="M10 16l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z"/><path d="M54 24l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z"/><path d="M50 52l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></g>`},
+ {k:'kame',n:'千年ガメ・ノッシノッシ',t:0,c:'#15803d',reg:['island','ice','dragon'],tr:'tough',hp:3,at:.9,df:1.5,gm:1.2,life:9,stat:'df',d:'超タフでのんびり（9日いる）。たおすと防御力+3',bg:'#0c4a6e',
+  deco:`<path d="M10 52q2-10 10-12M54 52q-2-10-10-12" stroke="#166534" stroke-width="3" fill="none"/><path d="M22 54l5-4h10l5 4-5 4H27z" fill="#86efac" stroke-width="1.4"/><path d="M8 56q-4 0-4-4M56 56q4 0 4-4" stroke-width="2" fill="none"/>`},
+ {k:'phoenix',n:'炎の大鳥フェニクス',t:2,c:'#f97316',reg:['volcano','dragon','sky'],tr:'crit',rev:1,hp:1.5,at:1.25,mg:1.2,gm:1.4,d:'20%で会心の一撃。1回だけHP40%でよみがえる',bg:'#7c2d12',
+  deco:`<path d="M6 30q-4-12 6-18-2 8 4 10M58 30q4-12-6-18 2 8-4 10M32 6q-4 4 0 8 4-4 0-8z" fill="#fde047" stroke="#c2410c" stroke-width="1.4"/>`},
+ {k:'snowq',n:'氷の女王スノーラ',t:7,c:'#38bdf8',reg:['snow','ice'],tr:'mres',hp:1.6,at:1,mg:1.6,gm:1.3,st:2,d:'魔法のダメージ半分・強い魔法を使う。たおすとエンチャントの石',bg:'#0e7490',
+  deco:`<g stroke="#fff" stroke-width="1.6"><path d="M8 14v10M3 19h10M4.5 15.5l7 7M11.5 15.5l-7 7"/><path d="M56 40v8M52 44h8"/></g>`},
+ {k:'pixie',n:'いたずら妖精王ピクシス',t:1,c:'#ec4899',reg:['candy','forest','island'],tr:'evade',hp:1.3,at:1,mg:1.3,gm:1,roam:1,items:3,d:'ひらひら20%かわす・毎日移動。たおすとアイテム3つ！',bg:'#831843',
+  deco:`<path d="M14 36q-12-10-8-20 8 4 10 14M50 36q12-10 8-20-8 4-10 14" fill="#fbcfe8" opacity=".9" stroke-width="1.4"/><path d="M24 8l3 5 5-6 5 6 3-5v6H24z" fill="#facc15" stroke-width="1.4"/>`},
+ {k:'umibo',n:'海坊主ザブーン',t:0,c:'#1e3a8a',reg:['island','dragon','ice'],tr:'rage',hp:2.2,at:1.2,gm:1.6,d:'HPが半分を切ると大波で攻撃1.5倍。お宝ざっくざく',bg:'#0c4a6e',
+  deco:`<path d="M2 58q6-6 12 0t12 0 12 0 12 0 12 0" fill="none" stroke="#7dd3fc" stroke-width="3"/>`},
+ {k:'baku',n:'夢喰いバク・ネムネム',t:6,c:'#a78bfa',reg:['plain','forest','candy','abyss','maou','snow'],tr:'mpdrain',hp:1.6,at:1.05,mg:1.2,gm:1.2,mpx:1,d:'攻撃のたびMPを3食べる。たおすと魔力のしずく',bg:'#3b0764',
+  deco:`<text x="44" y="16" font-size="10" font-weight="900" fill="#fff" stroke-width="1">Z</text><text x="52" y="8" font-size="7" font-weight="900" fill="#fff" stroke-width=".8">z</text>`}
+];
+const WK=k=>WILD.find(w=>w.k===k)||WILD.find(w=>S&&S.wild&&w.n===S.wild.nm)||WILD[0];
+const curW=()=>S&&S.wild?WK(S.wild.k):null;
+const _monArtW=monArt;monArt=(t,col,big)=>{if(typeof t==='number'&&t>=100&&WILD[t-100]){const W=WILD[t-100];return _monArtW(W.t,W.c,big).replace(/<\/g>\s*$/,'')+`<g class="wdeco" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">${W.deco}</g><circle cx="32" cy="34" r="30" fill="none" stroke="#facc15" stroke-width="1.4" stroke-dasharray="3 4" opacity=".7"/></g>`}return _monArtW(t,col,big)};
+wildMon=function(){const W=curW(),m=monster(S.wild.lv);m.name=S.wild.nm;m.tier=100+WILD.indexOf(W);m.col=W.c;m.wtr=W.tr;m.wk=W.k;
+  m.maxHp=m.hp=Math.round(m.hp*(W.hp||1.7));m.at=Math.round(m.at*(W.at||1.15));m.df=Math.round(m.df*(W.df||1));m.mg=Math.round(m.mg*(W.mg||1));m.gold=Math.round(m.gold*2.5);m.exp=Math.round(m.exp*2);m.rev=W.rev?1:0;return wHp(m,'W'+S.wild.node)};
+function wildScene(W){W=W||curW()||WILD[0];return `<svg viewBox="0 0 120 70"><defs><radialGradient id="wsg${W.k}" cx="50%" cy="60%" r="70%"><stop offset="0" stop-color="${shade(W.bg,.35)}"/><stop offset="1" stop-color="${W.bg}"/></radialGradient></defs><rect width="120" height="70" rx="10" fill="url(#wsg${W.k})"/><circle cx="100" cy="14" r="8" fill="#fef3c7" opacity=".85"/><path d="M0 62q30-10 60-2t60-4v14H0z" fill="#0004"/>${[12,22,88,104].map((x,i)=>`<path d="M${x} 62l6-${12+i*3} 6 ${12+i*3}z" fill="#0003"/>`).join('')}<g transform="translate(28 4) scale(1)">${monArt(100+WILD.indexOf(W),W.c)}</g></svg>`}
+try{Object.defineProperty(EV_ART,'wild',{get:()=>wildScene(),configurable:true})}catch(e){}
+// 出現：魔物ごとにすみかがちがう
+{const ev=EVENTS2.find(e=>e.k==='wild');if(ev)ev.go=async()=>{
+  if(S.wild&&S.wild.until>=S.day)return null;
+  const W=pick(WILD);let cand=NODES.filter(n=>n.t==='path'&&W.reg.includes(n.reg)&&!S.players.some(p=>p.node===n.id));
+  if(!cand.length)cand=NODES.filter(n=>n.t==='path'&&n.reg!=='cave'&&n.reg!=='plain'&&!S.players.some(p=>p.node===n.id));
+  const n=pick(cand);const lv=Math.round(S.players.reduce((s,p)=>s+p.lv,0)/S.players.length)+6+(n.reg==='maou'||n.reg==='abyss'?4:0);
+  S.wild={node:n.id,lv,until:S.day+(W.life||6),nm:W.n,k:W.k};renderNodes();
+  return ['伝説の魔物があらわれた！',`「<b>${W.n}</b>」（Lv${lv}）が${REG[n.reg].n}をうろついている！<br><small>とくちょう：${W.d}</small><br>マップの${spaceName(n)}にいる。たおせば大金とお宝！（${W.life||6}日で去る）`]}}
+// うろうろ移動する魔物
+const _dsW=dayStart;dayStart=async function(){await _dsW();if(!S||S.over||!S.wild||S.wild.until<S.day)return;const W=curW();if(!W||!W.roam)return;
+  const c=nearIds(S.wild.node,3).filter(id=>id!==S.wild.node&&NODES[id].t==='path'&&NODES[id].reg!=='cave'&&!S.players.some(p=>p.node===id));if(!c.length)return;
+  const to=pick(c);if(S.wnd&&S.wnd['W'+S.wild.node]){S.wnd['W'+to]=S.wnd['W'+S.wild.node];delete S.wnd['W'+S.wild.node]}S.wild.node=to;renderNodes();log(`${W.n}がうろうろ移動した（${spaceName(NODES[to])}）`)};
+// バトルの特徴
+const _rvW=resolve;resolve=function(aC,dC,a,d){const r=_rvW(aC,dC,a,d);if(!r)return r;
+  if(r.to==='def'&&r.dmg>0){
+    if(a&&a.wtr==='double'&&R()<.3){const x=Math.max(1,Math.round(r.dmg*.6));r.dmg+=x;r.text+=` もう一度かみついた！+${x}`}
+    if(a&&a.wtr==='crit'&&!r.crit&&R()<.2){r.dmg=Math.round(r.dmg*1.6);r.crit=true;r.text='会心の一撃！ '+r.text}
+    if(a&&a.wtr==='rage'&&a.hp<a.maxHp/2){r.dmg=Math.round(r.dmg*1.5);r.text+=' ブチギレ！'}
+    if(a&&a.wtr==='drain'){const h=Math.round(r.dmg*.25);if(h>0){r.heal=(r.heal||0)+h;r.text+=` 血を吸ってHP${h}回復！`}}
+    if(a&&a.wtr==='mpdrain'&&d&&d.ref&&d.ref.mp>0){d.ref.mp=Math.max(0,d.ref.mp-3);r.text+=' 夢を食べられてMP-3！'}
+    if(d&&d.wtr==='tough')r.dmg=Math.max(1,Math.round(r.dmg*.75));
+    if(d&&d.wtr==='mres'&&(aC==='mag'||(aC==='sk'&&SK_MAG[a.cls]))){r.dmg=Math.max(1,Math.round(r.dmg*.5));r.text+=' （魔法があまり効かない！）'}
+    if(d&&d.wtr==='evade'&&aC!=='sk'&&aC!=='mag'&&R()<.2){r.dmg=0;r.heal=0;r.dodge=true;r.text='ひらりとかわされた！'}
+    if(d&&d.rev&&d.hp-r.dmg<=0){d.rev=0;r.dmg=Math.max(0,d.hp-1);r.heal=0;d._revNow=1;r.text+=' …炎の中からよみがえった！'}
+  }
+  return r};
+const _phW=playHit;playHit=async function(r,aC,dC,att,def,side){const x=await _phW(r,aC,dC,att,def,side);if(def&&def._revNow){def._revNow=0;def.hp=Math.max(def.hp,Math.round(def.maxHp*.4));try{flash('#fb923c');sfx('fanfare')}catch(e){}}return x};
+// たおしたときのごほうび（魔物ごと）
+const _landW=land;land=async function(p){
+  if(!(S&&S.wild&&S.wild.until>=S.day&&p.node===S.wild.node&&!p.ko))return _landW(p);
+  const W=curW(),m=wildMon();let go=1;
+  if(p.human)go=await ask('伝説の魔物！',`<div class="evArt">${wildScene(W)}</div><p>「<b>${esc(m.name)}</b>」Lv${m.lv}（HP${m.hp}/${m.maxHp}）がいる！<br><small>とくちょう：${esc(W.d)}</small></p>`,[{t:'たたかう！',v:1,main:true},{t:'こっそり通りすぎる',v:0}]);
+  else go=pPower(p)>power(m)*.9&&p.hp>p.maxHp*.6;
+  if(!go)return;
+  say(p,pick(['伝説の魔物、覚悟！','いざ勝負！','ひとりじめだ！']));
+  const r=await fightMonster(p,m,{title:`伝説の魔物 ${m.name} があらわれた！`,canFlee:true});
+  if(r!=='win'||!S.wild)return;
+  const g=Math.round((600+S.day*25)*(W.gm||1));p.gold+=g;S.wild=null;renderNodes();render();confetti(p.node);
+  const extra=[];
+  if(W.it||W.items){for(let i=0;i<(W.items||1);i++)if(p.items.length<6){const k=pick(Object.keys(DROP_IT).filter(k=>ITEMS[k]));p.items.push(k);extra.push(ITEMS[k].n)}}
+  if(W.stat){p[W.stat]+=3;extra.push(`${STN[W.stat]}+3`)}
+  if(W.mpx&&p.items.length<6&&ITEMS.mpx){p.items.push('mpx');extra.push(ITEMS.mpx.n)}
+  log(`${p.name}が伝説の魔物${W.n}をたおした！ ほうび${g}G`);
+  await note(p,'伝説の魔物をたおした！',`王様からほうび<b>${g}G</b>！${extra.length?`<br>さらに：${extra.map(esc).join('・')}`:''}`);
+  if(W.st)await gainStone(p,W.st,`${W.n}の体から`);
+  try{await dropLoot(p,m)}catch(e){}
+};
+
+globalThis.__W={WILD,wildMon:()=>wildMon(),wildScene,land:(...a)=>land(...a),resolve:(...a)=>resolve(...a)};
 globalThis.__M={maouSpace:(...a)=>maouSpace(...a),maouHeist:(...a)=>maouHeist(...a),maouMon,mfortMon,mhCh};
 globalThis.__F={forgeMenu:(...a)=>forgeMenu(...a),showDetail:(...a)=>showDetail(...a),fieldMenu:(...a)=>fieldMenu(...a),fxS,eqX,eqUp,forgeUp:(...a)=>forgeUp(...a),forgeEnchant:(...a)=>forgeEnchant(...a),cpuForge:(...a)=>cpuForge(...a),gainStone:(...a)=>gainStone(...a),gainCursed:(...a)=>gainCursed(...a),doEvil:(...a)=>doEvil(...a),evilOpts:(...a)=>evilOpts(...a),dayStart:(...a)=>dayStart(...a),resolve:(...a)=>resolve(...a),fighter:(...a)=>fighter(...a),AT,DF,MG,SPD,LK:(...a)=>LK(...a),townBuild:(...a)=>townBuild(...a),land:(...a)=>land(...a),treeNodes:(...a)=>treeNodes(...a),treeHtml:(...a)=>treeHtml(...a),TREE,TREE_X,SKILLS,ENCH,EQUIP,shopGoods:(...a)=>shopGoods(...a),gearMenu:(...a)=>gearMenu(...a),equipNew:(...a)=>equipNew(...a),bagName,guardLv,darkShop:(...a)=>darkShop(...a),sellGoods:(...a)=>sellGoods(...a)};
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
