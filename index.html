@@ -1524,9 +1524,9 @@ function syncTok(){if(!S)return;for(const p of S.players){const k=p.cls+dkF(p);i
 function renderTop(){
   if(!S){$('dayB').textContent='準備中';return}
   const d=Math.min(S.day,S.max),w=Math.ceil(d/7);
-  $('dayB').innerHTML=`第${w}週<b>${d}日目</b>`;
+  const wd=(d-1)%7+1;$('dayB').innerHTML=`第${w}週<b>${wd}日目</b>`;$('dayB').title=`通算${d}日目`;
   const cur=S.players[S.turn],n=NODES[cur.node];
-  $('info').innerHTML=`<b>${d}日目${S.goal?`　目標 ${S.goal}G`:` / 全${S.max}日`}</b>　週末まであと${7-((d-1)%7)-1}日<br>${esc(cur.name)}がいる場所：<b>${esc(spaceName(n))}</b>`+(n.t==='town'?`（価値${S.towns[n.town].val}G${S.towns[n.town].owner!==null?'・'+esc(PB(S.towns[n.town].owner).name)+'の町':'・未占領'}）`:'');
+  $('info').innerHTML=`<b>第${w}週 ${wd}日目（通算${d}日）${S.goal?`　目標 ${S.goal}G`:` / 全${S.max}日`}</b>　週末まであと${7-((d-1)%7)-1}日<br>${esc(cur.name)}がいる場所：<b>${esc(spaceName(n))}</b>`+(n.t==='town'?`（価値${S.towns[n.town].val}G${S.towns[n.town].owner!==null?'・'+esc(PB(S.towns[n.town].owner).name)+'の町':'・未占領'}）`:'');
 }
 function renderPlayers(){
   if(!S)return;
