@@ -6722,6 +6722,7 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
  const RU=()=>{S.ruins=S.ruins||{};return S.ruins};
  const ruinOf=n=>n.t==='town'?S.towns[n.town].ruin||null:RU()[n.id]||null;
  const NEED={town:3,shop:3,castle:5};
+ const ABANDON=10; // こわれた町を持ち主がこの日数直さないと、だれの物でもなくなる（Kkk）
  const placeName=n=>n.t==='town'?S.towns[n.town].n:n.t==='castle'?'王様の城':tName(n);
  function canWreck(p,n){if(!n||!['town','shop','castle'].includes(n.t))return false;if(ruinOf(n))return false;if(n.t==='town'&&S.towns[n.town].owner===p.id)return false;return true}
  const bImgOf=n=>{const U=window.MAPUI;if(!U)return '';const R2=window.RUINIMG;
@@ -6782,7 +6783,7 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
   const body=`<div class="wRes">${ruinImg(n)?`<img src="${ruinImg(n)}" alt="">`:ruinSvg()}</div><p>${esc(msg)}</p><p>${beast?'暴れたごほうび':'ぶんどり'}：<b>${loot}G</b>${got.length?`<br>✨ ${got.map(esc).join('<br>✨ ')}`:''}${beast?`<br><small>暴れポイント +${sc}（いま${p.bst.score}）。冬の終わりに、暴れた分だけごほうびがもらえる！</small>`:`<br><small>懸賞金 ${bounty(p)}G</small>`}</p>`;
   if(p.human){mCls='wrkT';await ask('こわした！',body,[{t:beast?'ガオーーッ！':'ククク…',v:1,main:true}])}
   else if(humanSees()){toast(`${p.name}が${placeName(n)}をこわした！`);await wait(900)}
-  if(ow&&ow.human&&ow!==p)await ask('町がこわされた！',`<div class="wRes">${ruinImg(n)?`<img src="${ruinImg(n)}" alt="">`:ruinSvg()}</div><p>${esc(p.name)}に<b>${esc(S.towns[n.town].n)}</b>をこわされた！<br>町に止まるとお金で復興できるよ（${rebuildCost(n)}G）。</p>`,[{t:'ゆるさーん！',v:1}]);
+  if(ow&&ow.human&&ow!==p)await ask('町がこわされた！',`<div class="wRes">${ruinImg(n)?`<img src="${ruinImg(n)}" alt="">`:ruinSvg()}</div><p>${esc(p.name)}に<b>${esc(S.towns[n.town].n)}</b>をこわされた！<br>町に止まるとお金で復興できるよ（${rebuildCost(n)}G）。<br><b>${ABANDON}日以内に直さないと、町を手放すことになる！</b></p>`,[{t:'ゆるさーん！',v:1}]);
   if(ow&&ow!==p&&typeof grudge==='function')try{grudge(ow,p,3)}catch(e){}
   if(n.t==='castle'&&S.quest&&!S.quest.done){S.quest=null;renderQuest();renderNodes()}
  }
@@ -6797,7 +6798,7 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
  }
  async function townRepair(p,t){
   const n=NODES[t.node],c=rebuildCost(n);let go;
-  if(p.human)go=await ask(`${t.n}を復興する？`,`<div class="wRes">${ruinImg(n)?`<img src="${ruinImg(n)}" alt="">`:ruinSvg()}</div><p>自分の町ががれきの山…。<b>${c}G</b>で元どおり（価値${t.ruin.val}G・建物も復活）に直せるよ。</p>`,[{t:`${c}Gで復興する`,v:1,main:true,dis:p.gold<c},{t:'今はやめておく',v:0}]);
+  if(p.human)go=await ask(`${t.n}を復興する？`,`<div class="wRes">${ruinImg(n)?`<img src="${ruinImg(n)}" alt="">`:ruinSvg()}</div><p>自分の町ががれきの山…。<b>${c}G</b>で元どおり（価値${t.ruin.val}G・建物も復活）に直せるよ。<br><small>⚠ あと${Math.max(0,ABANDON-(S.day-t.ruin.day))}日直さないと、町を手放すことになる！</small></p>`,[{t:`${c}Gで復興する`,v:1,main:true,dis:p.gold<c},{t:'今はやめておく',v:0}]);
   else go=p.gold>=c+150;
   if(!go)return;p.gold-=c;await rebuild(p,n,`${p.name}が${c}G`);
   if(p.human)await ask('復興した！',`<p>トンテンカン！ ${esc(t.n)}が元どおりになった！</p>`,[{t:'よかった！',v:1}]);else{toast(`${p.name}が${t.n}を${c}Gで復興した`);await wait(700)}
@@ -6835,7 +6836,10 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
  async function autoRebuild(){
   const L=[];
   for(const n of NODES){const r=ruinOf(n);if(!r)continue;const age=S.day-r.day;
-   if(n.t==='town'){const t=S.towns[n.town];if(t.owner===null&&age>=10){await rebuild(null,n,'王国の大工');L.push(t.n)}continue}
+   if(n.t==='town'){const t=S.towns[n.town];
+    if(t.owner!==null&&age>=ABANDON){const o=PB(t.owner);t.owner=null;r.day=S.day;r.lost=o.id;renderNodes();render();log(`${o.name}は${t.n}を${ABANDON}日直さなかったので、町を手放した（だれの物でもなくなった）`);
+     if(humanSees()){if(o.human)await ask('町を手放した…',`<div class="wRes">${ruinImg(n)?`<img src="${ruinImg(n)}" alt="">`:ruinSvg()}</div><p><b>${esc(t.n)}</b>をこわされたまま${ABANDON}日直さなかったので、だれの物でもなくなった…<br><small>番人を倒せば、だれでも手に入れられる。</small></p>`,[{t:'とほほ…',v:1}]);else toast(`${o.name}は${t.n}を手放した（こわれたまま放置）`)}continue}
+    if(t.owner===null&&age>=10){await rebuild(null,n,'王国の大工');L.push(t.n)}continue}
    if(age<(n.t==='castle'?14:10))continue;
    const c=rebuildCost(n),ps=S.players.filter(q=>!isB(q)),each=Math.round(c/Math.max(1,ps.length));
    ps.forEach(q=>q.gold=Math.max(0,q.gold-each));await rebuild(null,n,`復興税 ひとり${each}G`);L.push(`${placeName(n)}（復興税ひとり${each}G）`)}
@@ -7027,7 +7031,7 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
    const K=new Set();for(const n of NODES)if((n.t==='town'||n.t==='castle')&&ruinOf(n))K.add(Math.round((n.t==='castle'?n.x+2:n.x)*SC)+'|'+Math.round((n.y+1)*SC));
    if(K.size)for(const e of spr.querySelectorAll('.s3:not(.ruinS):not(.saboM)'))if(K.has(Math.round(parseFloat(e.style.left))+'|'+Math.round(parseFloat(e.style.top))))e.classList.add('ruinB')}};
  // 説明
- const _sdZ=spaceDesc;spaceDesc=function(p,n){let d=_sdZ(p,n);const r=ruinOf(n);if(r)d=`🔨こわれている（復興${rebuildCost(n)}G）／`+d;const sb=S.sabo&&S.sabo[n.id];if(sb)d+=`／💣爆弾${sb.c}/${sNeed(n)}`;const bz=beastOf();if(bz&&bz.node===n.id&&bz!==p)d+=`／👹魔獣${bz.name}（討伐${(S.order&&S.order.rew)||0}G）`;return d};
+ const _sdZ=spaceDesc;spaceDesc=function(p,n){let d=_sdZ(p,n);const r=ruinOf(n);if(r)d=`🔨こわれている（復興${rebuildCost(n)}G${n.t==='town'&&S.towns[n.town].owner!==null?`・あと${Math.max(0,ABANDON-(S.day-r.day))}日で持ち主が手放す`:''}）／`+d;const sb=S.sabo&&S.sabo[n.id];if(sb)d+=`／💣爆弾${sb.c}/${sNeed(n)}`;const bz=beastOf();if(bz&&bz.node===n.id&&bz!==p)d+=`／👹魔獣${bz.name}（討伐${(S.order&&S.order.rew)||0}G）`;return d};
  const _stZ=stList;stList=function(p){const L=_stZ(p);if(isB(p)){const s=sumAll();L.push(['冬の魔獣',`あと${p.dark}日。能力は全員の合計（攻${s.at} 防${s.df} 魔${s.mg} 速${s.sp}）・ルーレット5個・暴れポイント${(p.bst&&p.bst.score)||0}`,BZC])}return L};
  globalThis.__BZ={NODES,camFit:(...a)=>camFit(...a),render:()=>render(),get S(){return S},beastBegin:(...a)=>beastBegin(...a),beastEnd:(...a)=>beastEnd(...a),wreck:(...a)=>wreck(...a),rebuild:(...a)=>rebuild(...a),sumAll,ruinOf,rebuildCost,canWreck,autoRebuild,land:(...a)=>land(...a),pvp:(...a)=>pvp(...a),fighter:(...a)=>fighter(...a),evilOpts:(...a)=>evilOpts(...a),doEvil:(...a)=>doEvil(...a),takeTurn:(...a)=>takeTurn(...a),dayStart:(...a)=>dayStart(...a),endDay:(...a)=>endDay(...a),rollDice:(...a)=>rollDice(...a),AT,DF,MG};
  const st=document.createElement('style');st.textContent=`
