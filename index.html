@@ -6465,6 +6465,23 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
   const _maI=monArt;monArt=function(t,col,big){if(!CI.m[t])return _maI.apply(this,arguments);
    return `<g class="mon m${t<100?t:'w'}"><ellipse cx="32" cy="59" rx="18" ry="3.4" fill="#0003"/><g class="mb">${fit('m',t,t>=12?0:4,64)}</g></g>`};
   const st=document.createElement('style');st.textContent='.pxc.pm-ko .cbd{filter:grayscale(.8) brightness(.8);transform:rotate(-8deg)}.mon.mw .mb{transform-origin:50% 100%;animation:idle 2s ease-in-out infinite}';document.head.appendChild(st)}}
+ // マップのコマの上にいつも名前札（画面に重ねた別レイヤーに置き、札どうしが重ならないように上へずらす）
+ {const L=document.createElement('div');L.id='tagL';document.body.appendChild(L);const tg={};
+  const loop=()=>{requestAnimationFrame(loop);
+   const on=S&&S.players&&!$('bt').classList.contains('show')&&getComputedStyle($('mapW')).display!=='none';L.style.display=on?'':'none';if(!on)return;
+   const mw=$('mapW').getBoundingClientRect(),cur=S.players[S.turn],items=[];
+   for(const p of S.players){const tk=$('tk'+p.id),tb=tk&&tk.querySelector('.tb');let e=tg[p.id];
+    if(!e||!e.isConnected){e=tg[p.id]=document.createElement('div');e.className='tnm';L.appendChild(e)}
+    if(e.textContent!==p.name)e.textContent=p.name;e.style.background=p.col;e.classList.toggle('cur',p===cur);e.classList.toggle('ko',!!p.ko);
+    if(!tb){e.style.display='none';continue}const r=tb.getBoundingClientRect();
+    if(r.width<4||r.bottom<mw.top||r.top>mw.bottom+40||r.right<mw.left||r.left>mw.right){e.style.display='none';continue}
+    e.style.display='';const w=e.offsetWidth||80,h=e.offsetHeight||26;items.push({e,x:r.left+r.width/2,y:r.bottom+2,w,h,c:p===cur})}
+   items.sort((a,b)=>a.y-b.y);const put=[];
+   for(const it of items){let y=it.y;for(let k=0;k<6;k++){const hit=put.find(q=>Math.abs(q.x-it.x)<(q.w+it.w)/2+2&&y<q.y+q.h+2&&y+it.h>q.y-2);if(!hit)break;y=hit.y+hit.h+3}
+    it.y=y;put.push(it);const x=Math.max(mw.left+it.w/2+4,Math.min(mw.right-it.w/2-4,it.x)),yy=Math.min(mw.bottom-it.h-4,y);
+    it.e.style.transform=`translate(${(x-it.w/2).toFixed(1)}px,${yy.toFixed(1)}px)`}};
+  requestAnimationFrame(loop);
+  const st=document.createElement('style');st.textContent='#tagL{position:fixed;inset:0;pointer-events:none;z-index:13}#tagL .tnm{position:absolute;left:0;top:0;padding:2px 9px 3px;border-radius:11px;color:#fff;font:900 14px/1.15 "M PLUS Rounded 1c",sans-serif;border:2px solid #fff;white-space:nowrap;box-shadow:0 2px 0 #0005;text-shadow:0 1px 0 #0006}#tagL .tnm.cur{font-size:16px;outline:3px solid var(--amber);outline-offset:1px}#tagL .tnm.ko{filter:grayscale(.7);opacity:.75}';document.head.appendChild(st)}
 }
 </script>
 </body>
