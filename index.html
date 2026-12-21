@@ -727,7 +727,7 @@ svg .chr *,svg .mon *{vector-effect:none}
   <section id="ps" aria-label="プレイヤー"></section>
   <section id="mapW">
     <div id="hudL"><div class="badge" id="dayB">準備中</div><div class="badge" id="wxB" style="display:none"></div><button class="badge" id="qB" style="display:none"></button></div>
-    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="fsB" aria-label="全画面" title="全画面（もう一度押すと戻る）">⛶</button><button id="hbB">賞金首</button><button id="twB">町</button><button id="stkB">株</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
+    <div id="hudR"><button id="sndB" aria-label="効果音"></button><button id="fsB" aria-label="全画面" title="全画面（もう一度押すと戻る）">⛶</button><button id="hbB">賞金首</button><button id="twB">町</button><button id="stkB">株</button><button id="mkB">相場</button><button id="zkB">図鑑</button><button id="logB">ログ</button><button id="fastB" aria-pressed="false">早送り</button></div>
     <div id="stage"><div id="plane">
     <canvas id="bgC"></canvas>
     <svg id="board" viewBox="0 0 100 140" width="1000" height="1400" role="img" aria-label="すごろくのマップ">
@@ -937,7 +937,7 @@ const HL=new Map();let pickRes=null;
 
 function newPlayer(id,name,cls,human){
   const c=CLASSES[cls];
-  return skBoot({id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1,A:-1,R:-1,B:-1},eqx:{},stones:[],skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0,jx:{},skl:[],sk:[],slots:3,skCd:{}});
+  return skBoot({id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:3000,items:['heal'],eq:{W:-1,S:-1,M:-1,A:-1,R:-1,B:-1},eqx:{},stones:[],skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0,jx:{},skl:[],sk:[],slots:3,skCd:{}});
 }
 function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};for(const k in d)if(p[k]===undefined)p[k]=d[k];for(const k in EQUIP)if(p.eq[k]===undefined)p.eq[k]=-1;return p}
 const eqv=(p,s)=>p.eq[s]>=0&&EQUIP[s].l[p.eq[s]]?EQUIP[s].l[p.eq[s]][1]+eqUp(p,s):0;
@@ -946,7 +946,7 @@ const AT=p=>Math.round((p.at+eqv(p,'W')+fxS(p,'at'))*DK(p)*CU(p)),DF=p=>Math.rou
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const PB=id=>S.players.find(x=>x.id===id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.ams||[]).reduce((s,k)=>s+AMAG[k].p/2,0)+(p.dms||[]).reduce((s,k)=>s+DMAG[k].p/2,0)+(p.fms||[]).reduce((s,k)=>s+(typeof FSP!=='undefined'&&FSP[k]?FSP[k].p/2:0),0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
-const assets=p=>Math.round(p.gold+(p.cc||0)*10+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p)+stkWorth(p));
+const assets=p=>Math.round(p.gold+(p.cc||0)*10+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p)+stkWorth(p)+Object.values(p.gdc||{}).reduce((a,b)=>a+b,0));
 const power=c=>(c.at+c.df+c.mg*.6+(c.monster&&c.hp!==undefined?c.hp:c.maxHp)/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
@@ -2151,6 +2151,7 @@ async function land(p){
     }
     case 'event':await pick(EVENTS)(p);break;
     case 'battle':{
+      if(globalThis.__blank){await __blank(p,n);break}
       const L=n.reg==='plain'?Math.max(1,Math.min(p.lv,Math.round(1+S.day/14))+ri(-1,0)):Math.max(1,Math.round(p.lv+S.day/10+ri(-1,1)+REG[n.reg].lv));
       await fightMonster(p,monster(L));break;
     }
@@ -2859,7 +2860,7 @@ function t_ok(p,n){const t=S.towns[n.town];return t.owner!==p.id&&pPower(p)>powe
 function canUpgrade(p){return Object.entries(EQUIP).some(([s,E])=>{const nx=p.eq[s]+1;return nx<E.l.length&&p.gold>=E.l[nx][2]})}
 // 止まるマスの説明
 function spaceDesc(p,n){
-  const D={temple:'転職の神殿：お金を払って転職・スキルの入れ替え・スキルの書。毎週最初に来た人は「祝福」でタダ＆職業経験ボーナス',dshrine:'悪魔の祭壇：自分の何かを捧げて悪魔と契約（5日間変身・悪さが全部使える）、または悪魔を退治',bshop:'闇市：悪さの技と悪いアイテムを売り買い（お尋ね者でもOK）',castle:'HP全回復・転職の間',battle:`魔物とバトル（${REG[n.reg]?.n||''}）`,item:'アイテムがもらえる',gold:'お金がもらえる',event:'いいことも悪いことも',spring:'HPが半分回復',path:'たまにできごと',cbattle:'洞窟の強い魔物',ctreasure:'レアなお宝',lot:'大当たりもある',unlucky:'カミナリ貯金箱の運だめし。大当たりなら所持金が大きくふえる、ハズレなら減る（やめてもOK）',warp:'どこかへワープ',legend:'超強敵！倒すとチート級のお宝'};
+  const D={temple:'転職の神殿：お金を払って転職・スキルの入れ替え・スキルの書。毎週最初に来た人は「祝福」でタダ＆職業経験ボーナス',dshrine:'悪魔の祭壇：自分の何かを捧げて悪魔と契約（5日間変身・悪さが全部使える）、または悪魔を退治',bshop:'闇市：悪さの技と悪いアイテムを売り買い（お尋ね者でもOK）',castle:'HP全回復・転職の間',battle:`なにもないマス：魔物が出るか、何か起こるか、何もないか…（城から遠いほど魔物は強く、お宝は豪華）`,item:'アイテムがもらえる',gold:'お金がもらえる',event:'いいことも悪いことも',spring:'HPが半分回復',path:'たまにできごと',cbattle:'洞窟の強い魔物',ctreasure:'レアなお宝',lot:'大当たりもある',unlucky:'カミナリ貯金箱の運だめし。大当たりなら所持金が大きくふえる、ハズレなら減る（やめてもOK）',warp:'どこかへワープ',legend:'超強敵！倒すとチート級のお宝'};
   let d;
   if(n.t==='town'){const t=S.towns[n.town];d=t.owner===null?`未占領・番人Lv${t.lv}・価値${t.val}G`:t.owner===p.id?`自分の町（価値${t.val}G）：投資できる`:`${PB(t.owner).name}の町（価値${t.val}G）：奪うチャンス`}
   else if(n.t==='shop')d=`${TIER_N[n.tier]}${SHOP_N[n.shopK]}（★${n.tier+1}）：${n.shopK==='I'?'いろんな道具（毎日1品が目玉の3割引き・ポイントカードあり）':n.shopK==='W'?'武器・杖・基本の道具':n.shopK==='S'?'盾・鎧・指輪・基本の道具':'杖・魔法・フィールド魔法'}`;
@@ -7116,6 +7117,212 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
 .saboM{z-index:6}.saboM b{display:block;font:900 15px/1 "M PLUS Rounded 1c",sans-serif;color:#fff;background:#c2410c;border:2px solid ${INK};border-radius:10px;padding:2px 7px;animation:sbB 1s ease-in-out infinite alternate}
 @keyframes sbB{to{transform:scale(1.12)}}
 `;document.head.appendChild(st);
+}
+// ===== お金中心の冒険（Kkk 2026-12-21）：なにもないマス・遠くほど強く豊か・交易・配達・宝の地図・対決の賭け =====
+{
+ const GI=()=>window.GOODSIMG||{};
+ const imgOr=(k,emo,sz)=>GI()[k]?`<img class="gdI" src="${GI()[k]}" alt="" style="width:${sz}px;height:${sz}px">`:`<span class="gdE" style="font-size:${Math.round(sz*.8)}px">${emo}</span>`;
+ const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+ const stepsFrom=a=>{const d=NODES.map(()=>1e9);d[a]=0;const q=[a];while(q.length){const x=q.shift();for(const y of ADJ[x])if(d[y]>d[x]+1){d[y]=d[x]+1;q.push(y)}}return d};
+ const DD=n=>DIST[n.id]||0;
+ const farN=D=>D>=40?'秘境':D>=25?'辺境':D>=12?'街道':'王都の近く';
+
+ // ---------- 1) なにもないマス（元の戦闘マス） ----------
+ TYPES.battle.n='なにもない';TYPES.battle.c='#e9dcb8';if(typeof TILE_SIDE!=='undefined')TILE_SIDE.battle='#b8a57a';ICON.battle='';if(window.MAPUI&&!window.BLANK_ART)delete window.MAPUI.t.battle;
+ const monL=n=>Math.max(1,Math.round(1+DD(n)*.38+S.day/12+ri(-1,1)));
+ globalThis.__blank=async(p,n)=>{
+   const q=S.quest,hunt=q&&!q.done&&q.t==='hunt'&&q.reg===n.reg,D=DD(n);
+   const pB=hunt?.75:.5,pE=.3,r=R();
+   if(r<pB){
+     sfx('click');floatText(n.x,n.y-9,'ガサガサッ…！','#fca5a5');if(!TEST)await sleep(fast?150:450);
+     const m=monster(monL(n));m.exp=Math.round(m.exp*1.5);const bk=globalThis.__bkc=globalThis.__bkc||{};bk.f=(bk.f||0)+1;
+     const fr=await fightMonster(p,m,{title:`${pick(['草むらから','物かげから','とつぜん','背後から'])}${m.name}（Lv${m.lv}）があらわれた！`});bk[fr]=(bk[fr]||0)+1;bk['L'+(p.human?'h':'c')]=Math.max(bk['L'+(p.human?'h':'c')]||0,m.lv);return;
+   }
+   if(r<pB+pE){await fieldEv(p,n,D);return}
+   floatText(n.x,n.y-6,'……なにもない','#fff');log(`${p.name}：なにもなかった`);if(!TEST)await sleep(p.human?250:300);
+ };
+ async function fieldEv(p,n,D){
+   const w={path:3,wallet:2,caravan:1.2,courier:1,map:.4+D/80,far:D>=15?D/35:0};
+   const k=wpick(w);
+   if(k==='path'){const ev=pick(PATH_EV);await ev(p,n);return}
+   if(k==='wallet'){const g=Math.round((40+D*14+S.day*4)*(.7+R()*.6)*(1+LK(p)*.02));p.gold+=g;coinBurst(p.node);sfx('coin');floatText(n.x,n.y-6,`+${g}G`,'#F59E0B');await note(p,'落とし物',`${farN(D)}で、だれかの落とした財布を拾った！ <b>${g}G</b>`);return}
+   if(k==='caravan'){await caravan(p,n);return}
+   if(k==='courier'){await offerDlv(p,'道ばたの旅人');return}
+   if(k==='map'){if(p.items.length<6){p.items.push('tmap');await note(p,'古びた地図',`岩のすきまに古い紙が…<b>宝の地図</b>を手に入れた！ 使うと✕印がつくよ。`)}else{const g=200+D*8;p.gold+=g;await note(p,'古びた地図',`宝の地図を見つけたけど持ちきれない…古道具屋に${g}Gで売った。`)}if(!p.human)await useTmap(p);return}
+   if(k==='far'){await farLoot(p,D,'遠征のお宝');return}
+ }
+ // 遠いほどいい物
+ async function farLoot(p,D,title){
+   if(R()<.5){const sl=pick(['W','S','A','M','R']),L=EQUIP[sl].l,mx=L.filter(e=>!e[3]).length-1,i=clamp(Math.floor(D/11)+ri(-1,1),0,mx);
+     bagPut(p,{s:sl,i});const it=L[i];floatText(NODES[p.node].x,NODES[p.node].y-9,it[0],'#FFE082');sfx('coin');
+     await note(p,title,`${farN(D)}で「<b>${esc(it[0])}</b>」（${STN[EQUIP[sl].k]}+${it[1]}・${it[2]}G相当）を見つけた！ 装備袋に入れたよ。`);if(!p.human&&typeof cpuGear==='function')try{cpuGear(p)}catch(e){}return}
+   const set=TR_SET[NODES[p.node].reg]?NODES[p.node].reg:'plain';const rr=clamp(1+Math.floor(D/16)+(R()<.3?1:0),1,4);let c=trOf(set,rr),r2=rr;while(!c.length&&r2>1)c=trOf(set,--r2);if(!c.length)c=trOf('plain');
+   await showTr(p,pick(c),title,`${farN(D)}で`);
+ }
+ // 宝箱・お金マスも遠いほど豪華
+ const _ldE=land;land=async function(p){
+   const n=NODES[p.node];
+   if(S&&!S.over&&S.tmap&&S.tmap[n.id]&&!p.ko)await dig(p,n);
+   const r=await _ldE.apply(this,arguments);
+   if(!S||S.over||p.ko||NODES[p.node]!==n)return r;
+   const D=DD(n);
+   if(n.t==='gold'&&D>=8){const g=Math.round((50+S.day*4)*D/22);p.gold+=g;floatText(n.x,n.y-12,`遠征ボーナス+${g}G`,'#fde047');log(`${p.name}：遠征ボーナス${g}G`);render()}
+   if(n.t==='item'&&D>=12&&R()<Math.min(.6,D/70))await farLoot(p,D,'遠くの宝箱の底に…！');
+   if(n.t==='town')await townEcon(p,S.towns[n.town]);
+   if(n.t==='castle')await offerDlv(p,'王様');
+   if(n.t==='shop'&&n.shopK==='I'&&!p.human&&p.gold>2600&&p.items.length<6&&!p.items.includes('tmap')&&R()<.35){const c=pr(p,ITEMS.tmap.p,'I');p.gold-=c;p.items.push('tmap');log(`${p.name}は宝の地図を買った`);await useTmap(p)}
+   return r};
+
+ // ---------- 2) 交易（特産品と相場） ----------
+ const GOODS={plain:['王都の小麦','🌾',90],forest:['森のキノコ','🍄',120],island:['南国フルーツ','🍍',140],snow:['雪どけの清水','💧',160],volcano:['火山の溶岩石','🪨',220],desert:['砂漠の香辛料','🌶️',260],candy:['ふわふわ綿菓子','🍬',300],ice:['氷の結晶','❄️',340],dragon:['竜のウロコ','🐉',380],sky:['天空の羽根','🪶',460],abyss:['魔界の宝石','💎',560],maou:['大魔王のツノ','😈',700]};
+ globalThis.__GOODS=GOODS;
+ const CEN={};{const acc={};for(const n of NODES){if(!GOODS[n.reg])continue;const a=acc[n.reg]=acc[n.reg]||[0,0,0];a[0]+=n.gx;a[1]+=n.gy;a[2]++}for(const k in acc)CEN[k]=[acc[k][0]/acc[k][2],acc[k][1]/acc[k][2]]}
+ const hops=(a,b)=>CEN[a]&&CEN[b]?Math.hypot(CEN[a][0]-CEN[b][0],CEN[a][1]-CEN[b][1])/9:1;
+ const mkF=k=>{S.mk=S.mk||{};if(!S.mk[k])S.mk[k]={m:1,h:[1]};return S.mk[k]};
+ const buyP=k=>Math.max(10,Math.round(GOODS[k][2]*mkF(k).m));
+ const sellP=(k,reg)=>reg===k?Math.round(buyP(k)*.85):Math.round(buyP(k)*Math.min(3,.9+.3*hops(k,reg)));
+ const cartMax=p=>(p.cls==='行商人'||p.cls==='大商人'||p.cls==='ド派手・不動産王'?12:8)+(hs(p,'shoubai')?2:0);
+ const wideAsk=async(t,h,o)=>{const pr=ask(t,h,o);$('mBox').classList.add('wideM');try{return await pr}finally{$('mBox').classList.remove('wideM')}};
+ const gIco=(k,sz=22)=>imgOr('g_'+k,GOODS[k][1],sz);
+ function mkTable(p,here){
+   return `<div class="mkT">${Object.keys(GOODS).map(k=>{const h=mkF(k).h,pv=h.length>1?h[h.length-2]:h[0],m=mkF(k).m,ar=m>pv*1.03?'<em class="up">▲</em>':m<pv*.97?'<em class="dn">▼</em>':'<em>－</em>';
+     const own=p&&p.gd&&p.gd[k]?`<u>荷台${p.gd[k]}</u>`:'';const sp=here?`<i>ここで ${here===k?'買'+buyP(k):'売'+sellP(k,here)}G</i>`:'';
+     return `<div class="mkR${here===k?' loc':''}">${gIco(k,30)}<div class="mkN"><b>${GOODS[k][0]}</b><small>${REG[k].n}${own}</small></div><div class="mkP"><span>${buyP(k)}G ${ar}</span>${sp}</div></div>`}).join('')}</div>`;
+ }
+ async function caravan(p,n){
+   const k=pick(Object.keys(GOODS).filter(x=>x!==n.reg)),c=Math.round(buyP(k)*.7),room=cartMax(p)-sum(p.gd);
+   if(!p.human){if(room>0&&p.gold>c*4+800&&R()<.6){const q=Math.min(room,3);p.gold-=c*q;p.gd=p.gd||{};p.gd[k]=(p.gd[k]||0)+q;p.gdc=p.gdc||{};p.gdc[k]=(p.gdc[k]||0)+c*q;log(`${p.name}は行商キャラバンから${GOODS[k][0]}を${q}つ買った`);toast(`${p.name}：キャラバンで${GOODS[k][0]}を買った`)}return}
+   while(true){const rm=cartMax(p)-sum(p.gd);
+     const v=await ask('行商キャラバン',`<div class="gdH">${gIco(k,56)}<p>「${REG[k].n}の<b>${GOODS[k][0]}</b>、今だけ3割引きだよ！」<br>1つ <b>${c}G</b>（ふつう${buyP(k)}G）　荷台 ${sum(p.gd)}/${cartMax(p)}<br><small>遠くの町ほど高く売れる。</small></p></div>`,[{t:`1つ買う　${c}G`,v:1,dis:p.gold<c||rm<1,main:true},{t:`まとめて${Math.min(rm,Math.floor(p.gold/c))}つ買う`,v:'all',dis:Math.min(rm,Math.floor(p.gold/c))<2},{t:'いらない',v:null}]);
+     if(!v)return;const q=v==='all'?Math.min(rm,Math.floor(p.gold/c)):1;p.gold-=c*q;p.gd=p.gd||{};p.gd[k]=(p.gd[k]||0)+q;p.gdc=p.gdc||{};p.gdc[k]=(p.gdc[k]||0)+c*q;sfx('coin');render();if(v==='all')return}
+ }
+ async function tradeMenu(p,t){
+   const reg=NODES[t.node].reg,loc=GOODS[reg]?reg:null;p.gd=p.gd||{};p.gdc=p.gdc||{};
+   while(true){
+     const room=cartMax(p)-sum(p.gd),opts=[];
+     for(const k of Object.keys(p.gd).filter(k=>p.gd[k]>0&&k!==loc)){const sp=sellP(k,reg),av=Math.round((p.gdc[k]||0)/p.gd[k]);opts.push({html:`<span class="shopRow">${gIco(k)}${GOODS[k][0]}×${p.gd[k]} を全部売る　<b>${sp*p.gd[k]}G</b></span>`,v:{sell:k},s:`1つ${sp}G（買ったときの平均 ${av}G → ${sp>=av?'もうけ':'損'} ${Math.abs(sp-av)*p.gd[k]}G）`,main:sp>av*1.2})}
+     if(loc){const c=buyP(loc);opts.push({html:`<span class="shopRow">${gIco(loc)}${GOODS[loc][0]}を1つ買う　<b>${c}G</b></span>`,v:{buy:1},s:`ここの特産品・荷台 ${sum(p.gd)}/${cartMax(p)}`,dis:p.gold<c||room<1});
+       const mq=Math.min(room,Math.floor(p.gold/c));if(mq>=2)opts.push({t:`${GOODS[loc][0]}をまとめて${mq}つ買う　${mq*c}G`,v:{buy:mq}})}
+     opts.push({t:'相場表を見る',v:'tbl'},{t:'交易所を出る',v:null,main:!opts.some(o=>o.main)});
+     mCls='shopT';
+     const v=await ask(`${t.n}の交易所`,`<p>所持金 <b>${p.gold}G</b>　荷台 <b>${sum(p.gd)}/${cartMax(p)}</b>${loc?`<br>ここの特産品：${gIco(loc)}<b>${GOODS[loc][0]}</b>（${buyP(loc)}G）`:''}<br><small>特産品は、生まれた地方から遠いほど高く売れる（最大3倍）。相場は毎日動くよ。</small></p>`,opts);
+     if(!v)return;
+     if(v==='tbl'){await wideAsk('今日の相場',mkTable(p,reg),[{t:'もどる',v:1}]);continue}
+     if(v.sell){const k=v.sell,q=p.gd[k],g=sellP(k,reg)*q;p.gold+=g;p.gd[k]=0;p.gdc[k]=0;mkF(k).m=Math.max(.5,mkF(k).m*(1-.02*q));sfx('coin');coinBurst(p.node);log(`${p.name}が${GOODS[k][0]}を${q}つ${g}Gで売った`);render();continue}
+     if(v.buy){const c=buyP(loc),q=v.buy;p.gold-=c*q;p.gd[loc]=(p.gd[loc]||0)+q;p.gdc[loc]=(p.gdc[loc]||0)+c*q;mkF(loc).m=Math.min(1.9,mkF(loc).m*(1+.015*q));sfx('coin');log(`${p.name}が${GOODS[loc][0]}を${q}つ買った`);render();continue}
+   }
+ }
+ function cpuTrade(p,t){
+   const reg=NODES[t.node].reg,loc=GOODS[reg]?reg:null;p.gd=p.gd||{};p.gdc=p.gdc||{};const L=[];
+   for(const k of Object.keys(p.gd).filter(k=>p.gd[k]>0&&k!==loc)){const sp=sellP(k,reg),av=(p.gdc[k]||0)/p.gd[k];if(sp>=av*1.25||p.gold<150||R()<.15){const g=sp*p.gd[k];p.gold+=g;L.push(`${GOODS[k][0]}×${p.gd[k]}を${g}Gで売った`);p.gd[k]=0;p.gdc[k]=0}}
+   const merch=['行商人','大商人','ド派手・不動産王'].includes(p.cls)||p.pers==='gametsui';
+   if(loc&&p.gold>buyP(loc)*4+1200&&R()<(merch?.7:.3)){const q=Math.min(cartMax(p)-sum(p.gd),Math.floor((p.gold-1000)/buyP(loc)),merch?6:3);if(q>0){p.gold-=buyP(loc)*q;p.gd[loc]=(p.gd[loc]||0)+q;p.gdc[loc]=(p.gdc[loc]||0)+buyP(loc)*q;L.push(`${GOODS[loc][0]}を${q}つ仕入れた`)}}
+   if(L.length){log(`${p.name}（交易）：${L.join('、')}`);toast(`${p.name}：${L[0]}`);render()}
+ }
+ async function townEcon(p,t){
+   if(!t||p.ko)return;
+   if(p.dlv&&p.dlv.node===t.node)await dlvDone(p);
+   const reg=NODES[t.node].reg,loc=GOODS[reg]?reg:null;
+   if(p.human){const sell=Object.keys(p.gd||{}).some(k=>p.gd[k]>0&&k!==loc),buy=loc&&p.gold>=buyP(loc)&&sum(p.gd)<cartMax(p);if(sell||buy)await tradeMenu(p,t)}
+   else cpuTrade(p,t);
+   if(R()<.3)await offerDlv(p,`${t.n}の町の人`);
+ }
+ $('mkB')&&($('mkB').onclick=()=>{if(!S||!S.players||$('modal').classList.contains('show'))return;const me=S.players.find(p=>p.human);const here=me&&NODES[me.node].t==='town'?NODES[me.node].reg:null;mCls='shopT';wideAsk('今日の相場',`<p><small>特産品は、その地方の町で買える。遠くの地方の町ほど高く売れる（最大3倍）。▲▼は昨日から。</small></p>${mkTable(me,GOODS[here]?here:null)}`,[{t:'とじる',v:1}])});
+
+ // ---------- 4) 配達の依頼 ----------
+ async function offerDlv(p,who){
+   if(p.dlv||p.ko||!S||S.over)return;
+   const st=stepsFrom(p.node),cand=S.towns.map((t,i)=>({t,i,d:st[t.node]})).filter(x=>x.d>=7&&x.d<70&&NODES[x.t.node].reg!=='casino');if(!cand.length)return;
+   const x=pick(cand),rew=Math.round((250+x.d*32+S.day*6)/10)*10,days=Math.ceil(x.d/5)+3;
+   const D={to:x.i,node:x.t.node,rew,until:S.day+days,who};
+   let ok;
+   if(p.human){cam(NODES[x.t.node].x,NODES[x.t.node].y,1);ok=await ask('配達の依頼',`<div class="gdH">${imgOr('pkg','📦',56)}<p>${esc(who)}「この荷物を<b>${esc(x.t.n)}</b>まで届けてくれんか？」<br>お礼 <b>${rew}G</b>　期限 <b>${days}日</b>（${S.day+days}日目まで）・ここから約${x.d}マス<br><small>町を通りぬけるだけで配達OK。対決に負けると荷物を奪われる！</small></p></div>`,[{t:'引き受ける',v:1,main:true},{t:'ことわる',v:0}]);}
+   else ok=R()<(p.pers==='seigi'||p.pers==='nonbiri'?.6:.4);
+   if(!ok)return;p.dlv=D;log(`${p.name}が${who}から${x.t.n}への配達を引き受けた（${rew}G）`);if(!p.human)toast(`${p.name}が配達の依頼を引き受けた`);renderNodes();render();
+ }
+ async function dlvDone(p){const d=p.dlv;if(!d)return;p.dlv=null;p.gold+=d.rew;p.dlvN=(p.dlvN||0)+1;coinBurst(p.node);sfx('fanfare');confetti(p.node);renderNodes();render();
+   await note(p,'配達完了！',`${esc(S.towns[d.to].n)}に荷物を届けた！ お礼の <b>${d.rew}G</b> をもらった。`)}
+ const _maE=moveAlong;moveAlong=async function(p,path){const r=await _maE.apply(this,arguments);if(p.dlv&&path&&path.slice(0,-1).includes(p.dlv.node))await dlvDone(p);return r};
+ const _spE=spoils;spoils=async function(w,l,ko){if(S)S._betW=w;const d=l&&l.dlv;const r=await _spE.apply(this,arguments);
+   if(d&&l.dlv===d&&!w.dlv){w.dlv=d;l.dlv=null;renderNodes();log(`${w.name}が${l.name}の配達の荷物を奪った`);if(w.human||l.human)await ask('配達の荷物を奪った！',`<div class="gdH">${imgOr('pkg','📦',48)}<p>${esc(w.name)}が${esc(l.name)}の荷物を奪った！<br>${esc(S.towns[d.to].n)}に届ければ <b>${d.rew}G</b>（${d.until}日目まで）</p></div>`,[{t:w.human?'しめしめ':'くやしい…',v:1}])}
+   return r};
+
+ // ---------- 5) 宝の地図 ----------
+ ITEMS.tmap={n:'宝の地図',p:900,d:'使うと遠くのどこかに✕印がつく。そこに止まって掘るとお宝（遠いほど大金）。ライバルも掘れる！'};
+ const _siE=shopItems;shopItems=function(kind,t){const b=_siE(kind,t);return kind==='I'&&t>=1&&!b.includes('tmap')?[...b,'tmap']:b};
+ async function useTmap(p){
+   const i=p.items.indexOf('tmap');if(i<0)return false;
+   const st=stepsFrom(p.node),cand=NODES.filter(n=>(n.t==='battle'||n.t==='path')&&!n.bridge&&n.reg!=='cave'&&n.reg!=='casino'&&st[n.id]>=8&&!(S.tmap&&S.tmap[n.id]));if(!cand.length)return false;
+   cand.sort((a,b)=>DD(b)-DD(a));const n=cand[Math.floor(Math.pow(R(),1.6)*cand.length)];
+   p.items.splice(i,1);S.tmap=S.tmap||{};const val=Math.round((700+DD(n)*45+S.day*15)*(.8+R()*.6)/10)*10;S.tmap[n.id]={by:p.id,val,until:S.day+20};
+   renderNodes();render();log(`${p.name}が宝の地図を広げた → ${spaceName(n)}に✕印`);
+   if(p.human){cam(n.x,n.y,1);sfx('magic');await ask('宝の地図',`<div class="gdH">${imgOr('tmap','🗺️',56)}<p>地図に✕印がうかびあがった！<br><b>${esc(spaceName(n))}</b>（${farN(DD(n))}）<br><small>そこに止まると掘れる。✕印はみんなに見えているから急げ！（20日で消える）</small></p></div>`,[{t:'急ぐぞ！',v:1}])}
+   else toast(`${p.name}が宝の地図を使った！ ✕印が出た`);
+   return true}
+ async function dig(p,n){const m=S.tmap[n.id];delete S.tmap[n.id];renderNodes();const own=m.by===p.id;
+   p.gold+=m.val;coinBurst(p.node);sfx('fanfare');flash('#FFE082');confetti(p.node);log(`${p.name}が${spaceName(n)}でお宝を掘り当てた（${m.val}G）`);
+   await note(p,own?'お宝を掘り当てた！':'よそのお宝を横取り！',`ザクザク…✕印の下から <b>${m.val}G</b> のお宝が出てきた！${own?'':`<br><small>（${esc(PB(m.by).name)}の地図の✕印だった！）</small>`}`);
+   if(R()<.45)await farLoot(p,DD(n),'さらにお宝の底から…');
+   if(!own){const o=PB(m.by);if(o&&o.human&&!p.human)await ask('お宝を横取りされた！',`<p>${esc(p.name)}に、自分の地図の✕印を先に掘られた！ ${m.val}G…</p>`,[{t:'くやしい…',v:1}]);if(typeof grudge==='function')try{grudge(o,p,1.5)}catch(e){}}}
+ const _uiE=useItem;useItem=async function(p,idx,target){if(p.items[idx]==='tmap')return useTmap(p);return _uiE.apply(this,arguments)};
+ const _cfE=cpuField;cpuField=async function(p){if(p.items.includes('tmap')&&R()<.7)await useTmap(p);return _cfE.apply(this,arguments)};
+ const _cpE=cpuPick;cpuPick=function(p,paths){const b=_cpE(p,paths);if(typeof goalOK==='function'&&goalOK(p))return b;
+   if(S.tmap)for(const [id] of paths)if(S.tmap[id]&&R()<.85)return id;
+   if(p.dlv)for(const [id,path] of paths)if(path.includes(p.dlv.node))return id;
+   return b};
+
+ // ---------- 7) 対決の賭け ----------
+ const pw=x=>Math.max(1,pPower(x)*(.45+.55*x.hp/Math.max(1,x.maxHp)));
+ const odds=(x,y)=>clamp(Math.round((pw(x)+pw(y))/pw(x)*.92*10)/10,1.1,6);
+ const _pvE=pvp;pvp=async function(a,b){
+   const bets=[],oa=odds(a,b),ob=odds(b,a);
+   for(const h of S.players){if(h===a||h===b||h.ko||h.gold<100)continue;
+     if(h.human){mCls='shopT';const on=await ask('対決に賭ける？',`<div class="betH"><div>${charSvg(a.cls,a.col)}<b style="color:${a.col}">${esc(a.name)}</b><small>Lv${a.lv}・HP${a.hp}/${a.maxHp}</small><em>${oa}倍</em></div><span>VS</span><div>${charSvg(b.cls,b.col)}<b style="color:${b.col}">${esc(b.name)}</b><small>Lv${b.lv}・HP${b.hp}/${b.maxHp}</small><em>${ob}倍</em></div></div><p><small>勝つと思うほうに賭けよう。当たれば賭け金×倍率がもらえる！ 所持金 ${h.gold}G</small></p>`,[{t:`${a.name}に賭ける（${oa}倍）`,v:a},{t:`${b.name}に賭ける（${ob}倍）`,v:b},{t:'賭けない',v:null,main:true}]);
+       if(on){const ams=[100,Math.round(h.gold*.1/10)*10,Math.round(h.gold*.25/10)*10,Math.round(h.gold*.5/10)*10].filter((x,i,A)=>x>=100&&x<=h.gold&&A.indexOf(x)===i);
+         const amt=await ask('いくら賭ける？',`<p>${esc(on.name)}に賭ける（${on===a?oa:ob}倍）</p>`,[...ams.map(x=>({t:`${x}G`,v:x,s:`当たれば ${Math.round(x*(on===a?oa:ob))}G`})),{t:'やっぱりやめる',v:0}]);
+         if(amt){h.gold-=amt;bets.push({h,on,amt,o:on===a?oa:ob});sfx('coin');render()}}}
+     else if(h.gold>800&&R()<.5){const on=R()<.7?(pw(a)>=pw(b)?a:b):(pw(a)>=pw(b)?b:a),amt=Math.round(h.gold*(.05+R()*.1)/10)*10;h.gold-=amt;bets.push({h,on,amt,o:on===a?oa:ob})}}
+   if(bets.length)log(`観客の賭け：${bets.map(x=>`${x.h.name}→${x.on.name} ${x.amt}G`).join('、')}`);
+   S._betW=null;
+   const r=await _pvE.apply(this,arguments);
+   const w=S._betW;S._betW=null;
+   if(bets.length){const L=[];
+     for(const x of bets){if(!w){x.h.gold+=x.amt;L.push(`${x.h.name}：引き分けで${x.amt}G返金`)}else if(x.on===w){const g=Math.round(x.amt*x.o);x.h.gold+=g;x.h.betW=(x.h.betW||0)+g-x.amt;L.push(`${x.h.name}：的中！ ${g}G`)}else L.push(`${x.h.name}：ハズレ… -${x.amt}G`)}
+     render();log('賭けの結果 '+L.join('／'));
+     const me=bets.find(x=>x.h.human);
+     if(me){const hit=w&&me.on===w;if(hit){sfx('fanfare');confetti(me.h.node)}await ask(hit?'賭けに勝った！':w?'賭けに負けた…':'引き分け',`<p>${w?`勝ったのは <b>${esc(w.name)}</b>！`:'勝負つかず。'}<br>${L.map(esc).join('<br>')}</p>`,[{t:'OK',v:1}])}
+     else toast(L[0])}
+   return r};
+
+ // ---------- 毎日：相場の変動・期限 ----------
+ const _dsE=dayStart;dayStart=async function(){await _dsE.apply(this,arguments);if(!S||S.over)return;
+   for(const k of Object.keys(GOODS)){const f=mkF(k);f.m=clamp(f.m*(.9+R()*.22)+(1-f.m)*.08,.5,1.9);if(R()<.03)f.m=clamp(f.m*(R()<.5?.6:1.6),.5,1.9);f.h.push(+f.m.toFixed(3));if(f.h.length>14)f.h.shift()}
+   if(S.tmap)for(const id in S.tmap)if(S.tmap[id].until<S.day){delete S.tmap[id];renderNodes()}
+   for(const p of S.players)if(p.dlv&&p.dlv.until<S.day){const d=p.dlv;p.dlv=null;renderNodes();log(`${p.name}の配達は期限切れ…`);if(p.human)await note(p,'配達の期限切れ…',`${esc(S.towns[d.to].n)}への荷物が間に合わなかった。依頼は取り消された。`,'bad')}};
+
+ // ---------- 表示：マップの印・状態 ----------
+ const _rnE=renderNodes;renderNodes=function(){_rnE.apply(this,arguments);if(!S||!S.players)return;const spr=$('spr');if(!spr)return;let h='';
+   if(S.tmap)for(const id in S.tmap){const n=NODES[id];h+=`<div class="s3 tmapM" style="left:${n.x*SC}px;top:${(n.y+1)*SC}px">${GI().dig?`<img src="${GI().dig}" alt="">`:'<b>✕</b>'}</div>`}
+   const me=S.players.find(p=>p.human);if(me&&me.dlv){const n=NODES[me.dlv.node];h+=`<div class="s3 dlvM" style="left:${n.x*SC}px;top:${(n.y-9)*SC}px">${imgOr('pkg','📦',30)}<b>${me.dlv.until-S.day+1}日</b></div>`}
+   if(h)spr.insertAdjacentHTML('beforeend',h)};
+ const _stE=stList;stList=function(p){const L=_stE(p);
+   if(p.dlv)L.push(['配達中',`${S.towns[p.dlv.to].n}へ（お礼${p.dlv.rew}G・${p.dlv.until}日目まで）。対決に負けると奪われる`,'#b45309']);
+   const g=Object.keys(p.gd||{}).filter(k=>p.gd[k]>0);if(g.length)L.push(['交易の荷物',g.map(k=>`${GOODS[k][0]}×${p.gd[k]}`).join('・')+`（荷台${sum(p.gd)}/${cartMax(p)}）`,'#0e7490']);
+   if(p.items&&p.items.includes('tmap'))L.push(['宝の地図','使うと✕印が出る','#a16207']);
+   return L};
+
+ const st=document.createElement('style');st.textContent=`
+ .tmapM{z-index:6;width:${7*SC}px;height:${7*SC}px;display:flex;align-items:center;justify-content:center}.tmapM img{width:100%;height:100%;object-fit:contain;animation:sbB 1s ease-in-out infinite alternate}
+ .tmapM b{font:900 ${4*SC}px/1 sans-serif;color:#dc2626;text-shadow:0 0 3px #fff,0 0 6px #fff;animation:sbB 1s ease-in-out infinite alternate}
+ .dlvM{z-index:7;display:flex;flex-direction:column;align-items:center;animation:sbB 1.2s ease-in-out infinite alternate}.dlvM b{font:900 11px/1 "M PLUS Rounded 1c",sans-serif;color:#fff;background:#b45309;border:2px solid ${INK};border-radius:8px;padding:1px 5px;margin-top:-4px}
+ .gdH{display:flex;gap:12px;align-items:center}.gdH p{margin:0}.gdI{image-rendering:auto;object-fit:contain;vertical-align:middle}.gdE{vertical-align:middle;line-height:1}
+ .shopRow .gdI,.shopRow .gdE{margin-right:4px}
+ .mkT{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 8px;max-height:58vh;overflow:auto}.mkR{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid ${INK};border-radius:10px;padding:4px 8px}
+ .mkN{flex:1;min-width:0;display:flex;flex-direction:column}.mkN b{font-size:13px;white-space:nowrap}.mkN small{color:var(--mute);font-size:11px;white-space:nowrap}.mkP{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.mkP span{font-weight:900}.mkP i{font-style:normal;font-size:11px;color:#0e7490;font-weight:800}.mkN u{text-decoration:none;color:#b45309;font-weight:800;margin-left:4px}
+ .mkR.loc{background:#ecfeff}.mkR em{font-style:normal;color:#64748b}.mkR em.up{color:#16a34a}.mkR em.dn{color:#dc2626}
+ .betH{display:flex;align-items:center;justify-content:center;gap:16px}.betH>div{display:flex;flex-direction:column;align-items:center;width:150px}.betH svg{width:64px;height:64px}.betH em{font-style:normal;font:900 20px/1 "M PLUS Rounded 1c",sans-serif;color:#b45309;background:#fef3c7;border:2px solid ${INK};border-radius:10px;padding:3px 10px;margin-top:4px}.betH>span{font:900 26px/1 sans-serif;color:#e11d48}
+ `;document.head.appendChild(st);
+ globalThis.__EC={GOODS,buyP,sellP,useTmap,offerDlv,tradeMenu,cpuTrade,dig,odds,mkTable,hops};
 }
 }
 </script>
