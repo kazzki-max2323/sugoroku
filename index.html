@@ -2562,7 +2562,7 @@ async function shop2(p){
     }
     opts.unshift({t:'持ち物を売る',v:{act:'sell'},s:'アイテム・装備・魔法を半額で買い取り',cls:'sellB'},...(hasEvil(p,'shoprob')?[{t:'店をおそう（商品を盗む）',v:{act:'rob'},s:'成功すれば タダ！ 失敗したら店主とバトル',cls:'robB'}]:[]));
     opts.push({t:'店を出る',v:null,main:true});
-    const eqTxt=kind==='M'?`覚えた攻撃魔法：${magNames(p,'am')} ／ 防御魔法：${magNames(p,'dm')} ／ フィールド魔法：${(p.fms||[]).map(k=>FSP[k]?FSP[k].n:'').join('・')||'なし'}（魔法は装備しないで、戦闘の「魔法」から選んで使う）`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
+    const eqTxt=kind==='M'?`杖：${EQUIP.M.l[p.eq.M][0]} ／ 覚えた攻撃魔法：${magNames(p,'am')} ／ 防御魔法：${magNames(p,'dm')} ／ フィールド魔法：${(p.fms||[]).map(k=>FSP[k]?FSP[k].n:'').join('・')||'なし'}（魔法は装備しないで、戦闘の「魔法」から選んで使う）`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
     mCls='shopT shop'+kind;
     const v=await ask(nm,`<div class="shopH">${shopSign(kind,t)}<p><span class="tierB t${t}">品ぞろえ ${'★'.repeat(t+1)}${'☆'.repeat(3-t)}</span> 所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${disc(p,kind)<1?` ・ <b style="color:#E11D48">${Math.round((1-disc(p,kind))*100)}%引き</b>`:''}<br><small>${eqTxt}${t<3?'<br>お城から遠い店ほど、強い品物を売ってるらしい…':''}</small></p></div>`,opts);
     if(!v)break;
@@ -2794,7 +2794,7 @@ function spaceDesc(p,n){
   const D={temple:'転職の神殿：お金を払って転職・スキルの入れ替え・スキルの書。毎週最初に来た人は「祝福」でタダ＆職業経験ボーナス',dshrine:'悪魔の祭壇：自分の何かを捧げて悪魔と契約（5日間変身・悪さが全部使える）、または悪魔を退治',bshop:'闇市：悪さの技と悪いアイテムを売り買い（お尋ね者でもOK）',castle:'HP全回復・転職の間',battle:`魔物とバトル（${REG[n.reg]?.n||''}）`,item:'アイテムがもらえる',gold:'お金がもらえる',event:'いいことも悪いことも',spring:'HPが半分回復',path:'たまにできごと',cbattle:'洞窟の強い魔物',ctreasure:'レアなお宝',lot:'大当たりもある',unlucky:'カミナリ貯金箱の運だめし。大当たりなら所持金が大きくふえる、ハズレなら減る（やめてもOK）',warp:'どこかへワープ',legend:'超強敵！倒すとチート級のお宝'};
   let d;
   if(n.t==='town'){const t=S.towns[n.town];d=t.owner===null?`未占領・番人Lv${t.lv}・価値${t.val}G`:t.owner===p.id?`自分の町（価値${t.val}G）：投資できる`:`${PB(t.owner).name}の町（価値${t.val}G）：奪うチャンス`}
-  else if(n.t==='shop')d=`${TIER_N[n.tier]}${SHOP_N[n.shopK]}（★${n.tier+1}）：${n.shopK==='W'?'武器・杖・道具':n.shopK==='S'?'盾・鎧・指輪・道具':'魔法・フィールド魔法'}`;
+  else if(n.t==='shop')d=`${TIER_N[n.tier]}${SHOP_N[n.shopK]}（★${n.tier+1}）：${n.shopK==='W'?'武器・杖・道具':n.shopK==='S'?'盾・鎧・指輪・道具':'杖・魔法・フィールド魔法'}`;
   else if(n.t==='boss'){const sl=S.boss&&S.boss[n.id]&&S.day-S.boss[n.id]<7;d=sl?'洞窟の主は眠っている…':'洞窟の主：倒すと大金とパワーアップ'}
   else if(n.t==='path'&&n.bridge)d='橋（たまにできごと）';
   else d=D[n.t]||'';
@@ -5106,6 +5106,10 @@ const _shopIF=shopItems;shopItems=function(kind,t){return _shopIF(kind,t).filter
 const _sgF=shopGoods;shopGoods=function(p,kind,t){const g=_sgF(p,kind,t);if(kind!=='M')return g;magFix(p);
   const fs=Object.entries(FSP).filter(([k,F])=>F.t<=t&&F.t>=t-1&&!p.fms.includes(k)).map(([k,F])=>({n:F.n,c:F.p,fs:k,d:`フィールド魔法（MP${F.mp}）：${F.d}`}));
   const i=g.findIndex(x=>x.k);g.splice(i<0?g.length:i,0,...fs);return g};
+// 魔法屋でも杖を売る（Kkk指定）
+const _sgSt=shopGoods;shopGoods=function(p,kind,t){const g=_sgSt(p,kind,t);if(kind!=='M')return g;
+  const E=EQUIP.M,st=[];E.l.forEach(([n,v,c],i)=>{if(!E.l[i][3]&&i>p.eq.M&&i<=EQ_CAP[t]&&i>=EQ_MIN[t])st.push({n,c,eq:'M',i,v,d:`${E.n} ${STN[E.k].slice(0,1)}+${v}（いまの杖：${E.l[p.eq.M][0]}）`})});
+  return [...st,...g]};
 const _cmF=cpuMagic;cpuMagic=async function(p){try{await cpuFM(p)}catch(e){console.error(e)}return _cmF(p)};
 // ===== 運（LK）：クリティカル・回避・お金・アイテム・ドロップ・運だめし =====
 const LKC={'盗賊':3,'影の怪盗':4,'大怪盗':5,'王国の大スター':4,'行商人':2,'大商人':3,'ピロロン吟遊詩人':2,'シュシュッと忍者':2,'チョキチョキ美容師':2,'ド派手・不動産王':1};
