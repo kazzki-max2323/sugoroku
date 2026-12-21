@@ -785,31 +785,31 @@ const raf=f=>TEST?setTimeout(()=>f(performance.now()+1e6),0):requestAnimationFra
 // ===== ワールドマップ =====
 // C城 T町 B戦闘 I宝箱 G金 E事件 S店 H泉 -道 =橋 K洞窟の魔物 X秘宝 Z洞窟の主 Lくじ U不運 Wワープ
 const WORLD=[
-'...XK-TBGBLBIBT....................ZKX..........Y.....',
-'...K..B.......S.....................K...........-.....',
-'...Z..H.......B.................TBSBBGLBT...TBSBBGLBT.',
-'......LBT-BDTBG........TBGBSB...B.......B...B.......B.',
-'..........J............B....T...E.......T...E.......I.',
-'.TBIBU.TBIEGBT..BGTBW..E....B===BBGBWBEBB===BBGBWBEBB.',
-'.B...-.B..-..B..S...B..B....I...U.......I...U.......E.',
-'.H...B=H..B..I==A.Z.I..T....H...H.......B...H.......B.',
-'.T...G.B-SCS-B..HXK.T=JSBLBGB...TBIBSBGBT...TBIBHBSBT.',
-'.B...T.L..S..H..I...G..B....T.........................',
-'.I...B.SBGTUBS..SBWTB..I....B.........................',
-'.UBTGD....=............B....E.........................',
-'.J......GLBIT..BGT.....TBGBUS===TBGBSBIBT...TBGBBBIBT.',
-'.K......B...D==-.B..........K...B.......B...B.......B.',
-'.KXKZ...TBSHW..IBE.........ZX...E.......T...U.......S.',
-'...............=................BBGBWBEBB===BBGBWBEBB.',
-'...............=................H.......U...H.......U.',
-'...........TBGBSBLBT............B.......S...B.......B.',
-'...........B.......B............TBIBBBGBT...TBSBBBGBT.',
-'...........E.......IKXZ.............K...........D.....',
-'...........TBHBSBGBT...............XKZ..........Y.....'];
+'...XK-TBGBLBIBT....................ZKX..........Y....................',
+'...K..B.......S.....................K...........-....................',
+'...Z..H.......B.................TBSBBGLBT...TBSBBGLBT..TBGBEBFBIBUBT.',
+'......LBT-BDTBG........TBGBSB...B.......B...B.......B..B.....B.....B.',
+'..........J............B....T...E.......T...E.......I..U.....B.....I.',
+'.TBIBU.TBIEGBT..BGTBW..E....B===BBGBWBEBB===BBGBWBEBB==T.....I.....B.',
+'.B...-.B..-..B..S...B..B....I...U.......I...U.......E..B.....B.....E.',
+'.H...B=H..B..I==A.Z.I..T....H...H.......B...H.......B..E.....H.....B.',
+'.T...G.B-SCS-B..HXK.T=JSBLBGB...TBIBSBGBT...TBIBHBSBT..B.....B.....H.',
+'.B...T.L..S..H..I...G..B....T..........................B.....B.....B.',
+'.I...B.SBGTUBS..SBWTB..I....B..........................FBBIBBMBBHBBF.',
+'.UBTGD....=............B....E..........................B.....B.....B.',
+'.J......GLBIT..BGT.....TBGBUS===TBGBSBIBT...TBGBBBIBT..I.....B.....S.',
+'.K......B...D==-.B..........K...B.......B...B.......B..B.....G.....B.',
+'.KXKZ...TBSHW..IBE.........ZX...E.......T...U.......S..S.....B.....E.',
+'...............=................BBGBWBEBB===BBGBWBEBB==T.....E.....B.',
+'...............=................H.......U...H.......U..B.....B.....I.',
+'...........TBGBSBLBT............B.......S...B.......B..U.....B.....B.',
+'...........B.......B............TBIBBBGBT...TBSBBBGBT..TBUBIBFBEBGBT.',
+'...........E.......IKXZ.............K...........D....................',
+'...........TBHBSBGBT...............XKZ..........Y....................'];
 const GS=15,GO=14;
-const CH={C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss',L:'lot',U:'unlucky',W:'warp',Y:'legend',D:'bshop',A:'dshrine',J:'temple'};
+const CH={M:'mcastle',F:'mfort',C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss',L:'lot',U:'unlucky',W:'warp',Y:'legend',D:'bshop',A:'dshrine',J:'temple'};
 const NODES=[],GRID={};
-WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.')return;GRID[gx+','+gy]=NODES.length;NODES.push({gx,gy,ch:c,t:CH[c],x:gx*GS+GO,y:gy*GS+GO,bridge:c==='='})}));
+for(const pass of [0,1])WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.'||(pass===0)!==(gx<53))return;GRID[gx+','+gy]=NODES.length;NODES.push({gx,gy,ch:c,t:CH[c],x:gx*GS+GO,y:gy*GS+GO,bridge:c==='='})}));
 // 城を0番に
 {const ci=NODES.findIndex(n=>n.t==='castle');const c=NODES.splice(ci,1)[0];NODES.unshift(c);NODES.forEach((n,i)=>{n.id=i;GRID[n.gx+','+n.gy]=i})}
 const ADJ=NODES.map(()=>[]),EDGES=[];
@@ -818,6 +818,7 @@ for(const n of NODES){for(const [dx,dy] of [[1,0],[0,1]]){const m=GRID[(n.gx+dx)
 const MW=(WORLD[0].length-1)*GS+GO*2,MH=(WORLD.length-1)*GS+GO*2;
 function regionOf(n){
   if(n.t==='cbattle'||n.t==='ctreasure'||n.t==='boss')return 'cave';
+  if(n.gx>=53)return 'maou';
   if(n.gx>=43)return n.gy<=10?'sky':'abyss';
   if(n.gx>=31)return n.gy<=10?'candy':'ice';
   if(n.gx>=21)return 'desert';
@@ -830,13 +831,14 @@ function regionOf(n){
 }
 function caveOf(n){return n.gx>=31?(n.gy<=10?'candy':'ice'):n.gy>=15?'dragon':n.gx>=21?'pyramid':n.gy<=3?'snow':n.gx>=16?'volcano':'forest'}
 NODES.forEach(n=>{n.reg=regionOf(n);if(n.reg==='cave')n.cave=caveOf(n)});
-const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},candy:{n:'モグモグお菓子平原',g:'#f8c8dc',lv:5,bg:0},ice:{n:'ツルツル氷原',g:'#d6ecf7',lv:7,bg:3},sky:{n:'天空の浮島',g:'#eaf6ff',lv:9,bg:3},abyss:{n:'デロデロ魔界',g:'#4a3a63',lv:11,bg:2},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1}};
+const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},candy:{n:'モグモグお菓子平原',g:'#f8c8dc',lv:5,bg:0},ice:{n:'ツルツル氷原',g:'#d6ecf7',lv:7,bg:3},sky:{n:'天空の浮島',g:'#eaf6ff',lv:9,bg:3},abyss:{n:'デロデロ魔界',g:'#4a3a63',lv:11,bg:2},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1},maou:{n:'大魔王の領地',g:'#3d2b3f',lv:13,bg:2}};
 const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞',pyramid:'砂のピラミッド',dragon:'竜の巣',candy:'ザクザク・プリッツ鉱山',ice:'ツルッと大氷洞'};
 const CAVE_LV={pyramid:2,dragon:4,candy:3,ice:5};
 const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'},path:{n:'道',c:'#f3dca4'},cbattle:{n:'洞窟の魔物',c:'#7c3aed'},ctreasure:{n:'秘宝',c:'#fbbf24'},boss:{n:'洞窟の主',c:'#991b1b'},lot:{n:'くじ引き',c:'#f472b6'},unlucky:{n:'ドキドキ運だめし',c:'#64748b'},warp:{n:'ワープ',c:'#22d3ee'},legend:{n:'伝説の祭壇',c:'#facc15'}};
+TYPES.mcastle={n:'大魔王の城',c:'#4c1d95'};TYPES.mfort={n:'手下の城',c:'#7f1d1d'};
 // [名前, 番人Lv, 価値, 絵]
-const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5],['サクサク村',6,800,8],['トロトロ温泉郷',7,950,9],['マシュマロの丘',7,900,8],['キャンディ城下町',8,1150,9],['カリカリ港町',7,1000,2],['ブルブル村',8,1100,6],['フワフワかまくら市',9,1300,10],['ペンギン交番の町',9,1250,10],['ギンギンオーロラ町',10,1500,5],['ツルツル氷の宮殿',11,1800,3],['ふわふわ雲の村',11,1700,10],['天使の羽の都',12,2000,5],['虹のかけ橋町',12,1900,6],['星くず展望台',13,2200,4],['ドクロの宿場',12,1900,7],['魔女のくつ屋町',13,2100,4],['紫ほのおの砦',13,2300,3],['やみ市場デロデロ',14,2600,9]];
-{let k=0;const nw=n=>n.gx>=43?3:n.gx>=31?2:n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
+const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5],['サクサク村',6,800,8],['トロトロ温泉郷',7,950,9],['マシュマロの丘',7,900,8],['キャンディ城下町',8,1150,9],['カリカリ港町',7,1000,2],['ブルブル村',8,1100,6],['フワフワかまくら市',9,1300,10],['ペンギン交番の町',9,1250,10],['ギンギンオーロラ町',10,1500,5],['ツルツル氷の宮殿',11,1800,3],['ふわふわ雲の村',11,1700,10],['天使の羽の都',12,2000,5],['虹のかけ橋町',12,1900,6],['星くず展望台',13,2200,4],['ドクロの宿場',12,1900,7],['魔女のくつ屋町',13,2100,4],['紫ほのおの砦',13,2300,3],['やみ市場デロデロ',14,2600,9],['魔王の門前町',15,2800,3],['ガイコツ横丁',15,2700,7],['黒い月の宿場',16,3000,4],['ヤミヤミ見張り村',16,2900,9],['奈落の砦町',17,3300,3],['最果ての灯台町',17,3200,2]];
+{let k=0;const nw=n=>n.gx>=53?4:n.gx>=43?3:n.gx>=31?2:n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
 
 // ===== データ =====
 const CLASSES={
@@ -910,7 +912,7 @@ const ITEMS={
   kiss:{n:'女神のキス',p:7000,d:'HP全回復＋最大HP+30',leg:1}
 };
 const FMAG=Object.keys(ITEMS).filter(k=>ITEMS[k].fm);
-const SHOP_AT={'9,8':'W','11,8':'S','10,9':'M','14,1':'S','16,6':'W','7,10':'M','13,10':'W','16,10':'M','10,14':'S','27,3':'M','23,8':'W','28,12':'S','15,17':'M','15,20':'W','34,2':'M','36,8':'W','36,12':'S','40,17':'W','46,2':'M','50,8':'W','46,18':'S','52,14':'W'};
+const SHOP_AT={'55,14':'W','67,12':'M','9,8':'W','11,8':'S','10,9':'M','14,1':'S','16,6':'W','7,10':'M','13,10':'W','16,10':'M','10,14':'S','27,3':'M','23,8':'W','28,12':'S','15,17':'M','15,20':'W','34,2':'M','36,8':'W','36,12':'S','40,17':'W','46,2':'M','50,8':'W','46,18':'S','52,14':'W'};
 const DIST=(()=>{const d=NODES.map(()=>1e9);d[0]=0;const q=[0];while(q.length){const a=q.shift();for(const b of ADJ[a])if(d[b]>d[a]+1){d[b]=d[a]+1;q.push(b)}}return d})();
 NODES.filter(n=>n.t==='shop').forEach(n=>{n.shopK=SHOP_AT[n.gx+','+n.gy]||'W';const d=DIST[n.id];n.tier=d<=3?0:d<=10?1:d<=20?2:3});
 const TIER_N=['王都の','街道の','辺境の','秘境の'];
@@ -1121,7 +1123,7 @@ const ICON={
   shop:`<path d="M-2.6-.4h5.2v2.9h-5.2z" fill="#fff" stroke="${INK}" stroke-width=".35"/><path d="M-3-.4l.8-2h4.4l.8 2z" fill="#fde68a" stroke="${INK}" stroke-width=".35"/><path d="M-1.8-2.4v2M0-2.4v2M1.8-2.4v2" stroke="#E11D48" stroke-width=".7"/><rect x="-.6" y=".6" width="1.2" height="1.9" fill="#a0612b"/>`,
   spring:`<path d="M0-2.8q2.4 2.8 2.4 4.2a2.4 2.4 0 0 1-4.8 0q0-1.4 2.4-4.2z" fill="#e0f7ff" stroke="${INK}" stroke-width=".4"/><circle cx="-.7" cy=".8" r=".55" fill="#fff"/>`
 };
-const TILE_SIDE={battle:'#9f1239',item:'#0f766e',gold:'#a16207',event:'#5b21b6',shop:'#c2410c',spring:'#0369a1'};
+const TILE_SIDE={mcastle:'#2e1065',mfort:'#450a0a',battle:'#9f1239',item:'#0f766e',gold:'#a16207',event:'#5b21b6',shop:'#c2410c',spring:'#0369a1'};
 Object.assign(ICON,{
   lot:`<g><rect x="-2.6" y="-2.4" width="4.4" height="3.6" rx=".6" fill="#a0612b" stroke="${INK}" stroke-width=".35" transform="rotate(-12)"/><path d="M-2.2-2.6l3.8 0M-2.6-.6h4" stroke="#7a4a22" stroke-width=".3"/><path d="M1.8-1.2l1.4-1.2" stroke="${INK}" stroke-width=".45"/><circle cx="3.3" cy="-2.5" r=".5" fill="#E11D48" stroke="${INK}" stroke-width=".25"/><circle cx="1.6" cy="2" r=".9" fill="#FFD54F" stroke="${INK}" stroke-width=".3"/></g>`,
   unlucky:`<g><path d="M-2.6.4q0-2.6 2.6-2.6t2.6 2.6q0 2-2.6 2t-2.6-2z" fill="#f9a8d4" stroke="${INK}" stroke-width=".35"/><path d="M-.6-2.2l.6.4.4-.4" stroke="#fff" stroke-width=".3" fill="none"/><path d="M-1.4-1l1.2 1.4-.8.4 1 1.4" stroke="${INK}" stroke-width=".4" fill="none"/><path d="M-1.2-4.4l1.4.2-.8 1.2 1.2.2" stroke="#FFE082" stroke-width=".55" fill="none"/><circle cx="2.8" cy="2.4" r=".55" fill="#FFD54F" stroke="${INK}" stroke-width=".2"/></g>`,
@@ -1230,6 +1232,8 @@ function renderNodes(){
     if(n.t==='temple'){sv+=sp(n.x,n.y-1.5,[-12,-19,24,23],templeArt(),{s:.42});}
     if(n.t==='dshrine'){sv+=sp(n.x,n.y-1.5,[-12,-18,24,22],dshrineArt(),{s:.48});}
     if(n.t==='bshop'){sv+=sp(n.x,n.y-1,[-11,-14,22,18],tentArt(),{s:.45});}
+    if(n.t==='mcastle'){h+=`<ellipse cx="${n.x}" cy="${n.y+2}" rx="10" ry="6" fill="#0005"/>`;sv+=sp(n.x,n.y+1.5,[-14,-22,28,27],maouCastleArt(),{s:1.05,cls:'mcs',lbl:`<span class="lbl">${esc(TYPES.mcastle.n)}</span>`});}
+    if(n.t==='mfort'){sv+=sp(n.x,n.y+1,[-12,-17,24,21],mfortArt(NODES.filter(x=>x.t==='mfort').indexOf(n)),{s:.6,lbl:`<span class="lbl">${esc(mfortName(n))}</span>`});}
     if(n.t==='castle'){
       h+=`<ellipse cx="${n.x+2}" cy="${n.y+2}" rx="9" ry="6" fill="#0003"/>`;
       sv+=sp(n.x+2,n.y+1,[-12,-15,24,20],castleArt(),{s:.95});
@@ -1349,7 +1353,7 @@ function caveArch(name){return `<g ${INKS} stroke-width=".5"><path d="M-9 4q0-12
 const near=(x,y,d)=>NODES.some(n=>(n.x-x)**2+(n.y-y)**2<d*d);
 const nearEdge=(x,y,d)=>EDGES.some(([a,b])=>{const A=NODES[a],B=NODES[b],vx=B.x-A.x,vy=B.y-A.y,t=Math.max(0,Math.min(1,((x-A.x)*vx+(y-A.y)*vy)/(vx*vx+vy*vy)));return (A.x+vx*t-x)**2+(A.y+vy*t-y)**2<d*d});
 // 各地方の陸地（ノードの周り＋内側の埋め）
-const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]],desert:[[21.6,2.4,29,13.6],[26.4,12.4,29,14.6]],dragon:[[10.4,16.4,19.6,20.6],[19.4,18.4,22.6,19.6]],candy:[[31.4,-.6,40.6,8.6]],ice:[[31.4,11.4,40.6,20.6]],sky:[[43.4,-.6,52.6,8.6]],abyss:[[43.4,11.4,52.6,20.6]]};
+const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]],desert:[[21.6,2.4,29,13.6],[26.4,12.4,29,14.6]],dragon:[[10.4,16.4,19.6,20.6],[19.4,18.4,22.6,19.6]],candy:[[31.4,-.6,40.6,8.6]],ice:[[31.4,11.4,40.6,20.6]],sky:[[43.4,-.6,52.6,8.6]],abyss:[[43.4,11.4,52.6,20.6]],maou:[[55.4,1.4,67.6,18.6]]};
 let DECOR=[];
 function seedR(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function drawBg(){
@@ -1357,11 +1361,11 @@ function drawBg(){
   let h=`<defs><pattern id="wv" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M1 4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".5" fill="none" opacity=".75"/><path d="M9 7.4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none" opacity=".5"/></pattern>
   <pattern id="grs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 3.4l.4-1 .4 1M4 5.6l.3-.8.3.8" stroke="#0002" stroke-width=".3" fill="none"/></pattern></defs>`;
   h+=`<rect x="-200" y="-200" width="${MW+400}" height="${MH+400}" fill="#3b82c4"/><rect class="waves" x="-200" y="-200" width="${MW+420}" height="${MH+420}" fill="url(#wv)"/>`;
-  const regs=['island','plain','forest','volcano','snow','desert','dragon','candy','ice','sky','abyss'];
+  const regs=['island','plain','forest','volcano','snow','desert','dragon','candy','ice','sky','abyss','maou'];
   const X=g=>g*GS+GO;
   for(const pass of [0,1,2]){
     for(const r of regs){
-      const col=pass===0?'#7cc4ef':pass===1?(r==='snow'?'#dfe9ee':r==='volcano'||r==='dragon'?'#5d4037':r==='desert'?'#d9b26a':r==='candy'?'#c98b5a':r==='ice'?'#a9cfe3':r==='sky'?'#93c5fd':r==='abyss'?'#1e1b2e':'#f3e2ad'):REG[r].g;
+      const col=pass===0?'#7cc4ef':pass===1?(r==='snow'?'#dfe9ee':r==='volcano'||r==='dragon'?'#5d4037':r==='desert'?'#d9b26a':r==='candy'?'#c98b5a':r==='ice'?'#a9cfe3':r==='sky'?'#93c5fd':r==='abyss'||r==='maou'?'#1e1b2e':'#f3e2ad'):REG[r].g;
       const pad=pass===0?12:pass===1?10:8.6;
       for(const n of NODES)if((n.reg===r||(n.reg==='cave'&&n.cave===r)||(r==='plain'&&n.bridge&&false))&&!n.bridge)h+=`<circle cx="${n.x}" cy="${n.y}" r="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
       for(const [a,b,c,d] of LAND_FILL[r]||[])h+=`<rect x="${X(a)-pad+8.6}" y="${X(b)-pad+8.6}" width="${(c-a)*GS+2*(pad-8.6)}" height="${(d-b)*GS+2*(pad-8.6)}" rx="${pad}" fill="${col}"${pass===0?' class="surf"':''}/>`;
@@ -1375,7 +1379,7 @@ function drawBg(){
     h+=br?`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="5.4"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#a0612b" stroke-width="4.2"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="4.2" stroke-dasharray=".4 1.6"/>`
       :`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#2a2340':'#b08850'}" stroke-width="4.4" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#6b5b95':'#f3dca4'}" stroke-width="3.2" stroke-linecap="round"/>`}
   // 地方の名前（地面に書く）
-  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218],['砂の王国',X(25.5),X(2.2)],['竜の島',X(15),X(16.4)],['モグモグお菓子平原',X(36),X(3.7)],['ツルツル氷原',X(36),X(13.7)],['天空の浮島',X(48),X(3.7)],['デロデロ魔界',X(48),X(13.7)]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
+  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218],['砂の王国',X(25.5),X(2.2)],['竜の島',X(15),X(16.4)],['モグモグお菓子平原',X(36),X(3.7)],['ツルツル氷原',X(36),X(13.7)],['天空の浮島',X(48),X(3.7)],['デロデロ魔界',X(48),X(13.7)],['大魔王の領地',X(61),X(1.1)]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
   $('bgL').innerHTML=h;
   $('cloudL').innerHTML=`<g class="cloud c1"><ellipse cx="0" cy="0" rx="22" ry="9" fill="#1e3a5f" opacity=".09"/><ellipse cx="14" cy="-4" rx="14" ry="7" fill="#1e3a5f" opacity=".09"/></g><g class="cloud c2"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#1e3a5f" opacity=".08"/></g>`;
 }
@@ -1408,8 +1412,8 @@ function buildStatic(){
       const x=gx+(seedR(gx*3+gy)-.5)*4,y=gy+(seedR(gx+gy*7)-.5)*4;
       if(near(x,y,7.5)||nearEdge(x,y,4.4))continue;
       const k=seedR(x*13+y*17);
-      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3,desert:.22,dragon:.5,candy:.26,ice:.4,sky:.3,abyss:.35}[r];if(k>dens)continue;
-      put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):r==='desert'?(k<.05?'pyr':'cactus'):r==='candy'?(k<.12?'cake':k<.26?'mallow':'lolli'):r==='ice'?(k<.08?'mount':k<.2?'peng':'snow'):r==='sky'?(k<.15?'rainbow':'puff'):r==='abyss'?(k<.3?'crystal':k<.5?'mount':'dtree'):r==='dragon'?(k<.1?'bones':k<.2?'lava':k<.3?'mount':'pine'):'palm');
+      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3,desert:.22,dragon:.5,candy:.26,ice:.4,sky:.3,abyss:.35,maou:.3}[r];if(k>dens)continue;
+      put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):r==='desert'?(k<.05?'pyr':'cactus'):r==='candy'?(k<.12?'cake':k<.26?'mallow':'lolli'):r==='ice'?(k<.08?'mount':k<.2?'peng':'snow'):r==='sky'?(k<.15?'rainbow':'puff'):r==='abyss'?(k<.3?'crystal':k<.5?'mount':'dtree'):r==='maou'?(k<.15?'bones':k<.4?'mount':k<.55?'lava':'dtree'):r==='dragon'?(k<.1?'bones':k<.2?'lava':k<.3?'mount':'pine'):'palm');
     }
   }
   // 火山・洞窟の入口・洞窟の岩
@@ -2617,7 +2621,7 @@ const DFORM={
 };
 const dkF=p=>p&&p.dark>0?(p.dform||'demon'):false;
 const DPW={tax:['税金がっぽり','ライバル全員から所持金の8%を取り立てる'],tax4:['ちょっと税金','ライバル全員から所持金の4%をいただく'],black:['マスを真っ黒に','まわり2マス以内を1週間「呪いマス」に'],tackle:['道連れタックル','ライバル1人を引き寄せて強制バトル'],curse:['ショボショボ呪い','ライバル1人の攻撃と魔力を3ターン3割ダウン'],glue:['ネバネバ足止め','ライバル1人の次のルーレットを1〜2に'],rob:['ぶんどり','ライバル1人から所持金の15%を奪う'],luck:['招き猫','足元からお金がわいてくる']};
-function pickForm(r,gap){return gap>=3000?'demon':r<.55?pick(['witch','bandit']):pick(['imp','cat'])}
+function pickForm(r,gap){return r<.55||gap>=3000?pick(['witch','bandit']):pick(['imp','cat'])}
 const dkBonus=V=>Math.min(1,Math.round(V/2000*10)/10),dkDice=V=>V>=2500?1:0;
 async function darkOffer(p,form,pact){
   const F=DFORM[form],tw=townsOf(p);
@@ -2651,7 +2655,7 @@ async function darkBegin(p,form='demon'){
   log(`最下位の${p.name}が「${F.n}」になった！`);flash(F.col);if(form==='demon')shake();sfx('bad');
   if(S.players.some(o=>o.human)){
     mCls='darkT f-'+form;
-    await ask(`${F.n}に変身！`,`<div class="darkBig" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div><p><b>${esc(p.name)}</b>のくやしさが${form==='demon'?'大爆発！ 1位との差が大きすぎて、最強の<b>ムカムカ大魔王</b>に！':form==='witch'||form==='bandit'?'爆発！ 1週間、悪者になって暴れる！':'ちょっぴり爆発！ 1週間だけ、ちょっと有利な姿に！'}<br><b>能力${(F.mul+(p.dbonus||0)).toFixed(1)}倍${F.dice+(p.ddice||0)?`・ルーレット+${F.dice+(p.ddice||0)}個`:''}</b><br><small>・${esc(F.d)}<br>・対決で倒すと懸賞金！</small></p><p class="dkScale">${['imp','cat','witch','bandit','demon'].map(k=>`<span class="${k===form?'on':''}">${DFORM[k].sh}</span>`).join('<i>＜</i>')}</p>`,[{t:p.human?'暴れてやる！':'ひぇぇ…',v:1}]);
+    await ask(`${F.n}に変身！`,`<div class="darkBig" style="--dc:${F.col}">${charSvg(p.cls,p.col,'win',form)}</div><p><b>${esc(p.name)}</b>のくやしさが${form==='demon'?'大爆発！ 1位との差が大きすぎて、最強の<b>ムカムカ大魔王</b>に！':form==='witch'||form==='bandit'?'爆発！ 1週間、悪者になって暴れる！':'ちょっぴり爆発！ 1週間だけ、ちょっと有利な姿に！'}<br><b>能力${(F.mul+(p.dbonus||0)).toFixed(1)}倍${F.dice+(p.ddice||0)?`・ルーレット+${F.dice+(p.ddice||0)}個`:''}</b><br><small>・${esc(F.d)}<br>・対決で倒すと懸賞金！</small></p><p class="dkScale">${['imp','cat','witch','bandit'].map(k=>`<span class="${k===form?'on':''}">${DFORM[k].sh}</span>`).join('<i>＜</i>')}</p>`,[{t:p.human?'暴れてやる！':'ひぇぇ…',v:1}]);
   }
 }
 async function darkEnd(p,why){
@@ -2885,7 +2889,7 @@ async function endDay(){
   }
   for(const p of S.players){if(p.lucky>0)p.lucky--;if(p.mask>0)p.mask--;if(p.wanted>0){p.wanted--;p.bnty=Math.round(bounty(p)*1.06);if(!p.wanted){p.bnty=0;log(`${p.name}のお尋ね者がとけた`)}}}
   for(const p of S.players)if(p.dark>0){p.dark--;if(!p.dark)await darkEnd(p,'1週間がたった')}
-  if(S.day>=13&&(S.day-13)%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0&&!p.pact)){
+  if(S.day>=14&&(S.day-14)%7===0&&S.day<S.max-2&&!S.players.some(p=>p.dark>0&&!p.pact)){
     const rank=[...S.players].sort((a,b)=>assets(a)-assets(b)),low=rank[0],top=rank[rank.length-1];
     const r=assets(low)/Math.max(1,assets(top));
     const gap=assets(top)-assets(low);
@@ -2930,7 +2934,7 @@ async function gameLoop(){
 // ===== 保存 =====
 const KEY='dotabata-world2';
 function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.players&&!s.over?s:null}catch(e){return null}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.towns&&s.towns.length<TOWN_DEF.length)for(let i=s.towns.length;i<TOWN_DEF.length;i++){const [n,lv,val]=TOWN_DEF[i];s.towns.push({n,lv,val,owner:null,node:NODES.find(x=>x.town===i).id})}return s&&s.players&&!s.over?s:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
 
 // ===== タイトル・準備 =====
@@ -3657,7 +3661,7 @@ async function darkShop(p){
   }
 }
 // ===== 悪魔の祭壇：捧げもので契約／悪魔退治 =====
-const PACT_MIN={imp:300,cat:300,witch:900,bandit:900,demon:2500};
+const PACT_MIN={imp:300,cat:300,witch:900,bandit:900}; // 大魔王には変身できない（Kkk 2026-12-21）
 function pactWhy(p){return S.demonK&&S.day-S.demonK<7?`悪魔は退治されて眠っている（${S.demonK+7}日目に目覚める）`:p.dark>0?'もう変身中だよ':(p.pactOK||0)>S.day?`悪魔「おまえとはまた今度だ」（${p.pactOK}日目から）`:''}
 const pactCan=p=>!pactWhy(p);
 function pactArt(col){return `<svg class="pactSvg" viewBox="-60 -44 120 88"><defs><radialGradient id="pkG"><stop offset="0" stop-color="${col}" stop-opacity=".75"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle r="44" fill="url(#pkG)"/><g class="pkDemon"><path d="M-34-30q-6-12 2-16q-2 8 8 12zM34-30q6-12-2-16q2 8-8 12z" fill="#1e1b4b" stroke="${INK}" stroke-width="1.6"/><path d="M-30-24q30-22 60 0q8 20-6 30h-48q-14-10-6-30z" fill="#1e1b4b" stroke="${INK}" stroke-width="1.6"/><path d="M-16-14l8 4-8 2zM16-14l-8 4 8 2z" fill="#facc15"/><path d="M-8 2q8 5 16 0" stroke="#facc15" stroke-width="1.6" fill="none"/></g><g class="pkScroll"><path d="M-26-6h52v40h-52z" fill="#fef3c7" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-30-10q4-4 8 0v6h-8zM30 30q-4 4-8 0v-6h8z" fill="#fde68a" stroke="${INK}" stroke-width="1.6"/><g stroke="#a16207" stroke-width="1.4" stroke-linecap="round"><path d="M-18 2h36M-18 8h30M-18 14h34"/></g><path class="pkSign" d="M-18 24q4-6 8 0t8 0 8-2" stroke="#b91c1c" stroke-width="2" fill="none" stroke-linecap="round"/><g class="pkSeal"><circle cx="16" cy="24" r="7" fill="#dc2626" stroke="${INK}" stroke-width="1.6"/><path d="M13 21l3 6 3-6" stroke="#fee2e2" stroke-width="1.4" fill="none"/></g></g><g class="pkFire" fill="#a855f7" stroke="${INK}" stroke-width="1.2"><path d="M-44 40q-4-12 4-18q-2 8 4 10q2-8 8-10q-6 10-2 18z"/><path d="M44 40q4-12-4-18q2 8-4 10q-2-8-8-10q6 10 2 18z"/></g></svg>`}
@@ -5603,6 +5607,107 @@ const _dsH=darkShop;darkShop=async function(p){await _dsH(p);if(p.human||!S||p.k
   for(let j=(p.bag||[]).length-1;j>=0;j--){const b=p.bag[j];if(b.s!==undefined&&b.x&&((b.x.en||[]).length||b.x.u>=2)&&!(b.x.cu===1)){const c=curOf(p,b);if(c&&bagPow(b)<=bagPow(c)){const g=dkEqP(p,b);p.bag.splice(j,1);p.gold+=g;log(`${p.name}（闇市）：${bagName(b)}を${g}Gで売った`)}}}
   if(p.gold>2400&&(p.stones||[]).length<4&&R()<.35){const D=dkOffer(p);if(!D.ss){D.ss=1;p.gold-=1600;p.stones.push(D.st);log(`${p.name}（闇市）：エンチャントの石を買った`)}}};
 
+// ===== 大魔王の領地（最難関エリア）：大魔王の城・手下の城（Kkk 2026-12-21） =====
+function mfortName(n){const i=NODES.filter(x=>x.t==='mfort').indexOf(n);return ['ガイコツ将軍の城','ドロドロ魔女の城','鉄仮面騎士の城','三つ首ケルベロスの城'][i]||'手下の城'}
+function mfortArt(i){const C=[['#57534e','#e7e5e4'],['#4c1d95','#a78bfa'],['#334155','#94a3b8'],['#7f1d1d','#f87171']][i%4],L=`stroke="${INK}" stroke-width=".55" stroke-linejoin="round"`;
+  const emb=['<circle cx="0" cy="-6" r="2.2" fill="#f5f5f4"/><circle cx="-.8" cy="-6.2" r=".5" fill="#111"/><circle cx=".8" cy="-6.2" r=".5" fill="#111"/>','<path d="M-2.4-4.6l2.4-4.4 2.4 4.4z" fill="#111827"/><path d="M-3-4.6h6" stroke="#111827" stroke-width=".8"/>','<path d="M-2-8h4v3.4q-2 1.2-4 0z" fill="#cbd5e1"/><path d="M-1.2-6.4h2.4" stroke="#111" stroke-width=".5"/>','<circle cx="-1.8" cy="-6" r="1.1" fill="#111"/><circle cx="0" cy="-7" r="1.1" fill="#111"/><circle cx="1.8" cy="-6" r="1.1" fill="#111"/>'][i%4];
+  return `<g ${L}><ellipse cy="4" rx="11" ry="2.6" fill="#0004" stroke="none"/><path d="M-9 4V-3h18v7z" fill="${C[0]}"/><path d="M-9-3v-1.6h2v1h2v-1h2v1h2v-1h2v1h2v-1h2v1h2v-1.6" fill="${C[0]}"/><path d="M-11 4V-7h4V4zM7 4V-7h4V4z" fill="${shade(C[0],-.15)}"/><path d="M-11.6-7l2.6-5 2.6 5zM6.4-7l2.6-5 2.6 5z" fill="${C[1]}"/><path d="M-3.6 4v-9l3.6-6 3.6 6v9z" fill="${shade(C[0],.1)}"/><path d="M-4.2-5l4.2-7.4 4.2 7.4z" fill="${C[1]}"/>${emb}<path d="M-1.6 4V1.4a1.6 1.6 0 0 1 3.2 0V4z" fill="#111827"/><rect x="-9.6" y="-1.4" width="1.6" height="1.8" fill="#fde047"/><rect x="8" y="-1.4" width="1.6" height="1.8" fill="#fde047"/><path d="M-9 12" /></g>`}
+function maouCastleArt(){const L=`stroke="${INK}" stroke-width=".6" stroke-linejoin="round"`;
+  return `<g ${L}><ellipse cy="4.2" rx="14" ry="3.2" fill="#0005" stroke="none"/>
+  <path d="M-13 4v-9l2-2 2 2v9zM9 4v-9l2-2 2 2v9z" fill="#3b0764"/><path d="M-13.4-5l2.4-9 2.4 9zM8.6-5l2.4-9 2.4 9z" fill="#1e1b4b"/>
+  <path d="M-9 4V-6h18V4z" fill="#2e1065"/><path d="M-9-6v-1.8h2.2v1.2h2.2v-1.2h2.2v1.2h2.2v-1.2h2.2v1.2h2.2v-1.2H9V-6" fill="#2e1065"/>
+  <path d="M-5 -6V-14l5-6 5 6v8z" fill="#3b0764"/><path d="M-6-14l6-8.4 6 8.4z" fill="#111827"/><path d="M0-22.4v-2.4" /><path d="M0-25l2.6 1-2.6 1z" fill="#dc2626"/>
+  <path d="M-2.2-15.6l1 1.2 1.2-1.2 1.2 1.2 1-1.2" fill="none" stroke="#f87171" stroke-width=".5"/><circle cx="-1.6" cy="-12" r=".9" fill="#ef4444" stroke="none"/><circle cx="1.6" cy="-12" r=".9" fill="#ef4444" stroke="none"/>
+  <path d="M-4 4V-.6q4-4.4 8 0V4z" fill="#111827"/><path d="M-3.2 3.6l.6-2.6M-1.2 3.6l.3-3.4M1.2 3.6l-.3-3.4M3.2 3.6l-.6-2.6" stroke="#9ca3af" stroke-width=".5"/>
+  <path d="M-4.4-2.4q4.4-3.6 8.8 0" fill="none" stroke="#e5e7eb" stroke-width=".8"/><circle cx="0" cy="-3.6" r="1.6" fill="#f5f5f4"/><circle cx="-.6" cy="-3.8" r=".4" fill="#111" stroke="none"/><circle cx=".6" cy="-3.8" r=".4" fill="#111" stroke="none"/>
+  <rect x="-7.6" y="-3.6" width="1.8" height="2.2" fill="#a855f7"/><rect x="5.8" y="-3.6" width="1.8" height="2.2" fill="#a855f7"/><rect x="-11.8" y="-2.6" width="1.4" height="2" fill="#a855f7"/><rect x="10.4" y="-2.6" width="1.4" height="2" fill="#a855f7"/>
+  <path d="M-14 -1q-2-3 0-5 0 2 1.4 2.4M14-1q2-3 0-5 0 2-1.4 2.4" fill="#f97316" stroke="#7c2d12" stroke-width=".4"/>
+  <ellipse cy="-26" rx="9" ry="2.4" fill="#7c3aed" opacity=".28" stroke="none"/></g>`}
+const _monArtM=monArt;monArt=(t,col,big)=>t!==16?_monArtM(t,col,big):`<g class="mon m16" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="60" rx="22" ry="4" fill="#0004" stroke="none"/><g class="mb">
+ <ellipse class="aura" cx="32" cy="32" rx="31" ry="30" fill="#7f1d1d" opacity=".25" stroke="none"/>
+ <path d="M8 58q-2-26 10-34l14 6 14-6q12 8 10 34z" fill="#1e1b4b"/><path d="M8 58q4-20 12-26M56 58q-4-20-12-26" stroke="#dc2626" stroke-width="2.4" fill="none"/>
+ <path d="M20 58l3-20h18l3 20z" fill="#3b0764"/><path d="M26 42h12l-2 6h-8z" fill="#facc15"/><circle cx="32" cy="45" r="2" fill="#dc2626"/>
+ <path d="M18 24q0-14 14-14t14 14q0 10-14 10T18 24z" fill="#a78bfa"/>
+ <path d="M18 18q-10-2-12-12 6 6 14 6M46 18q10-2 12-12-6 6-14 6" fill="#e7e5e4"/>
+ <path d="M22 11l3-7 3 5 4-6 4 6 3-5 3 7z" fill="#facc15"/><circle cx="32" cy="7.6" r="1.6" fill="#dc2626"/>
+ <g class="eyes"><path d="M23 21l7 2-7 2z" fill="#fde047"/><path d="M41 21l-7 2 7 2z" fill="#fde047"/><circle cx="26" cy="23" r="1.2" fill="#dc2626" stroke="none"/><circle cx="38" cy="23" r="1.2" fill="#dc2626" stroke="none"/></g>
+ <path d="M25 29q7 5 14 0" fill="none"/><path d="M27 29.6l1.4 2.2 1.4-2M34.2 29.6l1.4 2 1.4-2.2" fill="#fff" stroke-width="1"/>
+ <path d="M10 40q-6 4-4 12l6-2M54 40q6 4 4 12l-6-2" fill="#a78bfa"/><path d="M52 30l6-18" stroke-width="3"/><path d="M52 30l6-18" stroke="#78350f" stroke-width="1.6"/><circle cx="58.4" cy="11" r="3.4" fill="#dc2626"/>
+</g></g>`;
+const MF_FL=['見張り小屋','手下の武器庫','手下の宝箱部屋'],MC_FL=['ガイコツ門','やみの回廊','魔王軍の金庫','大魔王の寝室','封印の宝物庫'];
+const mSleep=(n)=>{const d=S.mfs&&S.mfs[n.id];return d!==undefined&&S.day-d<(n.t==='mcastle'?14:7)?(n.t==='mcastle'?14:7)-(S.day-d):0};
+const fortsDown=()=>NODES.filter(n=>n.t==='mfort'&&mSleep(n)).length;
+function mfortMon(n){const i=NODES.filter(x=>x.t==='mfort').indexOf(n),L=26+Math.floor(S.day/4),m=monster(L,'');
+  m.tier=[5,8,10,15][i%4];m.col=['#a8a29e','#7c3aed','#64748b','#b91c1c'][i%4];m.name=['ガイコツ将軍ボーンズ','ドロドロ魔女ヘドラ','鉄仮面騎士ガシャン','三つ首ケルベロス'][i%4];
+  m.hp=m.maxHp=Math.round(m.maxHp*2.2);m.at=Math.round(m.at*1.2);m.df=Math.round(m.df*1.2);m.mg=Math.round(m.mg*1.15);m.gold=0;return m}
+function maouMon(){const L=38+Math.floor(S.day/4),m=monster(L,''),w=1-.12*fortsDown();m.tier=16;m.col='#3b0764';m.name='大魔王ゾルガイア';
+  m.hp=m.maxHp=Math.round(m.maxHp*3.4*w);m.at=Math.round(m.at*1.4*w);m.df=Math.round(m.df*1.35*w);m.mg=Math.round(m.mg*1.4*w);m.sp=Math.round(m.sp*1.15);m.gold=0;return m}
+const canMH=p=>hasEvil(p,'suri')||hasEvil(p,'king');
+const mhCh=(p,n,d)=>Math.max(.03,clamp(kingChance(p)*(n.t==='mfort'?.95:.75)+fxS(p,'est')*.5,.06,.8)*Math.pow(.75,d-1));
+async function maouSpace(p,n){
+  S.mfs=S.mfs||{};const isC=n.t==='mcastle',nm=isC?'大魔王の城':mfortName(n),sl=mSleep(n);
+  const m=sl?null:isC?maouMon():mfortMon(n);
+  let go;
+  if(p.human){
+    const opts=[];if(m)opts.push({t:'たたかう！',v:'fight',s:`${m.name}（Lv${m.lv}）と勝負`});
+    opts.push({t:'しのびこむ（盗み）',v:'heist',s:canMH(p)?`成功率${Math.round(mhCh(p,n,1)*100)}%・奥ほどお宝がすごい（全${isC?5:3}階）。大魔王軍から盗んでも懸賞金はつかない！`:'悪さ「スリの技」か「王宮しのびこみ」を覚えると、ここでも盗める',dis:!canMH(p)});
+    opts.push({t:'引き返す',v:null,main:true});
+    mCls='evT';
+    go=await ask(nm,`<div class="robH mcsH">${m?monSvg(m):`<svg viewBox="-14 -26 28 31" style="width:80px">${isC?maouCastleArt():mfortArt(NODES.filter(x=>x.t==='mfort').indexOf(n))}</svg>`}<p>${m?`${isC?'最難関！ ':''}<b>${esc(m.name)}</b>（Lv${m.lv}・HP${m.maxHp}）が待ちかまえている！<br><small>${isC?`倒せば超大金・全能力+4・伝説のお宝！${fortsDown()?`<br>手下の城が${fortsDown()}つ落ちていて、大魔王は${fortsDown()*12}%弱っている！`:'<br>手下の城を落とすほど大魔王は弱くなる。'}`:'倒せば大金・全能力+1・エンチャントの石。大魔王も弱くなる！'}</small>`:`主は倒されて眠っている…（あと${sl}日）`}</p></div>`,opts);
+  }else{
+    if(m&&pPower(p)*(.85+R()*.3)>power(m)*1.05&&p.hp>p.maxHp*.85)go='fight';
+    else if(canMH(p)&&p.hp>p.maxHp*.5&&R()<.7)go='heist';
+  }
+  if(!m&&!go){const g=ri(150,400);p.gold+=g;render();await note(p,nm,`主はいない…。落ちていた${g}Gを拾った。`);return}
+  if(go==='heist')return doEvil(p,'mheist');
+  if(go!=='fight'){log(`${p.name}は${nm}から引き返した`);return}
+  const r=await fightMonster(p,m,{title:`${isC?'最終決戦！ ':''}${m.name} があらわれた！`});
+  if(r!=='win')return;
+  S.mfs[n.id]=S.day;
+  const g=isC?6000+S.day*120:1500+S.day*40,up=isC?4:1;p.gold+=g;for(const k of ['at','df','mg','sp'])p[k]+=up;p.maxHp+=isC?30:10;p.hp=p.maxHp;
+  flash('#FFE082');confetti(n.id);lvPillar(p);initTokens();render();renderNodes();
+  log(`${p.name}が${m.name}を倒した！`);
+  const got=isC?legendLoot(p):[];
+  if(p.human){mCls='lvT';await ask(isC?'大魔王をたおした！！！':`${nm}を落とした！`,`<p><b>${g}G</b>と、全能力+${up}・最大HP+${isC?30:10}！</p>${got.map(x=>`<p>✨ <b>${esc(x.n)}</b><br><small>${esc(x.d)}</small></p>`).join('')}<p><small>${isC?'大魔王は14日間眠りについた。':'手下は7日間眠る。そのあいだ大魔王は弱くなる！'}</small></p>`,[{t:'やったー！',v:1,main:true}])}
+  else{toast(`${p.name}が${m.name}を倒した！`);await sleep(TEST?0:1200)}
+  await gainStone(p,3,`${m.name}の宝箱から`);if(isC)await gainStone(p,3,'大魔王の玉座の裏から');
+  p.mkill=(p.mkill||0)+(isC?1:0);
+  await qHook(p,'boss');
+}
+async function maouHeist(p){
+  const n=NODES[p.node],isC=n.t==='mcastle',FL=isC?MC_FL:MF_FL,nm=isC?'大魔王の城':mfortName(n);
+  const k=hasEvil(p,'king')?'king':'suri';evUse(p,k);p.evilD=S.day;
+  let d=1,gain=0,got=[];
+  while(d<=FL.length){
+    const ch=mhCh(p,n,d),ok=R()<ch;
+    await spinFx(p,ch,ok,`${nm}：${FL[d-1]}（${d}/${FL.length}階）`,'しめしめ…成功！','「くせ者だーっ！」');
+    if(!ok){
+      const m=isC?mfortMon(n):monster(20+Math.floor(S.day/4)+d*2,'');if(isC){m.name='魔王軍の親衛隊長';m.hp=m.maxHp=Math.round(m.maxHp*.8)}else{m.name='手下の見張り番';m.tier=5;m.col='#78716c'}
+      if(p.human)await ask('見つかった！',`<div class="robH">${monSvg(m)}<p><b>${esc(m.name)}</b>がおそってきた！<br><small>負けると盗んだお金の半分を落とす</small></p></div>`,[{t:'たたかう！',v:1,main:true}]);
+      const r=await fightMonster(p,m,{title:`${m.name}とバトル！`});
+      if(r!=='win'&&gain>0){const l=Math.round(gain/2);p.gold=Math.max(0,p.gold-l);gain-=l;log(`${p.name}は盗んだ${l}Gを落とした`)}
+      break}
+    p.thf=(p.thf||0)+1;
+    const g=Math.round((isC?650:320)*d*(1+S.day/30));p.gold+=g;gain+=g;got.push(`${g}G`);
+    const nn=NODES[p.node];floatText(nn.x,nn.y-8,`+${g}G`,'#FFD54F');sfx('coin');render();
+    if(d>=2&&R()<(isC?.55:.35)){await gainStone(p,R()<(isC?.6:.3)?3:2,`${FL[d-1]}の奥で`);got.push('エンチャントの石')}
+    if(isC&&d===FL.length){const L=legendLoot(p);got.push(...L.map(x=>x.n));p.mheist=(p.mheist||0)+1;flash('#FFE082');confetti(p.node);
+      if(p.human){mCls='lvT';await ask('封印の宝物庫を破った！！',`<p>大魔王の秘宝を手に入れた！</p>${L.map(x=>`<p>✨ <b>${esc(x.n)}</b><br><small>${esc(x.d)}</small></p>`).join('')}`,[{t:'すごい！',v:1,main:true}])}break}
+    if(d>=FL.length)break;
+    const nx=mhCh(p,n,d+1);let more;
+    if(p.human)more=await ask(`${FL[d-1]}を突破！`,`<p>ここまでで <b>${gain}G</b>！ さらに奥の「<b>${FL[d]}</b>」へ進む？<br>成功率 <b>${Math.round(nx*100)}%</b>（見つかったら見張りとバトル）</p>`,[{t:'もっと奥へ！',v:1,main:true},{t:'ここで逃げる',v:0}]);
+    else more=nx>(p.pers==='akutou'||p.pers==='gametsui'?.25:.35)&&p.hp>p.maxHp*.6;
+    if(!more)break;d++;
+  }
+  log(`${p.name}が${nm}にしのびこんだ：${got.join('・')||'収穫なし'}`);
+  if(!p.human&&got.length)toast(`${p.name}が${nm}から${got[0]}を盗み出した！`);
+  if(p.human&&got.length)await note(p,'こっそり脱出！',`${nm}から ${got.join('・')} を盗み出した！<br><small>大魔王軍からの盗みなので懸賞金はつかない。</small>`);
+}
+const _deM=doEvil;doEvil=async function(p,v){if(v==='mheist')return maouHeist(p);return _deM(p,v)};
+const _eoM=evilOpts;evilOpts=function(p){const o=_eoM(p),n=NODES[p.node];if((n.t==='mfort'||n.t==='mcastle')&&canMH(p))o.push({t:`${n.t==='mcastle'?'大魔王の城':mfortName(n)}にしのびこむ`,v:'mheist',s:`成功率${Math.round(mhCh(p,n,1)*100)}%・奥ほどお宝（全${n.t==='mcastle'?5:3}階）。懸賞金はつかない`});return o};
+const _landM2=land;land=async function(p){const n=NODES[p.node];const r=await _landM2(p);if(S&&!S.over&&!p.ko&&p.node===n.id&&(n.t==='mfort'||n.t==='mcastle'))await maouSpace(p,n);return r};
+
+globalThis.__M={maouSpace:(...a)=>maouSpace(...a),maouHeist:(...a)=>maouHeist(...a),maouMon,mfortMon,mhCh};
 globalThis.__F={forgeMenu:(...a)=>forgeMenu(...a),showDetail:(...a)=>showDetail(...a),fieldMenu:(...a)=>fieldMenu(...a),fxS,eqX,eqUp,forgeUp:(...a)=>forgeUp(...a),forgeEnchant:(...a)=>forgeEnchant(...a),cpuForge:(...a)=>cpuForge(...a),gainStone:(...a)=>gainStone(...a),gainCursed:(...a)=>gainCursed(...a),doEvil:(...a)=>doEvil(...a),evilOpts:(...a)=>evilOpts(...a),dayStart:(...a)=>dayStart(...a),resolve:(...a)=>resolve(...a),fighter:(...a)=>fighter(...a),AT,DF,MG,SPD,LK:(...a)=>LK(...a),townBuild:(...a)=>townBuild(...a),land:(...a)=>land(...a),treeNodes:(...a)=>treeNodes(...a),treeHtml:(...a)=>treeHtml(...a),TREE,TREE_X,SKILLS,ENCH,EQUIP,shopGoods:(...a)=>shopGoods(...a),gearMenu:(...a)=>gearMenu(...a),equipNew:(...a)=>equipNew(...a),bagName,guardLv,darkShop:(...a)=>darkShop(...a),sellGoods:(...a)=>sellGoods(...a)};
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
