@@ -2280,7 +2280,7 @@ async function useItem(p,idx,target){
 async function humanField(p){
   if(p.sealed){p.sealed=false;if(p.items.length)await ask('ペタペタ付箋','<p>持ち物に付箋が貼られていて、このターンはアイテムが使えない…</p>',[{t:'ぐぬぬ',v:1}]);return}
   while(true){
-    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true,s:'スペースキーでもOK'},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'魔法・技',v:'fmag',cls:'sub mgB'},{t:'スキル',v:'skill',cls:'sub skB'},{t:'株',v:'stock',cls:'sub stB'},{t:allyOf(p)?`同盟（${allyOf(p).name}）`:'同盟',v:'ally',cls:'sub alB'},{t:pactOn(p)?'わるさ（全部）':'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
+    const v=await actAsk(`<div><div class="who">${esc(p.name)}のターン</div>${p.dark>0?`${DFORM[p.dform||'demon'].n} あと${p.dark}日！`:'ルーレットの前にアイテム・魔法も使えるよ'}</div>`,[{t:'ルーレット',v:'roll',main:true,s:'スペースキーでもOK'},{t:`アイテム（${p.items.length}）`,v:'item',dis:!p.items.length,cls:'sub'},{t:`装備（袋${(p.bag||[]).length}）`,v:'gear',cls:'sub'},{t:'魔法・技',v:'fmag',cls:'sub mgB'},{t:'スキル',v:'skill',cls:'sub skB'},{t:'株',v:'stock',cls:'sub stB'},...(ALLY_ON?[{t:allyOf(p)?`同盟（${allyOf(p).name}）`:'同盟',v:'ally',cls:'sub alB'}]:[]),{t:pactOn(p)?'わるさ（全部）':'わるさ',v:'evil',dis:p.evilD===S.day||!evilOpts(p).length,cls:'sub evB'}].concat(p.dark>0?[{t:`${DFORM[p.dform||'demon'].sh}の力`,v:'dark',dis:p.darkUsed===S.day,cls:'sub dkB'}]:[]));
     if(v==='roll')return;
     if(v==='evil'){await humanEvil(p);if(p.ko)return 'stop';continue}
     if(v==='gear'){await gearMenu(p);continue}
@@ -4451,7 +4451,7 @@ persSay=function(p,k){const P=PERS[p.pers];if(!P||!P.say[k])return;const l=pick(
 
 // ---- 新しい性格 ----
 PERS.shitsukoi={n:'しつこい',c:'#be123c',d:'やられた恨みは忘れない。仕返しするまで追いかけてくる',mag:.7,duel:.85,evil:.15,say:{turn:['…忘れてないからな','恨み帳に書いておこう','次は負けない'],duel:['ここで会ったが百年目！'],mean:['仕返しだ！'],evil:['恨みはらさでおくべきか']},pick:{}};
-PERS.nakama={n:'仲間思い',c:'#0d9488',d:'同盟が大好き。トップをみんなで止めようとする',mag:.45,duel:.55,evil:.05,say:{turn:['みんなで力を合わせよう！','ひとりじめはよくないよ','仲間がいると心強いね'],duel:['ごめんね、勝負！'],mean:['みんなのためなんだ'],evil:['…ちょっとだけ']},pick:{gold:8,spring:8}};
+PERS.nakama={n:'仲間思い',c:'#0d9488',d:'仲間思い。トップをみんなで止めようとする',mag:.45,duel:.55,evil:.05,say:{turn:['みんなで力を合わせよう！','ひとりじめはよくないよ','仲間がいると心強いね'],duel:['ごめんね、勝負！'],mean:['みんなのためなんだ'],evil:['…ちょっとだけ']},pick:{gold:8,spring:8}};
 
 // ---- 口ゲンカのセリフ ----
 const TAUNT={
@@ -4475,7 +4475,8 @@ function grudge(p,o,v){if(!p||!o||p===o)return;p.grd=p.grd||{};p.grd[o.id]=Math.
 function grudgeTop(p){if(!p.grd)return null;let best=null,bv=2.5;for(const id in p.grd){const o=PB(+id);if(o&&!o.ko&&p.grd[id]>bv){bv=p.grd[id];best=o}}return best}
 
 // ---- 一時同盟 ----
-const allyRec=p=>S&&(S.ally||[]).find(a=>(a.a===p.id||a.b===p.id)&&a.until>=S.day);
+const ALLY_ON=false; // Kkk 2026-12-21「同盟はいったん無くして」→ true で元に戻る
+const allyRec=p=>ALLY_ON&&S&&(S.ally||[]).find(a=>(a.a===p.id||a.b===p.id)&&a.until>=S.day);
 const allyOf=p=>{const a=allyRec(p);return a?PB(a.a===p.id?a.b:a.a):null};
 const allied=(p,o)=>allyOf(p)===o;
 function allyAccept(c,h){
@@ -4483,7 +4484,7 @@ function allyAccept(c,h){
   if(grd(c,h)>=3)return .1;
   return {nakama:.95,seigi:.75,nonbiri:.7,gametsui:.5,collector:.55,sentou:.5,ijiwaru:.55,akutou:.6,shitsukoi:.45}[c.pers]??.5;
 }
-async function allyMake(a,b,why){
+async function allyMake(a,b,why){if(!ALLY_ON)return;
   S.ally=(S.ally||[]).filter(x=>x.until>=S.day&&x.a!==a.id&&x.b!==a.id&&x.a!==b.id&&x.b!==b.id);
   const tg=S.players.filter(o=>o!==a&&o!==b).reduce((x,y)=>assets(x)>assets(y)?x:y);
   S.ally.push({a:a.id,b:b.id,tg:tg.id,until:S.day+5});
@@ -4606,7 +4607,7 @@ async function dayStart(){
       const base={ijiwaru:.16,akutou:.2,gametsui:.1,shitsukoi:.06,sentou:.05,collector:.04}[p.pers]||0;const ch=base*(assets(o)>assets(p)?1.6:1);
       if(R()<ch){await betray(p);break}}}}
   // CPU同士・CPUからの同盟のさそい
-  if(S.day>=5&&!(S.ally&&S.ally.length)&&R()<.3){
+  if(ALLY_ON&&S.day>=5&&!(S.ally&&S.ally.length)&&R()<.3){
     const rank=[...S.players].sort((a,b)=>assets(b)-assets(a)),top=rank[0];
     if(assets(top)>assets(rank[1])*1.25){const rest=rank.slice(1).filter(p=>!p.ko);
       const cpus=rest.filter(p=>!p.human),h=rest.find(p=>p.human);
