@@ -2110,8 +2110,8 @@ async function land(p){
       break;
     }
     case 'castle':{
-      p.hp=p.maxHp;
-      let m='HPが全回復した！';
+      p.hp=p.maxHp;mpGain(p,mpMax(p));
+      let m=`HPとMPが全回復した！（HP ${p.hp}/${p.maxHp}・MP ${mpOf(p)}/${mpMax(p)}）`;
       if(p.name!==p.orig){
         const fix=p.human?await ask('王様の城',`<p>${m}<br>王様「その名前…変えられてしまったのか？」</p>`,[{t:`「${p.orig}」に戻す`,v:1},{t:'このままでいい',v:0}]):1;
         if(fix){p.name=p.orig;log(`${p.name}は名前を元に戻した`)}
