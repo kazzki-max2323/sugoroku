@@ -1119,6 +1119,7 @@ function monArt(t,col,big){
 }
 const monSvg=m=>`<svg viewBox="0 0 64 64" class="cs">${monArt(m.tier||0,m.col)}</svg>`;
 const avatar=(c,mood)=>c.monster?monSvg(c):charSvg(c.cls,c.col,mood,c.dark);
+const avB=(c,mood)=>window.__avB?window.__avB(c,mood):avatar(c,mood);
 
 // ===== マップのアート =====
 const INKS=`stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -1854,7 +1855,7 @@ async function playHit(r,aC,dC,att,def,side){
     slashFx(tS,aC==='str');
   }
   // くらった側
-  if(!tgt.monster){tf.innerHTML=avatar(tgt,'hurt');setTimeout(()=>{if(tgt.hp>0&&tf.querySelector('svg'))tf.innerHTML=avatar(tgt)},700)}
+  if(!tgt.monster){tf.innerHTML=avB(tgt,'hurt');setTimeout(()=>{if(tgt.hp>0&&tf.querySelector('svg'))tf.innerHTML=avB(tgt)},700)}
   fx(tf,'hurt');dmgPop(tS,r.dmg,r.counter||r.crit);
   if(r.counter||r.crit||r.dmg>=tgt.maxHp*.3)shake($('bt'));
 }
@@ -1925,8 +1926,8 @@ async function battle(A,B,o={}){
   else if(o.pvp&&dealt.get(A)!==dealt.get(B)){winner=dealt.get(A)>dealt.get(B)?A:B;loser=winner===A?B:A}
   if(show){
     setCard('cdA','','none');setCard('cdB','','none');
-    if(ko){const ls=side(loser);if(!loser.monster)$('fg'+ls).innerHTML=avatar(loser,'ko');koFx(ls)}
-    if(winner){const ws=side(winner);if(!winner.monster)$('fg'+ws).innerHTML=avatar(winner,'win');fx($('fg'+ws),'win')}
+    if(ko){const ls=side(loser);if(!loser.monster)$('fg'+ls).innerHTML=avB(loser,'ko');koFx(ls)}
+    if(winner){const ws=side(winner);if(!winner.monster)$('fg'+ws).innerHTML=avB(winner,'win');fx($('fg'+ws),'win')}
     const hw=winner&&winner.human,hl=loser&&loser.human;
     await cutin(hw?'WIN!':hl?'LOSE…':winner?'決着！':'DRAW',hl?'#7dd3fc':'#F59E0B',800);
     bMsg(ko?`${esc(loser.name)}は倒れた！ <b>${esc(winner.name)}</b> の勝ち！`:winner?`時間切れ！ 与えたダメージが多い <b>${esc(winner.name)}</b> の判定勝ち！`:'引き分け！');
@@ -6510,7 +6511,7 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
   const st=document.createElement('style');st.textContent='#bbg .bbgI{position:absolute;inset:0;background-size:cover;background-position:50% 70%;image-rendering:auto}';document.head.appendChild(st)}}
  // キャラとモンスターの絵（Geminiで作ったドット絵風）。闇落ち中のキャラはSVGのまま
  {const CI=window.CHARIMG;if(CI){
-  let SIDE_=0;const _sfI=setFig;setFig=function(){SIDE_=1;try{return _sfI.apply(this,arguments)}finally{SIDE_=0}};
+  let SIDE_=0;const _sfI=setFig;setFig=function(){SIDE_=1;try{return _sfI.apply(this,arguments)}finally{SIDE_=0}};window.__avB=(c,m)=>{SIDE_=1;try{return avatar(c,m)}finally{SIDE_=0}};
   let defs='';for(const g of ['c','m','d','s','b'])for(const k in CI[g]||{}){const [u,w,h]=CI[g][k];defs+=`<image id="ci_${g}_${CI[g][k][3]}" href="${u}" width="${w}" height="${h}"/>`}
   const hs=document.createElement('div');hs.style.cssText='position:absolute;width:0;height:0;overflow:hidden';hs.innerHTML=`<svg width="0" height="0"><defs>${defs}</defs></svg>`;document.body.prepend(hs);
   const fit=(g,k,top,mw)=>{const [,w,h,id]=CI[g][k];let H=60-top,W=H*w/h;if(W>mw){W=mw;H=W*h/w}const s=W/w;return `<use href="#ci_${g}_${id}" transform="translate(${(32-W/2).toFixed(2)} ${(60-H).toFixed(2)}) scale(${s.toFixed(4)})"/>`};
