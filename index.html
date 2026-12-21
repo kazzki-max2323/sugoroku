@@ -197,6 +197,15 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .tk3.warpIn .tb{animation:wOut .6s ease-out reverse}
 @keyframes wOut{to{transform:scale(.1,1.8) rotate(540deg);opacity:0}}
 .tk3.dk .tb{filter:drop-shadow(0 0 8px #a855f7)}
+#mBox:has(.tree.tw3),#mBox:has(.tree.tw4){width:min(100%,640px)}.tree.tw3 .tn,.tree.tw4 .tn{min-width:0;font-size:11px;padding:2px 5px 2px 2px}.tree.tw4 .tbr{gap:5px}.tree.tw4 .tn b{white-space:normal;line-height:1.1}
+.upN{font-style:normal;color:#ea580c;font-weight:900;margin-left:2px}.enN{font-style:normal;margin-left:1px;font-size:.85em}.cuN{font-style:normal;background:#7c3aed;color:#fff;border-radius:6px;padding:0 4px;font-size:.8em;margin-left:3px}
+.stoneL{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.stoneL b{background:color-mix(in srgb,var(--ec) 25%,#fff);border:1.5px solid var(--ink);border-radius:8px;padding:0 5px;font-size:11px}
+.forgeT .anvS{width:110px;height:110px;flex:none;overflow:visible}.anvHam{transform-origin:56px 14px;animation:anvH .42s cubic-bezier(.5,0,.6,1) infinite}@keyframes anvH{0%,100%{transform:rotate(-38deg)}55%{transform:rotate(8deg)}65%{transform:rotate(4deg)}}
+.anvSpk circle{transform-box:fill-box;animation:anvS .42s ease-out infinite}@keyframes anvS{0%,50%{opacity:0;transform:rotate(var(--a)) translate(0,0)}60%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translate(0,-14px)}}
+.anvItem{animation:anvI .42s ease-in-out infinite}@keyframes anvI{50%,60%{filter:brightness(1.8) drop-shadow(0 0 3px #fb923c)}}
+.anvSpk2 circle{animation:anvS2 1.2s ease-out infinite}.anvSpk2 circle:nth-child(2){animation-delay:.3s}.anvSpk2 circle:nth-child(3){animation-delay:.6s}.anvSpk2 circle:nth-child(4){animation-delay:.9s}@keyframes anvS2{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,-16px)}}
+.enBox .bfArt{filter:drop-shadow(0 0 14px var(--ec)) drop-shadow(0 6px 0 #0005)}.enRing{position:absolute;top:0;left:50%;width:190px;height:190px;margin-left:-95px;border-radius:50%;border:4px dashed var(--ec);box-shadow:0 0 30px var(--ec),inset 0 0 30px var(--ec);animation:enR 2.4s linear infinite;opacity:.9}@keyframes enR{to{transform:rotate(360deg)}}
+@media (min-width:1000px){#mBox.wideM #mBtns{grid-template-columns:1fr 1fr 1fr!important}#mBox.wideM #mBtns button{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -917,12 +926,12 @@ const HL=new Map();let pickRes=null;
 
 function newPlayer(id,name,cls,human){
   const c=CLASSES[cls];
-  return skBoot({id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1,A:-1,R:-1},skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0,jx:{},skl:[],sk:[],slots:3,skCd:{}});
+  return skBoot({id,name,orig:name,mark:name[0],cls,col:PCOL[id],human,node:0,lv:1,exp:0,hp:c.hp,maxHp:c.hp,at:c.at,df:c.df,mg:c.mg,sp:c.sp,gold:300,items:['heal'],eq:{W:-1,S:-1,M:-1,A:-1,R:-1,B:-1},eqx:{},stones:[],skip:0,ko:false,shoe:false,jw:{[cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0,jx:{},skl:[],sk:[],slots:3,skCd:{}});
 }
 function fixPlayer(p){const d={jw:{[p.cls]:0},am:null,dm:null,curse:0,glue:false,dark:0,qn:{},wanted:0};for(const k in d)if(p[k]===undefined)p[k]=d[k];for(const k in EQUIP)if(p.eq[k]===undefined)p.eq[k]=-1;return p}
-const eqv=(p,s)=>p.eq[s]>=0?EQUIP[s].l[p.eq[s]][1]:0;
+const eqv=(p,s)=>p.eq[s]>=0&&EQUIP[s].l[p.eq[s]]?EQUIP[s].l[p.eq[s]][1]+eqUp(p,s):0;
 const DK=p=>p.dark>0?DFORM[p.dform||'demon'].mul+(p.dbonus||0):1,CU=p=>p.curse>0?.7:1;
-const AT=p=>Math.round((p.at+eqv(p,'W'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A'))*DK(p)),SPD=p=>p.sp+eqv(p,'R'),MG=p=>Math.round((p.mg+eqv(p,'M'))*DK(p)*CU(p));
+const AT=p=>Math.round((p.at+eqv(p,'W')+fxS(p,'at'))*DK(p)*CU(p)),DF=p=>Math.round((p.df+eqv(p,'S')+eqv(p,'A')+eqv(p,'B')+fxS(p,'df'))*DK(p)),SPD=p=>p.sp+eqv(p,'R')+fxS(p,'sp'),MG=p=>Math.round((p.mg+eqv(p,'M')+fxS(p,'mg'))*DK(p)*CU(p));
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const PB=id=>S.players.find(x=>x.id===id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.ams||[]).reduce((s,k)=>s+AMAG[k].p/2,0)+(p.dms||[]).reduce((s,k)=>s+DMAG[k].p/2,0)+(p.fms||[]).reduce((s,k)=>s+(typeof FSP!=='undefined'&&FSP[k]?FSP[k].p/2:0),0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
@@ -942,7 +951,7 @@ function monster(L,suffix=''){
   const t=LADDER[i],[n,col]=monInfo(t),hp=Math.round(10+L*6.5);
   return {name:n+suffix,lv:L,tier:t,hp,maxHp:hp,at:Math.round(4+L*2),df:Math.round(2+L*1.5),mg:Math.round(3+L*1.7),sp:Math.round(3+L*1.05),col,monster:true,exp:9+L*7,gold:25+L*20};
 }
-const guardLv=t=>t.lv*2+(t.owner!==null?2:0)+Math.floor(S.day/12)+((t.b&&t.b.wall)||0)*3;
+const guardLv=t=>t.lv*2+(t.owner!==null?2:0)+Math.floor(S.day/12)+((t.b&&t.b.wall)||0)*3+(t.gup||0)*3;
 
 // ===== アート（インラインSVG） =====
 const INK='#3A2628';
@@ -1550,7 +1559,7 @@ function renderPlayers(){
 }
 function showDetail(id){
   const p=S&&S.players.find(x=>x.id===id);if(!p)return;
-  const eq=Object.entries(EQUIP).map(([s,E])=>`<span>${E.n}：${p.eq[s]>=0?esc(E.l[p.eq[s]][0])+`（${STN[E.k].slice(0,1)}+${E.l[p.eq[s]][1]}）`:'なし'}</span>`).join('');
+  const eq=Object.entries(EQUIP).map(([s,E])=>`<span${p.eq[s]>=0?` data-tip="${esc(eqTip(p,s))}"`:''}>${E.n}：${p.eq[s]>=0?eqLab(p,s):'なし'}</span>`).join('')+stoneHtml(p);
   const it=p.items.length?p.items.map(k=>`<span data-tip="${esc(ITEMS[k].n+'｜アイテム｜'+ITEMS[k].d)}">${ITEMS[k].n}</span>`).join(''):'<small>なし</small>';
   const tw=townsOf(p);const twH=tw.length?tw.map(t=>`<span>${esc(t.n)} ${t.val}G</span>`).join(''):'<small>まだ無い</small>';
   const st=[['攻撃',p.at,AT(p)],['防御',p.df,DF(p)],['魔力',p.mg,MG(p)],['素早さ',p.sp,SPD(p)],['運',lkBase(p),LK(p)]].map(([l,b,v])=>`<div><small>${l}</small>${v}${v>b?`<em> +${v-b}</em>`:''}</div>`).join('');
@@ -1720,6 +1729,8 @@ function resolve0(aC,dC,a,d){
     if(c==='大怪盗')return {to:'def',dmg:phys(a,d,1.1*gk),text:'ごっそり大泥棒！',steal:'gold15'};
     if(c==='闇の魔導士')return {to:'def',dmg:magic(a,d,dC==='mguard'?.9:1.6),text:'ダークネス・ドレイン！ 命を吸い取った！',heal:Math.round(a.maxHp*.25)};
     if(c==='王国の大スター')return {to:'def',dmg:phys(a,d,.9*gk)+phys(a,d,.9*gk),text:'アンコール乱舞！ 2連続攻撃！',heal:Math.round(a.maxHp*.2),crit:true};
+    if(c==='カンカン鍛冶師')return {to:'def',dmg:phys(a,d,1.5*gk)+Math.max(1,Math.round(a.at*.3)),text:'まっ赤な焼き入れ！ 灼熱の金づちでカンカーン！',crit:true};
+    if(c==='ルーン細工師')return {to:'def',dmg:magic(a,d,dC==='mguard'?.7:1.2)+phys(a,d,.8*gk),text:'ルーン・バースト！ 刻んだ文字が光って大爆発！',crit:true};
   }
   if(aC==='atk'){
     if(dC==='guard')return {to:'def',dmg:phys(a,d,d.cls==='鉄壁ガードマン'?.4:d.cls==='ドスコイ力士'?.45:.6),text:'しっかり防いだ。'};
@@ -2469,7 +2480,7 @@ async function sellGoods(p){
   while(true){
     const opts=[];
     p.items.forEach((k,i)=>opts.push({t:`${ITEMS[k].n}　→ ${Math.round(ITEMS[k].p/2)}G`,v:{k,i},s:'アイテム：'+ITEMS[k].d}));
-    for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`,cls:'eqOn'})}
+    for(const [s,E] of Object.entries(EQUIP))if(p.eq[s]>=0&&!eqCursed(p,s)){const l=E.l[p.eq[s]];opts.push({t:`${l[0]}　→ ${Math.round(l[2]/2)}G`,v:{eq:s},s:`装備中の${E.n}（売ると外れる）`,cls:'eqOn'})}
     (p.ams||[]).forEach(k=>opts.push({t:`${AMAG[k].n}　→ ${Math.round(AMAG[k].p/2)}G`,v:{am:k},s:'覚えている攻撃魔法（売ると忘れる）',cls:'eqOn'}));
     (p.fms||[]).forEach(k=>FSP[k]&&opts.push({t:`${FSP[k].n}　→ ${Math.round(FSP[k].p/2)}G`,v:{fs:k},s:'覚えているフィールド魔法（売ると忘れる）',cls:'eqOn'}));
     (p.dms||[]).forEach(k=>opts.push({t:`${DMAG[k].n}　→ ${Math.round(DMAG[k].p/2)}G`,v:{dm:k},s:'覚えている防御魔法（売ると忘れる）',cls:'eqOn'}));
@@ -2562,7 +2573,7 @@ async function shop2(p){
     }
     opts.unshift({t:'持ち物を売る',v:{act:'sell'},s:'アイテム・装備・魔法を半額で買い取り',cls:'sellB'},...(hasEvil(p,'shoprob')?[{t:'店をおそう（商品を盗む）',v:{act:'rob'},s:'成功すれば タダ！ 失敗したら店主とバトル',cls:'robB'}]:[]));
     opts.push({t:'店を出る',v:null,main:true});
-    const eqTxt=kind==='M'?`杖：${EQUIP.M.l[p.eq.M][0]} ／ 覚えた攻撃魔法：${magNames(p,'am')} ／ 防御魔法：${magNames(p,'dm')} ／ フィールド魔法：${(p.fms||[]).map(k=>FSP[k]?FSP[k].n:'').join('・')||'なし'}（魔法は装備しないで、戦闘の「魔法」から選んで使う）`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
+    const eqTxt=kind==='M'?`杖：${p.eq.M>=0?EQUIP.M.l[p.eq.M][0]:'なし'} ／ 覚えた攻撃魔法：${magNames(p,'am')} ／ 防御魔法：${magNames(p,'dm')} ／ フィールド魔法：${(p.fms||[]).map(k=>FSP[k]?FSP[k].n:'').join('・')||'なし'}（魔法は装備しないで、戦闘の「魔法」から選んで使う）`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
     mCls='shopT shop'+kind;
     const v=await ask(nm,`<div class="shopH">${shopSign(kind,t)}<p><span class="tierB t${t}">品ぞろえ ${'★'.repeat(t+1)}${'☆'.repeat(3-t)}</span> 所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${disc(p,kind)<1?` ・ <b style="color:#E11D48">${Math.round((1-disc(p,kind))*100)}%引き</b>`:''}<br><small>${eqTxt}${t<3?'<br>お城から遠い店ほど、強い品物を売ってるらしい…':''}</small></p></div>`,opts);
     if(!v)break;
@@ -3489,10 +3500,10 @@ function persSay(p,k){
 // ===== 装備袋：いくつも持てて自由に付けかえ =====
 const BAG_MAX=12;
 const bagSlot=b=>b.am?'攻撃魔法':b.dm?'防御魔法':EQUIP[b.s].n;
-const bagName=b=>b.am?AMAG[b.am].n:b.dm?DMAG[b.dm].n:EQUIP[b.s].l[b.i][0];
-const bagPrice=b=>Math.round((b.am?AMAG[b.am].p:b.dm?DMAG[b.dm].p:EQUIP[b.s].l[b.i][2])/2);
-const bagStat=b=>b.am?AMAG[b.am].d:b.dm?DMAG[b.dm].d:`${STN[EQUIP[b.s].k]}+${EQUIP[b.s].l[b.i][1]}`;
-const bagPow=b=>b.am?AMAG[b.am].m*100:b.dm?Object.keys(DMAG).indexOf(b.dm):EQUIP[b.s].l[b.i][1];
+const bagName=b=>b.am?AMAG[b.am].n:b.dm?DMAG[b.dm].n:EQUIP[b.s].l[b.i][0]+xSuf(b.s,b.i,b.x);
+const bagPrice=b=>Math.round((b.am?AMAG[b.am].p:b.dm?DMAG[b.dm].p:EQUIP[b.s].l[b.i][2]*(1+xVal(b.x)))/2);
+const bagStat=b=>b.am?AMAG[b.am].d:b.dm?DMAG[b.dm].d:`${STN[EQUIP[b.s].k]}+${EQUIP[b.s].l[b.i][1]+xUp(b.s,b.i,b.x)}${enTxt(b.s,b.i,b.x)}`;
+const bagPow=b=>b.am?AMAG[b.am].m*100:b.dm?Object.keys(DMAG).indexOf(b.dm):EQUIP[b.s].l[b.i][1]+xUp(b.s,b.i,b.x)+enCnt(b.s,b.i,b.x)*3;
 function curOf(p,b){return b.am!==undefined?(p.am?{am:p.am}:null):b.dm!==undefined?(p.dm?{dm:p.dm}:null):(p.eq[b.s]>=0?{s:b.s,i:p.eq[b.s]}:null)}
 function wear(p,b){if(b.am!==undefined)p.am=b.am;else if(b.dm!==undefined)p.dm=b.dm;else p.eq[b.s]=b.i}
 function bagPut(p,b){
@@ -3504,9 +3515,9 @@ function equipNew(p,b){const c=curOf(p,b);wear(p,b);if(c&&bagName(c)!==bagName(b
 async function gearMenu(p){
   p.bag=p.bag||[];
   while(true){
-    const cur=[...Object.entries(EQUIP).map(([s,E])=>`<span>${E.n}：<b>${p.eq[s]>=0?esc(E.l[p.eq[s]][0]):'なし'}</b>${p.eq[s]>=0?`（${STN[E.k].slice(0,1)}+${E.l[p.eq[s]][1]}）`:''}</span>`),`<span>攻撃魔法：<b>${esc(magNames(p,'am'))}</b></span>`,`<span>防御魔法：<b>${esc(magNames(p,'dm'))}</b></span>`].join('');
-    const opts=p.bag.map((b,i)=>{const c=curOf(p,b);const up=c?bagPow(b)-bagPow(c):1;return {t:`${bagSlot(b)}：${bagName(b)} にかえる`,v:i+1,s:`${bagStat(b)}${c?`　（今：${bagName(c)}）`:''}${up>0?' ↑':up<0?' ↓':''}`}});
-    const offs=[...Object.entries(EQUIP).filter(([s])=>p.eq[s]>=0).map(([s,E])=>({t:`${E.n}を外して袋へ`,v:'off:'+s,cls:'sub'})),...(p.am?[{t:'攻撃魔法を外して袋へ',v:'off:am',cls:'sub'}]:[]),...(p.dm?[{t:'防御魔法を外して袋へ',v:'off:dm',cls:'sub'}]:[])];
+    const cur=[...Object.entries(EQUIP).map(([s,E])=>`<span${p.eq[s]>=0?` data-tip="${esc(eqTip(p,s))}"`:''}>${E.n}：<b>${p.eq[s]>=0?eqLab(p,s):'なし'}</b></span>`),`<span>攻撃魔法：<b>${esc(magNames(p,'am'))}</b></span>`,`<span>防御魔法：<b>${esc(magNames(p,'dm'))}</b></span>`].join('');
+    const opts=p.bag.map((b,i)=>{const c=curOf(p,b);const up=c?bagPow(b)-bagPow(c):1,cz=b.s!==undefined&&eqCursed(p,b.s);return {t:`${bagSlot(b)}：${bagName(b)} にかえる`,v:i+1,s:cz?'今の装備がのろわれていて外せない！（鍛冶屋か神殿で解呪）':`${bagStat(b)}${c?`　（今：${bagName(c)}）`:''}${up>0?' ↑':up<0?' ↓':''}`,dis:cz}});
+    const offs=[...Object.entries(EQUIP).filter(([s])=>p.eq[s]>=0&&!eqCursed(p,s)).map(([s,E])=>({t:`${E.n}を外して袋へ`,v:'off:'+s,cls:'sub'})),...(p.am?[{t:'攻撃魔法を外して袋へ',v:'off:am',cls:'sub'}]:[]),...(p.dm?[{t:'防御魔法を外して袋へ',v:'off:dm',cls:'sub'}]:[])];
     mCls='gearT';
     const v=await ask('装備の付けかえ',`<div class="gearCur">${cur}</div><p><small>装備袋 ${p.bag.length}/${BAG_MAX}。お店で新しい装備を買ったり、宝箱や超強敵から手に入れたりすると、外した装備は袋に入るよ。袋の装備はお店で半額で売れて、資産にもなる。</small></p>`,
       (opts.length?opts:[{t:'袋はからっぽ',v:0,dis:true}]).concat(offs.length&&p.bag.length<BAG_MAX?[{t:'外す…',v:'offm',cls:'sub'}]:[],[{t:'おわる',v:null,main:true}]));
@@ -3519,7 +3530,7 @@ async function gearMenu(p){
 // CPU：袋の中にもっと強いものがあれば付けかえる
 function cpuGear(p){
   if(!p.bag||!p.bag.length)return;
-  for(let j=p.bag.length-1;j>=0;j--){const b=p.bag[j],c=curOf(p,b);if(!c||bagPow(b)>bagPow(c)){p.bag.splice(j,1);wear(p,b);if(c)p.bag.push(c)}}
+  for(let j=p.bag.length-1;j>=0;j--){const b=p.bag[j];if(!b||(b.s!==undefined&&(eqCursed(p,b.s)||b.x&&b.x.cu===1)))continue;const c=curOf(p,b);if(!c||bagPow(b)>bagPow(c)){p.bag.splice(j,1);wear(p,b);if(c)p.bag.push(c)}}
 }
 
 // ===== お買い物の演出 =====
@@ -3632,10 +3643,12 @@ async function darkShop(p){
       opts.push(p.evils[k]?{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}（MP${evMP(p,k)}）　→ ${Math.round(c/2*p.evils[k]/evMax(p))}Gで売る</span>`,v:{sellE:k,g:Math.round(c/2*p.evils[k]/evMax(p))},s:'覚えている悪さ：'+e.d,cls:'bOn'}:{html:`<span class="shopRow"><i class="mgI" style="background:#4c1d95"></i>${esc(e.n)}　${c}G</span>`,v:{buyE:k,c},s:'悪さの技：'+e.d,dis:p.gold<c})}
     for(const k of BAD_IT){const c=dc(ITEMS[k].p);opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#84cc16"></i>${esc(ITEMS[k].n)}　${c}G</span>`,v:{buyI:k,c},s:'悪いアイテム：'+ITEMS[k].d,dis:p.gold<c||p.items.length>=6})}
     for(const k of Object.keys(p.tr||{}))if(p.tr[k]>0)opts.push({t:`${TR[k].n}${p.tr[k]>1?' ×'+p.tr[k]:''}　→ ${Math.round(TR[k].v*1.3)}G`,v:{tr:k},s:`お宝をこっそり高く買い取り（${stars(TR[k].r)}）`,cls:'eqBag'});
+    darkEqOpts(p,opts);
     opts.push({t:'闇市を出る',v:null,main:true});
     mCls='darkT';
     const v=await ask('ヒミツの闇市',`<div class="shopH">${darkKeeper()}<p><b>「${esc(pick(DARK_SAY))}」</b><br>所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${p.wanted>0?`・懸賞金 ${bounty(p)}G`:''}<br><small>悪さの技を覚えると、ターン中の「わるさ」で使えるよ（覚えた技は何度でも使えるけど、使うたびにMPが要る）。${p.cls==='盗賊'||p.cls==='影の怪盗'?'<b>盗賊は2割引き！</b>':''}</small></p></div>`,opts);
     if(!v)return;
+    if(v.dkx){await darkEqDo(p,v);render();noPin=true;keepScroll=lastScroll;continue}
     if(v.refE){p.gold-=v.c;p.evils[v.refE]=evMax(p);sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.refE].n}」を補充した`);render();noPin=true;keepScroll=lastScroll}
     else if(v.buyE){p.gold-=v.c;p.evils[v.buyE]=evMax(p);sfx('magic');log(`${p.name}が闇市で悪さ「${EVILS[v.buyE].n}」を覚えた`);render();await buyFx(p,{n:EVILS[v.buyE].n,evil:1},v.c,0);noPin=true;keepScroll=lastScroll}
     else if(v.sellE){delete p.evils[v.sellE];p.gold+=v.g;sfx('coin');log(`${p.name}が悪さ「${EVILS[v.sellE].n}」を${v.g}Gで売った`);render();noPin=true;keepScroll=lastScroll}
@@ -4028,8 +4041,78 @@ const TREE={
  '闇の魔導士':['drain','闇',['gokui','ashidome','maou'],'外道',['nigeashi','yamikone','kaitou2']]
 };
 for(const [c,T] of Object.entries(TREE))LEARN[c]=[T[0],...T[2],...T[4]];
-const NCOST=[1,2,3],NJL=[2,3,4];
-function treeNodes(c){const T=TREE[c];if(!T)return [];const o=[{id:T[0],cost:0,jl:1,par:null,br:0,i:-1}];[T[2],T[4]].forEach((L,b)=>L.forEach((id,i)=>o.push({id,cost:NCOST[i],jl:NJL[i],par:i?L[i-1]:T[0],br:b+1,i})));return o}
+// ===== スキル大増量：職業ごとに3本目・4本目の枝（枝の長さも職業ごとにちがう） =====
+// fx のスキルはセットしているあいだ効く（at/df/mg/sp/lk=能力、hpr/mpr=毎日の自動回復、crit/eva=会心・回避、burn=炎の追撃、vamp=吸血、gold=お金マス、fsucc/fcost=鍛冶、enslot=エンチャント枠、est=装備はぎ）
+Object.assign(SKILLS,{
+  tsuyoki:{n:'ちから自慢',t:'bt',fx:{at:3},d:'攻撃力+3'},
+  gankyou:{n:'頑強',t:'bt',fx:{df:3},d:'防御力+3'},
+  reisei:{n:'冷静な頭脳',t:'bt',fx:{mg:3},d:'魔力+3'},
+  karugaru:{n:'身軽',t:'bt',fx:{sp:2},d:'素早さ+2'},
+  kouun:{n:'幸運体質',t:'life',fx:{lk:3},d:'運+3'},
+  mikiri:{n:'見切り',t:'bt',fx:{eva:.06},d:'攻撃をかわす率+6%'},
+  hissatsu:{n:'必殺の眼',t:'bt',fx:{crit:.07},d:'クリティカル率+7%'},
+  honoo:{n:'炎の拳',t:'bt',fx:{burn:.12},d:'攻撃が当たると炎の追撃で+12%ダメージ'},
+  kyuuketsu:{n:'吸血',t:'bt',fx:{vamp:.1},d:'与えたダメージの10%だけHP回復'},
+  kyojin:{n:'巨人の力',t:'bt',fx:{at:8,df:4},cap:1,d:'【奥義】攻撃力+8・防御力+4'},
+  seiten:{n:'聖天の盾',t:'bt',fx:{df:8,eva:.05},cap:1,d:'【奥義】防御力+8・かわす率+5%'},
+  tenma:{n:'天魔の瞳',t:'bt',fx:{mg:8,crit:.06},cap:1,d:'【奥義】魔力+8・クリティカル率+6%'},
+  mugen:{n:'無限の魔力',t:'life',fx:{mpr:.12,mg:4},cap:1,d:'【奥義】毎日MPが12%回復・魔力+4'},
+  mpr1:{n:'ちょろちょろ魔力',t:'life',fx:{mpr:.03},d:'毎日MPが3%回復（自動回復）'},
+  mpr2:{n:'こんこん魔力',t:'life',fx:{mpr:.07},d:'毎日MPが7%回復（自動回復）'},
+  meisou:{n:'瞑想',t:'life',fx:{mpr:.04,mg:2},d:'毎日MPが4%回復・魔力+2'},
+  hinata:{n:'ひなたぼっこ',t:'life',fx:{hpr:.05},d:'毎日HPが5%回復'},
+  takumashii:{n:'たくましい体',t:'life',fx:{hpr:.08,df:2},d:'毎日HPが8%回復・防御力+2'},
+  kinkai:{n:'金塊さがし',t:'mon',fx:{gold:.2},d:'お金マスのお金+20%'},
+  kasegi:{n:'かせぎ頭',t:'mon',fx:{gold:.35,lk:2},cap:1,d:'【奥義】お金マスのお金+35%・運+2'},
+  kaji1:{n:'鍛冶の心得',t:'mon',fx:{fsucc:.05},d:'鍛冶屋の強化の成功率+5%'},
+  kaji2:{n:'名工の腕',t:'mon',fx:{fsucc:.1,fcost:.1},d:'強化の成功率+10%・鍛冶屋の値段10%引き'},
+  kaji3:{n:'神匠',t:'mon',fx:{fsucc:.15,fcost:.25},cap:1,d:'【奥義】強化の成功率+15%・鍛冶屋の値段25%引き'},
+  enA:{n:'エンチャント上手',t:'mon',fx:{fcost:.2},d:'鍛冶屋の値段（強化・エンチャント・解呪）20%引き'},
+  enM:{n:'ルーン彫り',t:'mon',fx:{enslot:1},d:'エンチャント枠+1（自分でつけるとき）'},
+  hagitori:{n:'はぎ取り',t:'evil',fx:{est:.15},d:'悪さ「装備はぎ」の成功率+15%'},
+  kagenuke:{n:'影ぬけ',t:'evil',fx:{eva:.07,sp:1},d:'かわす率+7%・素早さ+1'},
+  yamiuri:{n:'闇の売人',t:'evil',fx:{bmk:.3},d:'闇市で装備を売る値段+30%'}
+});
+const TREE_X={
+ '戦士':[['闘気',['tsuyoki','hissatsu','honoo','kyojin']]],
+ '魔法使い':[['魔力の泉',['mpr1','meisou','mpr2','mugen']]],
+ '盗賊':[['追いはぎ',['hagitori','kagenuke']],['幸運',['kouun','kinkai']]],
+ '行商人':[['目利き',['kouun','kinkai','kasegi']]],
+ 'モグモグ料理人':[['滋養',['hinata','takumashii','meisou']]],
+ 'トントン大工':[['鍛冶仕事',['kaji1','enA']]],
+ 'ピロロン吟遊詩人':[['旅の歌',['karugaru','kouun','mpr1']]],
+ 'ワンワン猛獣使い':[['野性の勘',['mikiri','honoo','kyuuketsu']]],
+ 'ドスコイ力士':[['四股',['gankyou','hinata','tsuyoki','kyojin']]],
+ 'シュシュッと忍者':[['影の道',['karugaru','mikiri','kagenuke','hagitori']]],
+ '鉄壁ガードマン':[['城塞',['gankyou','takumashii','seiten']]],
+ 'お天気博士':[['晴れ間',['mpr1','reisei','mpr2']]],
+ '影の怪盗':[['早業',['hagitori','hissatsu']],['闇商い',['yamiuri','kouun']]],
+ '王国の大スター':[['カリスマ',['kouun','hissatsu','kasegi']]],
+ 'ムキムキ・シェフ':[['肉体美',['tsuyoki','takumashii','kyuuketsu']]],
+ 'カラクリ博士':[['工房',['kaji1','reisei','kaji2']]],
+ 'チョキチョキ美容師':[['センス',['karugaru','kouun']],['裏のお店',['yamiuri','kinkai']]],
+ 'ド派手・不動産王':[['財テク',['kinkai','kasegi']]],
+ '聖騎士':[['祝福',['hinata','gankyou','seiten']]],
+ '大賢者':[['無尽蔵',['meisou','mpr2','mugen']]],
+ '大商人':[['鑑定',['kinkai','enA','kasegi']]],
+ '魔法剣士':[['魔刃',['honoo','reisei','tenma']]],
+ '大怪盗':[['大はぎ取り',['hagitori','yamiuri','kagenuke']]],
+ '闇の魔導士':[['血の契約',['kyuuketsu','mpr1','tenma']]],
+ 'カンカン鍛冶師':[['火床',['honoo','gankyou']]],
+ 'ルーン細工師':[['魔石',['mpr1','reisei','meisou']]]
+};
+// 鍛冶の職業
+Object.assign(CLASSES,{
+  'カンカン鍛冶師':{hp:36,at:8,df:7,mg:3,sp:3,d:'鍛冶の名人・強化の成功率+10%・鍛冶屋2割引き',sk:'まっ赤な焼き入れ',sd:'灼熱の金づちで1.5倍の一撃＋追い打ち'},
+  'ルーン細工師':{hp:38,at:9,df:7,mg:11,sp:5,tree:'カンカン鍛冶師',req:p=>jobL(p,'カンカン鍛冶師')>=5,reqT:'カンカン鍛冶師 職Lv5',d:'エンチャントの達人・強化の成功率+15%・エンチャント枠+1・値段25%引き',sk:'ルーン・バースト',sd:'刻んだルーンが爆発。魔法1.2倍＋攻撃0.8倍'}
+});
+BASE_CLS.push('カンカン鍛冶師');
+TREE['カンカン鍛冶師']=['kaji1','鍛える',['tsuyoki','kaji2','kaji3'],'彫る',['enA','kouun','enM']];
+TREE['ルーン細工師']=['enA','ルーン',['enM','hissatsu','tenma'],'名匠',['kaji2','gankyou','kaji3']];
+for(const c of Object.keys(TREE))LEARN[c]=[TREE[c][0],...TREE[c][2],...TREE[c][4],...(TREE_X[c]||[]).flatMap(x=>x[1])];
+
+const NCOST=[1,2,3,3],NJL=[2,3,4,5];
+function treeNodes(c){const T=TREE[c];if(!T)return [];const o=[{id:T[0],cost:0,jl:1,par:null,br:0,i:-1}];[T[2],T[4],...(TREE_X[c]||[]).map(x=>x[1])].forEach((L,b)=>L.forEach((id,i)=>o.push({id,cost:NCOST[i],jl:NJL[i],par:i?L[i-1]:T[0],br:b+1,i})));return o}
 function nodeSt(p,c,nd){if((p.skl||[]).includes(nd.id))return 'got';if(nd.par&&!(p.skl||[]).includes(nd.par))return 'lock';if(jobL(p,c)<nd.jl)return 'jl';if((p.spt||0)<nd.cost)return 'sp';return 'ok'}
 async function buyNode(p,c,nd){if(nodeSt(p,c,nd)!=='ok')return false;p.spt-=nd.cost;p.spUse=p.spUse||{};(p.spUse[c]=p.spUse[c]||[]).push([nd.id,nd.cost]);return await skLearn(p,nd.id)}
 function cpuSpend(p){
@@ -4045,7 +4128,8 @@ function treeHtml(p,c){
   const T=TREE[c],ns=treeNodes(c),L=jobL(p,c);
   const cell=nd=>{const st=nodeSt(p,c,nd),S2=SKILLS[nd.id];return `<div class="tn ${st}${S2.cap?' cap':''}"${st==='ok'?` data-lrn="${esc(S2.n)}"`:''} style="--sc:${SKT[S2.t][1]}" data-tip="${esc(S2.n+'｜'+SKT[S2.t][0]+'｜'+S2.d+(st==='jl'?'｜職業レベル'+nd.jl+'から覚えられる':st==='lock'?'｜上のスキルを先に覚えてね':st==='ok'||st==='sp'?'｜'+nd.cost+'ポイントで覚える':''))}">${skIcon(S2.t)}<b>${esc(S2.n)}</b><small>${st==='got'?'習得ずみ':st==='lock'?'前のスキルが先':st==='jl'?`職Lv${nd.jl}から・${nd.cost}pt`:`${nd.cost}pt`}</small><span class="tip">${esc(S2.d)}</span></div>`};
   const br=b=>ns.filter(n=>n.br===b).map(cell).join('<i class="tl"></i>');
-  return `<div class="tree"><div class="troot">${cell(ns[0])}</div><div class="tbr"><div class="tcol"><em>${esc(T[1])}</em><i class="tl"></i>${br(1)}</div><div class="tcol"><em>${esc(T[3])}</em><i class="tl"></i>${br(2)}</div></div></div>`;
+  const nm=[T[1],T[3],...(TREE_X[c]||[]).map(x=>x[0])],nb=nm.length;
+  return `<div class="tree${nb>2?' tw'+nb:''}"><div class="troot">${cell(ns[0])}</div><div class="tbr" style="grid-template-columns:repeat(${nb},1fr)">${nm.map((n,b)=>`<div class="tcol"><em>${esc(n)}</em><i class="tl"></i>${br(b+1)}</div>`).join('')}</div></div>`;
 }
 const CTAG={'戦士':'fight','魔法使い':'magic','盗賊':'evil','行商人':'trade','モグモグ料理人':'cook','トントン大工':'build','ピロロン吟遊詩人':'fun','ワンワン猛獣使い':'fight','ドスコイ力士':'fight','シュシュッと忍者':'evil','鉄壁ガードマン':'fight trade','お天気博士':'magic trade','影の怪盗':'evil magic','王国の大スター':'fight fun','ムキムキ・シェフ':'fight cook','カラクリ博士':'magic build','チョキチョキ美容師':'evil cook','ド派手・不動産王':'trade build','聖騎士':'fight','大賢者':'magic','大商人':'trade build','魔法剣士':'fight magic','大怪盗':'evil','闇の魔導士':'magic evil'};
 const KIND_N={fight:'戦い',magic:'魔法',evil:'悪さ',trade:'売り買い',cook:'回復',build:'町づくり',fun:'イベント'};
@@ -5108,7 +5192,7 @@ const _sgF=shopGoods;shopGoods=function(p,kind,t){const g=_sgF(p,kind,t);if(kind
   const i=g.findIndex(x=>x.k);g.splice(i<0?g.length:i,0,...fs);return g};
 // 魔法屋でも杖を売る（Kkk指定）
 const _sgSt=shopGoods;shopGoods=function(p,kind,t){const g=_sgSt(p,kind,t);if(kind!=='M')return g;
-  const E=EQUIP.M,st=[];E.l.forEach(([n,v,c],i)=>{if(!E.l[i][3]&&i>p.eq.M&&i<=EQ_CAP[t]&&i>=EQ_MIN[t])st.push({n,c,eq:'M',i,v,d:`${E.n} ${STN[E.k].slice(0,1)}+${v}（いまの杖：${E.l[p.eq.M][0]}）`})});
+  const E=EQUIP.M,st=[];E.l.forEach(([n,v,c],i)=>{if(!E.l[i][3]&&i>p.eq.M&&i<=EQ_CAP[t]&&i>=EQ_MIN[t])st.push({n,c,eq:'M',i,v,d:`${E.n} ${STN[E.k].slice(0,1)}+${v}（いまの杖：${p.eq.M>=0?E.l[p.eq.M][0]:'なし'}）`})});
   return [...st,...g]};
 const _cmF=cpuMagic;cpuMagic=async function(p){try{await cpuFM(p)}catch(e){console.error(e)}return _cmF(p)};
 // ===== 運（LK）：クリティカル・回避・お金・アイテム・ドロップ・運だめし =====
@@ -5216,6 +5300,309 @@ async function kingDeep(p){
   else await note(p,'大事件！',`王国じゅうに${p.name}の手配書が！（${KDEP[d-1]}まで侵入） 懸賞金<b>${bounty(p)}G</b>`,'bad');
 }
 const _deK=doEvil;doEvil=async function(p,v){if(v==='king')return kingDeep(p);return _deK(p,v)};
+// ===== 鍛冶・エンチャント・のろいの装備・腕輪（Kkk 2026-12-21） =====
+EQUIP.B={k:'df',n:'腕輪',l:[['ぽかぽか腕輪',1,260],['ちょろちょろ湧き水の腕輪',1,300],['ほっこり元気の腕輪',2,900],['ドクドク命の腕輪',3,1800],['キラキラ魔力の腕輪',3,2000],['不死鳥のブレスレット',6,5000],['永遠のいのちの腕輪',10,16000,1]]};
+SHOP_SLOTS.S.push('B');
+const ENCH={
+  pow:{n:'ちからの紋',c:'#ef4444',fx:{at:3},t:0,p:300},
+  grd:{n:'まもりの紋',c:'#3b82f6',fx:{df:3},t:0,p:300},
+  wis:{n:'かしこさの紋',c:'#a855f7',fx:{mg:3},t:0,p:300},
+  swf:{n:'はやての紋',c:'#22d3ee',fx:{sp:1},t:0,p:350},
+  lck:{n:'四つ葉の紋',c:'#22c55e',fx:{lk:2},t:0,p:350},
+  hpr:{n:'いやしの紋',c:'#f472b6',fx:{hpr:.04},t:1,p:600},
+  mpr:{n:'わき水の紋',c:'#38bdf8',fx:{mpr:.04},t:1,p:650},
+  gld:{n:'こばんの紋',c:'#eab308',fx:{gold:.15},t:1,p:600},
+  fire:{n:'炎の魂',c:'#f97316',fx:{burn:.15},t:2},
+  vamp:{n:'吸血の牙',c:'#be123c',fx:{vamp:.12},t:2},
+  crit:{n:'会心の星',c:'#facc15',fx:{crit:.1},t:2},
+  eva:{n:'かげろうの羽',c:'#94a3b8',fx:{eva:.08},t:2},
+  hpr2:{n:'不死鳥の羽',c:'#fb7185',fx:{hpr:.1},t:3},
+  mpr2:{n:'星の泉',c:'#60a5fa',fx:{mpr:.1},t:3},
+  dra:{n:'竜王の紋',c:'#dc2626',fx:{at:8},t:3},
+  aeg:{n:'神盾の紋',c:'#2563eb',fx:{df:8},t:3},
+  sag:{n:'大賢者の紋',c:'#7c3aed',fx:{mg:8},t:3},
+  gale:{n:'神風の紋',c:'#06b6d4',fx:{sp:4},t:3},
+  star:{n:'流れ星の紋',c:'#fde047',fx:{lk:6},t:3},
+  hpr3:{n:'永遠のいのち',c:'#e11d48',fx:{hpr:.15},t:9},
+  mpr3:{n:'無限の泉',c:'#2563eb',fx:{mpr:.15},t:9}
+};
+const FXN={at:'攻撃力',df:'防御力',mg:'魔力',sp:'素早さ',lk:'運'};
+function fxTxt(fx){return Object.entries(fx).map(([k,v])=>FXN[k]?`${FXN[k]}+${v}`:k==='hpr'?`毎日HP${Math.round(v*100)}%回復`:k==='mpr'?`毎日MP${Math.round(v*100)}%回復`:k==='crit'?`クリティカル率+${Math.round(v*100)}%`:k==='eva'?`かわす率+${Math.round(v*100)}%`:k==='burn'?`炎の追撃+${Math.round(v*100)}%ダメージ`:k==='vamp'?`与えたダメージの${Math.round(v*100)}%回復`:k==='gold'?`お金マス+${Math.round(v*100)}%`:'').filter(Boolean).join('・')}
+for(const k in ENCH)ENCH[k].d=fxTxt(ENCH[k].fx);
+const EN_SLOTS=['W','S','A','M','B'];
+// 最初からエンチャントがついている装備
+const PRE_EN={'B:0':['hpr'],'B:1':['mpr'],'B:2':['hpr','mpr'],'B:3':['hpr2'],'B:4':['mpr2'],'B:5':['hpr2','mpr2'],'B:6':['hpr3','mpr3'],
+  'A:6':['hpr'],'A:7':['hpr2'],'A:8':['hpr3'],'S:6':['eva'],'S:7':['hpr'],'S:8':['aeg'],'W:5':['fire'],'W:7':['crit'],'W:8':['vamp'],'W:9':['dra'],
+  'M:4':['mpr'],'M:6':['mpr2'],'M:7':['sag'],'R:4':['gld'],'R:5':['swf'],'R:6':['gale']};
+const preEn=(s,i)=>PRE_EN[s+':'+i]||[];
+const isLegEq=(s,i)=>!!(EQUIP[s]&&EQUIP[s].l[i]&&EQUIP[s].l[i][3]);
+const enCap=(s,i)=>!EN_SLOTS.includes(s)?0:isLegEq(s,i)?3:i>=5?2:1;
+const UP_CH=[.95,.9,.8,.7,.6,.5,.4,.3,.22,.15],UP_MAX=10;
+function xUp(s,i,x){if(!x||!EQUIP[s]||!EQUIP[s].l[i])return 0;const b=EQUIP[s].l[i][1];return (x.u?Math.round(x.u*(1+b*.06)):0)+(x.cu===1?Math.round(b*.6+2):x.cu===2?Math.round(b*.2):0)}
+const enCnt=(s,i,x)=>preEn(s,i).length+((x&&x.en)||[]).length;
+const xVal=x=>x?(x.u||0)*.12+((x.en||[]).length)*.25+(x.cu===1?-.4:0):0;
+const xSuf=(s,i,x)=>(x&&x.u?` +${x.u}`:'')+(enCnt(s,i,x)?'✨'.repeat(Math.min(3,enCnt(s,i,x))):'')+(x&&x.cu===1?'（のろい）':'');
+const enTxt=(s,i,x)=>{const a=[...preEn(s,i),...((x&&x.en)||[])];return a.length?'・'+a.map(k=>ENCH[k].n).join('・'):''};
+function eqX(p,s){const x=p&&p.eqx&&p.eqx[s];return x&&x.i===p.eq[s]&&p.eq[s]>=0?x:null}
+function eqUp(p,s){return p&&p.eq?xUp(s,p.eq[s],eqX(p,s)):0}
+const eqCursed=(p,s)=>{const x=eqX(p,s);return !!(x&&x.cu===1)};
+function eqEn(p,s){if(!p||!p.eq||!(p.eq[s]>=0))return [];const x=eqX(p,s);return [...preEn(s,p.eq[s]),...((x&&x.en)||[])]}
+function fxS(p,k){
+  if(!p||!p.eq)return 0;let v=0;
+  if(p.sk)for(const id of p.sk){const f=SKILLS[id]&&SKILLS[id].fx;if(f&&f[k])v+=f[k]}
+  for(const s in EQUIP)if(p.eq[s]>=0)for(const e of eqEn(p,s)){const f=ENCH[e]&&ENCH[e].fx;if(f&&f[k])v+=f[k]}
+  return v;
+}
+function eqLab(p,s){const E=EQUIP[s],i=p.eq[s],x=eqX(p,s),v=E.l[i][1]+xUp(s,i,x);return `${esc(E.l[i][0])}${x&&x.u?`<i class="upN">+${x.u}</i>`:''}${enCnt(s,i,x)?`<i class="enN">${'✨'.repeat(Math.min(3,enCnt(s,i,x)))}</i>`:''}${x&&x.cu===1?'<i class="cuN">のろい</i>':''}（${STN[E.k].slice(0,1)}+${v}）`}
+function eqTip(p,s){const E=EQUIP[s],i=p.eq[s],x=eqX(p,s),en=eqEn(p,s);return `${E.l[i][0]}${x&&x.u?' +'+x.u:''}｜${E.n}｜${STN[E.k]}+${E.l[i][1]+xUp(s,i,x)}${x&&x.u?`（強化+${x.u}）`:''}${en.length?'｜エンチャント：'+en.map(k=>ENCH[k].n+'（'+ENCH[k].d+'）').join('、'):''}${EN_SLOTS.includes(s)?`｜エンチャント枠 ${((x&&x.en)||[]).length}/${enCap(s,i)}${preEn(s,i).length?'（最初からついている紋は別）':''}`:''}${x&&x.cu===1?'｜のろい：外せない・毎日HP-6%（鍛冶屋か神殿で解呪）':''}`}
+function stoneHtml(p){const st=p.stones||[];return st.length?`<span class="stoneL">💎エンチャントの石：${st.map(k=>`<b data-tip="${esc(ENCH[k].n+'｜エンチャントの石｜'+ENCH[k].d+'｜黄金の都の鍛冶屋で装備につけられる')}" style="--ec:${ENCH[k].c}">${esc(ENCH[k].n)}</b>`).join('')}</span>`:''}
+function eqFix(p){if(!p||!p.eq)return;if(p.eq.B===undefined)p.eq.B=-1;p.eqx=p.eqx||{};p.stones=p.stones||[]}
+// 装備の付けかえで強化・エンチャントも一緒に動く
+const _curX=curOf;curOf=function(p,b){const c=_curX(p,b);if(c&&c.s!==undefined){const x=eqX(p,c.s);if(x)c.x={u:x.u||0,en:[...(x.en||[])],cu:x.cu||0}}return c};
+const _wearX=wear;wear=function(p,b){_wearX(p,b);if(b&&b.s!==undefined){eqFix(p);p.eqx[b.s]=b.x?{u:b.x.u||0,en:[...(b.x.en||[])],cu:b.x.cu||0,i:b.i}:null}};
+const _bagX=bagPut;bagPut=function(p,b){if(b&&b.s!==undefined&&!b.x&&p.eq[b.s]===b.i){const x=eqX(p,b.s);if(x)b.x={u:x.u||0,en:[...(x.en||[])],cu:x.cu||0}}return _bagX(p,b)};
+const _eqNX=equipNew;equipNew=function(p,b){
+  if(b&&b.s!==undefined&&eqCursed(p,b.s)){p.bag=p.bag||[];bagPut(p,b);log(`${p.name}の${EQUIP[b.s].n}はのろわれていて外せない！ ${bagName(b)}は袋へ`);if(p.human)toast('のろいで外せない！ 新しい装備は袋に入れたよ');render();return}
+  return _eqNX(p,b)};
+const _sgX=shopGoods;shopGoods=function(p,kind,t){eqFix(p);let g=_sgX(p,kind,t);
+  g=g.filter(x=>!(x.eq&&eqCursed(p,x.eq)));
+  g.forEach(x=>{if(x.eq){const pe=preEn(x.eq,x.i);if(pe.length)x.d+=`　✨${pe.map(k=>ENCH[k].n).join('・')}つき（${pe.map(k=>ENCH[k].d).join('、')}）`}});return g};
+const _gaX=goodsArt;goodsArt=function(g){
+  if(g&&g.eq==='B')return `<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"><ellipse cx="32" cy="36" rx="20" ry="16" fill="none" stroke-width="10"/><ellipse cx="32" cy="36" rx="20" ry="16" fill="none" stroke="#FFD54F" stroke-width="6"/><circle cx="32" cy="20" r="6" fill="#f472b6"/><circle cx="30" cy="18" r="2" fill="#fff" stroke="none"/></g>`;
+  if(g&&g.stone)return stoneArt(g.stone);
+  return _gaX(g)};
+function stoneArt(k,big){const c=(ENCH[k]||{c:'#a78bfa'}).c;return `<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"><path d="M32 6L50 22 44 52H20L14 22z" fill="${c}"/><path d="M32 6L38 22H26zM14 22H50M26 22l6 30 6-30" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/><path d="M24 14l-3 4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`}
+
+// ===== 黄金の都：鍛冶屋と番人の強化 =====
+const isGoldT=t=>!!t&&t.n==='黄金の都';
+const FORGE_C=1500;
+const gupC=t=>300*((t.gup||0)+1);
+const smithB=p=>p.cls==='ルーン細工師'?.15:p.cls==='カンカン鍛冶師'?.1:0;
+const fDisc=p=>Math.min(.6,fxS(p,'fcost')+(p.cls==='ルーン細工師'?.25:p.cls==='カンカン鍛冶師'?.2:0));
+const enCapP=(p,s,i)=>enCap(s,i)?enCap(s,i)+fxS(p,'enslot')+(p.cls==='ルーン細工師'?1:0):0;
+const upCost=(p,s)=>{const i=p.eq[s],x=eqX(p,s),u=(x&&x.u)||0;return Math.round((EQUIP[s].l[i][2]*.1+60)*(u+1)*(1-fDisc(p))/10)*10};
+const upCh=(p,s)=>{const x=eqX(p,s),u=(x&&x.u)||0;return Math.min(.98,UP_CH[u]+fxS(p,'fsucc')+smithB(p))};
+const enCost=(p,k)=>Math.round((ENCH[k].p||250)*(1-fDisc(p))/10)*10;
+const curseC=p=>Math.round(500*(1-fDisc(p))/10)*10;
+function forgeFee(p,t,c){if(!t||t.owner===null||t.owner===p.id)return;const o=PB(t.owner);if(!o)return;const f=Math.round(c*.4);t.bank=(t.bank||0)+f;log(`${t.n}の鍛冶屋の手数料${f}Gが${o.name}の金庫へ`)}
+function anvilArt(){return `<g stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"><ellipse cx="32" cy="58" rx="22" ry="4" fill="#0003" stroke="none"/><path d="M8 26h40q8 0 10 6H44l-2 6h-20l-2-6H12q-4-2-4-6z" fill="#64748b"/><path d="M10 27h36" stroke="#cbd5e1" stroke-width="2"/><path d="M24 38h16l4 16H20z" fill="#475569"/></g>`}
+async function forgeSpin(p,s,ch,ok,title,winT,loseT){
+  if(TEST||(!p.human&&fast))return;
+  ch=Math.max(.02,Math.min(.98,ch));const sa=ch*360;
+  const ticks=Array.from({length:24},(_,i)=>`<path d="M0 -46V-41" transform="rotate(${i*15})" stroke="#3A2628" stroke-width="1.2"/>`).join('');
+  const lbl=(a,t)=>`<text transform="rotate(${a}) translate(0 -28)" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" stroke="#3A2628" stroke-width=".6" paint-order="stroke">${t}</text>`;
+  const wheel=`<svg class="spW" viewBox="-56 -60 112 116"><g id="spR"><circle r="49" fill="#3A2628"/>${sa>=359.9?'<circle r="46" fill="#22c55e"/>':`<path d="${arcP(0,sa,46)}" fill="#22c55e"/><path d="${arcP(sa,360,46)}" fill="#ef4444"/>`}<circle r="46" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/>${ticks}${sa>40?lbl(sa/2,'成功'):''}${360-sa>40?lbl(sa+(360-sa)/2,'失敗'):''}<circle r="9" fill="#FFE082" stroke="#3A2628" stroke-width="2"/></g><path d="M0-44L-7-58H7Z" fill="#facc15" stroke="#3A2628" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  const anv=`<svg class="anvS" viewBox="0 0 64 64">${anvilArt()}<g class="anvItem" transform="translate(16 -2) scale(.5)">${goodsArt({eq:s})}</g><g class="anvHam"><path d="M46 4l10 10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M46 4l10 10" stroke="#a16207" stroke-width="3" stroke-linecap="round"/><rect x="34" y="-4" width="16" height="10" rx="2" transform="rotate(45 42 1)" fill="#94a3b8" stroke="${INK}" stroke-width="2"/></g><g class="anvSpk">${[0,1,2,3,4,5].map(i=>`<circle cx="34" cy="22" r="1.6" fill="#fde047" style="--a:${i*60-150}deg"/>`).join('')}</g></svg>`;
+  mCls='robT spinT forgeT';openModal(title,`<div class="robH sneak spinBox">${anv}${wheel}<p id="robM">成功率 <b>${Math.round(ch*100)}%</b>… カーン！カーン！</p></div>`);
+  const hm=setInterval(()=>sfx('clang'),420);
+  const tgt=ok?R()*sa*.8+sa*.1:sa+(360-sa)*(.1+R()*.8),rot=360*5+(360-tgt);
+  const an=$('spR').animate([{transform:'rotate(0deg)'},{transform:`rotate(${rot}deg)`}],{duration:fast?900:2400,easing:'cubic-bezier(.12,.8,.2,1)',fill:'forwards'});
+  await new Promise(r=>{an.onfinish=r;setTimeout(()=>$('mBox')?.addEventListener('click',()=>an.finish(),{once:true}),200)});clearInterval(hm);
+  $('robM').innerHTML=ok?`<b style="color:#16a34a">${winT}</b>`:`<b style="color:#dc2626">${loseT}</b>`;sfx(ok?'fanfare':'bad');if(ok)flash('#fde68a');else{flash('#E11D48');shake()}
+  await sleep(1100);closeModal();
+}
+async function enchFx(p,s,k,title){
+  if(TEST||(!p.human&&fast))return;
+  const E=ENCH[k],d=document.createElement('div');d.id='buyFx';
+  d.innerHTML=`<div class="bfBox enBox" style="--ec:${E.c}"><div class="bfRays"></div><div class="enRing"></div><svg class="bfArt" viewBox="0 0 64 64">${s?goodsArt({eq:s}):stoneArt(k)}</svg><div class="bfName">${esc(title)}</div><div class="bfSub">✨${esc(E.n)}：${esc(E.d)}</div><div class="bfStamp">エンチャント！</div></div>`;
+  document.body.appendChild(d);sfx('magic');for(let i=0;i<14;i++){const c=document.createElement('i');c.className='bfSpk';c.style.setProperty('--a',(i*26)+'deg');d.appendChild(c)}
+  setTimeout(()=>sfx('fanfare'),420);
+  await new Promise(r=>{const t=setTimeout(r,1600);d.onclick=()=>{clearTimeout(t);r()}});d.classList.add('out');await sleep(180);d.remove();
+}
+async function forgeUp(p,t,s){
+  const x0=eqX(p,s)||{u:0,en:[],cu:0},u=x0.u||0;if(u>=UP_MAX)return;
+  const c=upCost(p,s),ch=upCh(p,s);if(p.gold<c)return;
+  let guard=false;const mi=p.items.indexOf('mamori');
+  if(u>0&&mi>=0){guard=p.human?await ask('守りの石を使う？',`<p>失敗しても +${u} のまま下がらなくなるよ。<br><small>守りの石 ${p.items.filter(k=>k==='mamori').length}個</small></p>`,[{t:'使う',v:true,main:true},{t:'使わない',v:false}]):ch<.75}
+  p.gold-=c;forgeFee(p,t,c);if(guard)p.items.splice(p.items.indexOf('mamori'),1);
+  const ok=R()<ch;const nm=EQUIP[s].l[p.eq[s]][0];
+  await forgeSpin(p,s,ch,ok,`${nm} +${u} → +${u+1}`,`成功！ ${nm} +${u+1}！`,u>0?(guard?`失敗…でも守りの石で +${u} のまま！`:`失敗… +${u-1} に下がった`):'失敗…（+0 のまま）');
+  eqFix(p);const x=p.eqx[s]=eqX(p,s)?p.eqx[s]:{u:0,en:[],cu:0,i:p.eq[s]};
+  if(ok)x.u=u+1;else if(!guard)x.u=Math.max(0,u-1);
+  jxp(p,'forge',2);const n=NODES[p.node];floatText(n.x,n.y-8,ok?`+${x.u}！`:'失敗…',ok?'#facc15':'#ef4444');
+  log(`${p.name}が${nm}の強化に${ok?'成功':'失敗'}（+${x.u}）`);render();
+  if(!p.human)await sleep(TEST?0:fast?200:500);
+  return ok;
+}
+async function forgeEnchant(p,t,s,k,fromStone){
+  eqFix(p);const i=p.eq[s];let x=eqX(p,s);if(!x){x=p.eqx[s]={u:0,en:[],cu:0,i}}
+  const cap=enCapP(p,s,i);let rep=-1;
+  if(x.en.length>=cap){if(!p.human)rep=0;else{rep=await ask('エンチャント枠がいっぱい',`<p>どの紋を消して、「${esc(ENCH[k].n)}」をつける？</p>`,x.en.map((e,j)=>({t:`${ENCH[e].n} を消す`,v:j,s:ENCH[e].d})).concat([{t:'やめる',v:null}]));if(rep===null||rep===undefined)return false}}
+  const c=fromStone?Math.round(200*(1-fDisc(p))/10)*10:enCost(p,k);if(p.gold<c)return false;
+  p.gold-=c;forgeFee(p,t,c);if(fromStone)p.stones.splice(p.stones.indexOf(k),1);
+  if(rep>=0)x.en.splice(rep,1);x.en.push(k);jxp(p,'forge',2);
+  log(`${p.name}が${EQUIP[s].l[i][0]}に「${ENCH[k].n}」をエンチャント`);render();
+  await enchFx(p,s,k,EQUIP[s].l[i][0]);
+  if(!p.human){toast(`${p.name}が${EQUIP[s].l[i][0]}に「${ENCH[k].n}」をエンチャント！`);await sleep(TEST?0:fast?200:500)}
+  return true;
+}
+async function forgeUncurse(p,t,s){const c=curseC(p);if(p.gold<c)return;p.gold-=c;forgeFee(p,t,c);const x=eqX(p,s);if(x)x.cu=2;flash('#fef9c3');sfx('heal');log(`${p.name}の${EQUIP[s].n}ののろいが解けた`);render();await note(p,'のろいが解けた！',`${EQUIP[s].l[p.eq[s]][0]}ののろいが解けた！ もう外せるし、HPも減らない。<br><small>（のろいの力が少し残って、能力は少しだけ高いまま）</small>`)}
+function forgeHead(p,t){const o=t&&t.owner!==null?PB(t.owner):null;return `<div class="tBox forgeH"><svg viewBox="0 0 64 64" class="tPrev">${anvilArt()}<g class="anvSpk2">${[0,1,2,3].map(i=>`<circle cx="${28+i*4}" cy="20" r="1.5" fill="#fb923c"/>`).join('')}</g></svg><p>${t?`${o?`持ち主：<b>${esc(o.name)}</b>${o===p?'（あなた・手数料なし）':'（払ったお金の4割が持ち主の金庫へ）'}`:''}`:'<b>出張鍛冶</b>（職業の技）'}<br>所持金 <b>${p.gold}G</b>・守りの石 ${p.items.filter(k=>k==='mamori').length}個・エンチャントの石 ${(p.stones||[]).length}個${fDisc(p)?`<br><small>鍛冶の腕前で ${Math.round(fDisc(p)*100)}%引き</small>`:''}</p></div>`}
+async function forgeMenu(p,t){
+  eqFix(p);if(!p.human)return cpuForge(p,t);
+  while(true){
+    const has=Object.keys(EQUIP).filter(s=>p.eq[s]>=0);
+    const opts=[];
+    opts.push({t:'⚒️ 装備を強化する ▶',v:'up',s:'+1〜+10。高いほど成功率が下がり、失敗すると1つ下がる（守りの石で防げる）',dis:!has.length});
+    opts.push({t:'✨ エンチャントする ▶',v:'en',s:'武器・盾・鎧・杖・腕輪に紋をつける。弱い紋はここで買える／強い紋は「エンチャントの石」で',dis:!has.some(s=>EN_SLOTS.includes(s))});
+    const cs=has.filter(s=>eqCursed(p,s));if(cs.length)opts.push({t:`🔮 のろいを解く　${curseC(p)}G`,v:'cu',s:cs.map(s=>EQUIP[s].l[p.eq[s]][0]).join('・'),dis:p.gold<curseC(p)});
+    opts.push({t:`🛡️ 守りの石を買う　${Math.round(300*(1-fDisc(p)))}G`,v:'ms',s:'強化に失敗しても下がらなくなる（持ち物）',dis:p.gold<Math.round(300*(1-fDisc(p)))||p.items.length>=6});
+    opts.push({t:'鍛冶屋を出る',v:null,main:true});
+    mCls='kingT forgeT';
+    const v=await ask(t?`${t.n}の鍛冶屋`:'出張鍛冶',forgeHead(p,t),opts);
+    if(!v)return;
+    if(v==='ms'){const c=Math.round(300*(1-fDisc(p)));p.gold-=c;forgeFee(p,t,c);p.items.push('mamori');sfx('coin');render();noPin=true;continue}
+    if(v==='cu'){const s=cs.length>1?await ask('どれを解呪する？','',cs.map(s=>({t:EQUIP[s].l[p.eq[s]][0],v:s})).concat([{t:'やめる',v:null}])):cs[0];if(s)await forgeUncurse(p,t,s);continue}
+    if(v==='up'){
+      while(true){
+        const o2=has.filter(s=>p.eq[s]>=0).map(s=>{const x=eqX(p,s),u=(x&&x.u)||0;return u>=UP_MAX?{html:`<span class="shopRow">${EQUIP[s].n}：${eqLab(p,s)}</span>`,v:0,dis:true,s:'最大まで強化ずみ！'}:{html:`<span class="shopRow">${EQUIP[s].n}：${eqLab(p,s)} → <b>+${u+1}</b>　${upCost(p,s)}G</span>`,v:s,s:`成功率 ${Math.round(upCh(p,s)*100)}%　${STN[EQUIP[s].k]} ${EQUIP[s].l[p.eq[s]][1]+xUp(s,p.eq[s],x)} → ${EQUIP[s].l[p.eq[s]][1]+xUp(s,p.eq[s],{...(x||{}),u:u+1})}${u>0?'　失敗すると +'+(u-1):''}`,dis:p.gold<upCost(p,s)}});
+        mCls='kingT forgeT';const s=await ask('どれを強化する？',forgeHead(p,t),o2.concat([{t:'もどる',v:null,main:true}]));if(!s)break;
+        await forgeUp(p,t,s);noPin=true;keepScroll=lastScroll;
+      }
+      continue;
+    }
+    if(v==='en'){
+      const sl=has.filter(s=>EN_SLOTS.includes(s));
+      const s=await ask('どの装備にエンチャントする？',forgeHead(p,t),sl.map(s=>{const x=eqX(p,s);return {html:`<span class="shopRow">${EQUIP[s].n}：${eqLab(p,s)}</span>`,v:s,s:`枠 ${((x&&x.en)||[]).length}/${enCapP(p,s,p.eq[s])}${eqEn(p,s).length?'　いま：'+eqEn(p,s).map(k=>ENCH[k].n).join('・'):''}`}}).concat([{t:'もどる',v:null,main:true}]));
+      if(!s)continue;
+      const st=[...new Set(p.stones||[])].map(k=>({html:`<span class="shopRow"><i class="mgI" style="background:${ENCH[k].c}"></i>💎${esc(ENCH[k].n)}（石${p.stones.filter(x=>x===k).length}個）　手数料${Math.round(200*(1-fDisc(p))/10)*10}G</span>`,v:{k,st:1},s:ENCH[k].d,dis:p.gold<Math.round(200*(1-fDisc(p))/10)*10}));
+      const sh=Object.entries(ENCH).filter(([k,E])=>E.t<=1).map(([k,E])=>({html:`<span class="shopRow"><i class="mgI" style="background:${E.c}"></i>${esc(E.n)}　${enCost(p,k)}G</span>`,v:{k},s:E.d,dis:p.gold<enCost(p,k)}));
+      const c=await ask(`${EQUIP[s].l[p.eq[s]][0]}にエンチャント`,`<p><small>店の紋は弱め。強い紋は魔物や宝箱から手に入る「エンチャントの石」でつけられるよ。</small></p>`,st.concat(sh,[{t:'もどる',v:null,main:true}]));
+      if(!c)continue;await forgeEnchant(p,t,s,c.k,!!c.st);noPin=true;continue;
+    }
+  }
+}
+async function cpuForge(p,t){
+  eqFix(p);let n=0;
+  for(const s of Object.keys(EQUIP).filter(s=>eqCursed(p,s)))if(p.gold>curseC(p)+300&&R()<.6)await forgeUncurse(p,t,s);
+  while((p.stones||[]).length&&n<3){const k=p.stones[0];const s=EN_SLOTS.filter(s=>p.eq[s]>=0).sort((a,b)=>((eqX(p,a)||{en:[]}).en.length-enCapP(p,a,p.eq[a]))-((eqX(p,b)||{en:[]}).en.length-enCapP(p,b,p.eq[b])))[0];if(!s||p.gold<250)break;await forgeEnchant(p,t,s,k,true);n++}
+  const main=isMag(p.cls)||p.cls==='ルーン細工師'?'M':'W';
+  for(let k=0;k<3;k++){const ss=[main,'A','S','B'].filter(s=>p.eq[s]>=0&&((eqX(p,s)||{}).u||0)<UP_MAX);const s=ss[0];if(!s)break;const c=upCost(p,s);if(p.gold<c+350||upCh(p,s)<(p.pers==='bakuchi'?.3:.5))break;await forgeUp(p,t,s)}
+  if(p.gold>900&&R()<.4){const s=EN_SLOTS.find(s=>p.eq[s]>=0&&((eqX(p,s)||{en:[]}).en||[]).length<enCapP(p,s,p.eq[s]));if(s){const ks=Object.keys(ENCH).filter(k=>ENCH[k].t<=1&&enCost(p,k)<=p.gold-500);if(ks.length)await forgeEnchant(p,t,s,pick(ks),false)}}
+}
+ITEMS.mamori={n:'守りの石',p:300,d:'鍛冶屋の強化で失敗しても下がらない（持っていると選べる）'};
+// 黄金の都の持ち主メニュー：鍛冶屋を建てる・番人をきたえる
+const _tbG=townBuild;townBuild=async function(p,t){
+  if(!isGoldT(t))return _tbG(p,t);
+  if(!p.human){
+    if(!t.forge&&p.gold>=FORGE_C+300&&R()<.7){p.gold-=FORGE_C;t.forge=1;t.val+=600;await forgeBuilt(p,t)}
+    let k=0;while(p.gold>=gupC(t)+500&&R()<.55&&k++<3){p.gold-=gupC(t);t.gup=(t.gup||0)+1;guardFx(p,t)}
+    return _tbG(p,t);
+  }
+  while(true){
+    const opts=[];
+    if(!t.forge)opts.push({t:`⚒️ 鍛冶屋を建てる　${FORGE_C}G`,v:'f',s:'王国でここにしか建てられない！ だれでも強化・エンチャントができて、ほかの人が払ったお金の4割があなたの金庫に入る',dis:p.gold<FORGE_C});
+    opts.push({t:`💪 番人をきたえる　Lv${guardLv(t)}→${guardLv(t)+3}　${gupC(t)}G`,v:'g',s:`お金を払えば何度でも強くできる（いま強化${t.gup||0}回）。奪われにくくなる`,dis:p.gold<gupC(t)});
+    opts.push({t:'🏠 建物・投資へ',v:'b'},{t:'町を出る',v:null,main:true});
+    mCls='kingT';
+    const v=await ask('黄金の都',`<div class="tBox"><svg viewBox="-16 -18 32 24" class="tPrev">${townArt(TOWN_DEF[NODES[t.node].town][3])}${bldArt(t)}</svg><p>価値 <b>${t.val}G</b>　所持金 <b>${p.gold}G</b><br>番人 <b>Lv${guardLv(t)}</b>${t.forge?'<br>⚒️ 鍛冶屋あり（金庫に手数料がたまる）':''}<br><small>王国の真ん中の都。ここだけ鍛冶屋を建てられて、番人をどこまでもきたえられる。</small></p></div>`,opts);
+    if(!v)return;
+    if(v==='b')return _tbG(p,t);
+    if(v==='f'){p.gold-=FORGE_C;t.forge=1;t.val+=600;await forgeBuilt(p,t);noPin=true;continue}
+    if(v==='g'){p.gold-=gupC(t);t.gup=(t.gup||0)+1;guardFx(p,t);delete (S.wnd||{})['t'+t.node];render();noPin=true;keepScroll=lastScroll;continue}
+  }
+};
+function guardFx(p,t){const n=NODES[t.node];floatText(n.x,n.y-10,`番人 Lv${guardLv(t)}！`,'#ef4444');sfx('clang');dust(n.x,n.y);log(`${p.name}が${t.n}の番人をきたえた（Lv${guardLv(t)}）`);renderNodes()}
+async function forgeBuilt(p,t){const n=NODES[t.node];dust(n.x,n.y);floatText(n.x,n.y-9,'鍛冶屋 完成！','#fb923c');renderNodes();render();log(`${p.name}が${t.n}に鍛冶屋を建てた！`);
+  if(p.human&&!TEST){const d=document.createElement('div');d.id='buyFx';d.innerHTML=`<div class="bfBox"><div class="bfRays"></div><svg class="bfArt" viewBox="0 0 64 64">${anvilArt()}</svg><div class="bfName">黄金の都の鍛冶屋</div><div class="bfSub">だれでも装備の強化・エンチャントができる！ 手数料はあなたの金庫へ</div><div class="bfStamp">完成！</div></div>`;document.body.appendChild(d);setTimeout(()=>sfx('fanfare'),300);await new Promise(r=>{const tm=setTimeout(r,1600);d.onclick=()=>{clearTimeout(tm);r()}});d.classList.add('out');await sleep(180);d.remove()}
+  else{toast(`${p.name}が黄金の都に鍛冶屋を建てた！`);await sleep(TEST?0:fast?250:800)}}
+const _baG=bldArt;bldArt=function(t){let h=_baG(t);if(t&&t.forge)h+=`<g stroke="${INK}" stroke-width=".4" stroke-linejoin="round"><path d="M-3 4v-3.4h5.4V4z" fill="#57534e"/><path d="M-2.2.6h3.8l-1.9-2z" fill="#b91c1c"/><path d="M1 -1.2v-3h1.2v3z" fill="#78716c"/><circle class="smk" cx="1.6" cy="-5" r=".9" fill="#fdba74" stroke="none"/><path d="M-1.6 2.6h2.2" stroke="#fb923c" stroke-width=".9"/></g>`;return h};
+const _tiG=townInfo;townInfo=function(t,P){let h=_tiG(t,P);if(isGoldT(t))h=h.replace('<div class="twB">',`<div class="twB"><span>${t.forge?'⚒️鍛冶屋':'⚒️鍛冶屋を建てられる都'}</span>${t.gup?`<span>💪番人きたえ×${t.gup}</span>`:''}`).replace('<small>建物なし</small>','');return h};
+// 止まったら鍛冶屋が使える（持ち主も、ほかの人も）
+const _landF=land;land=async function(p){
+  const n=NODES[p.node],g0=p.gold;eqFix(p);
+  const r=await _landF(p);
+  if(!S||S.over||p.ko)return r;
+  if(n.t==='gold'&&p.gold>g0){const b=fxS(p,'gold');if(b>0){const g=Math.round((p.gold-g0)*b);p.gold+=g;floatText(n.x,n.y-12,`+${g}G（こばん）`,'#eab308');render()}}
+  if(n.t==='item'&&p.node===n.id){const rr=R();if(rr<.05*(1+LK(p)*.03))await gainStone(p,R()<.25?3:2,'宝箱の底から');else if(rr<.09)await gainCursed(p,'宝箱の中に')}
+  if(n.t==='town'&&p.node===n.id){const t=S.towns[n.town];if(isGoldT(t)&&t.forge){if(p.human){const v=await ask('黄金の都の鍛冶屋',`<p>カーン、カーン…鍛冶屋がひらいてる！ 装備を強化・エンチャントする？</p>`,[{t:'入る',v:1,main:true},{t:'通りすぎる',v:0}]);if(v)await forgeMenu(p,t)}else await cpuForge(p,t)}}
+  return r};
+async function gainStone(p,tier,why){
+  const ks=Object.keys(ENCH).filter(k=>ENCH[k].t===tier),k=pick(ks);p.stones=p.stones||[];
+  if(p.stones.length>=10){p.gold+=400;log(`${p.name}：石がいっぱいなので${ENCH[k].n}の石を400Gで売った`);return}
+  p.stones.push(k);sfx('fanfare');log(`${p.name}がエンチャントの石「${ENCH[k].n}」を手に入れた！`);
+  if(p.human){if(!TEST)await enchFx(p,null,k,'エンチャントの石');await note(p,'エンチャントの石！',`${esc(why)}「<b>${esc(ENCH[k].n)}</b>」の石を見つけた！<br><small>${esc(ENCH[k].d)}。黄金の都の鍛冶屋で装備につけられるよ。</small>`)}
+  else toast(`${p.name}がエンチャントの石「${ENCH[k].n}」を手に入れた！`);
+}
+function cursedPick(p){const s=pick(['W','S','A','M','B']),E=EQUIP[s],mx=E.l.findIndex(x=>x[3]);const top=(mx<0?E.l.length:mx)-1;const i=Math.min(top,Math.max(1,(p.eq[s]>=0?p.eq[s]:0)+2));return {s,i}}
+async function gainCursed(p,why){
+  const {s,i}=cursedPick(p),b={s,i,x:{u:0,en:[],cu:1}};eqFix(p);
+  const nm=EQUIP[s].l[i][0];
+  if(p.human){const v=await ask('あやしく光る装備…',`<div class="robH"><svg viewBox="0 0 64 64" style="width:80px;filter:drop-shadow(0 0 6px #7c3aed)">${goodsArt({eq:s})}</svg><p>${esc(why)}<b>${esc(nm)}（のろい）</b>が！<br>${STN[EQUIP[s].k]}+${EQUIP[s].l[i][1]+xUp(s,i,b.x)}とめちゃくちゃ強い。でも、つけると<b>外せない＆毎日HP-6%</b>。<br><small>解呪は黄金の都の鍛冶屋か転職の神殿で。</small></p></div>`,[{t:'つける！',v:'on'},{t:'袋に入れておく',v:'bag'},{t:'置いていく',v:null,main:true}]);
+    if(!v)return;if(v==='on'&&!eqCursed(p,s))equipNew(p,b);else bagPut(p,b);flash('#7c3aed');sfx('bad');render();return}
+  if(!eqCursed(p,s)&&(p.pers==='bakuchi'||p.pers==='sentou'||R()<.4)){equipNew(p,b);log(`${p.name}がのろいの${nm}をつけた！`);toast(`${p.name}がのろいの${nm}を装備した！`)}
+}
+const _dlG=dropLoot;dropLoot=async function(p,m){
+  await _dlG(p,m);if(!S||!p||p.ko)return;
+  const N=NODES[p.node],legend=m.tier===13||m.tier===14,boss=N.t==='boss'||legend;
+  if(legend||R()<(boss?.35:.04)*(1+LK(p)*.03))await gainStone(p,legend||(boss&&R()<.35)?3:2,`${m.name}が`);
+};
+// 毎日：自動回復・のろい
+const _dsF=dayStart;dayStart=async function(){await _dsF();if(!S||S.over)return;
+  for(const p of S.players){eqFix(p);if(p.ko)continue;const n=NODES[p.node];
+    const hr=fxS(p,'hpr'),mr=fxS(p,'mpr');
+    if(hr>0&&p.hp<p.maxHp){const h=Math.min(p.maxHp-p.hp,Math.max(1,Math.round(p.maxHp*hr)));p.hp+=h;if(n)floatText(n.x-3,n.y-4,`+${h}HP`,'#10B981')}
+    if(mr>0)mpGain(p,Math.max(1,mpMax(p)*mr),1);
+    if(Object.keys(EQUIP).some(s=>eqCursed(p,s))){const d=Math.max(1,Math.round(p.maxHp*.06));p.hp=Math.max(1,p.hp-d);if(n)floatText(n.x+3,n.y-2,`のろい -${d}`,'#7c3aed')}
+  }render()};
+// バトル：会心・回避・炎・吸血
+const _rvF=resolve;resolve=function(aC,dC,a,d){
+  const r=_rvF(aC,dC,a,d);if(!r||!(r.dmg>0))return r;
+  const A=a&&a.ref,T=r.to==='def'?(d&&d.ref):(a&&a.ref);
+  if(r.to==='def'&&A&&A.eq){
+    const c=fxS(A,'crit');if(c&&!r.crit&&!r.dodge&&(aC==='atk'||aC==='str'||aC==='mag')&&R()<c){r.dmg=Math.round(r.dmg*1.5);r.crit=true;r.text='会心！ '+r.text}
+    const b=fxS(A,'burn');if(b){const x=Math.max(1,Math.round(r.dmg*b));r.dmg+=x;r.text+=` 炎の追撃+${x}！`}
+    const v=fxS(A,'vamp');if(v){const h=Math.round(r.dmg*v);if(h>0){r.heal=(r.heal||0)+h;r.text+=` 吸血でHP${h}回復！`}}
+  }
+  if(r.to==='def'&&T&&T.eq&&aC!=='sk'&&!r.dodge){const e=fxS(T,'eva');if(e&&R()<e){r.dmg=0;r.crit=false;r.dodge=true;r.heal=0;r.text='ひらりとかわした！（かげろうのように）'}}
+  return r};
+const _LKF=LK;LK=function(p){return _LKF(p)+(p&&!p.monster?Math.round(fxS(p,'lk')):0)};
+// 神殿でも解呪できる
+const _tmF=templeSpace;templeSpace=async function(p,n){await _tmF(p,n);if(!S||p.ko)return;const cs=Object.keys(EQUIP).filter(s=>eqCursed(p,s));if(!cs.length)return;
+  const c=Math.round(curseC(p)*1.2/10)*10;
+  if(p.human){const v=await ask('神殿のおはらい',`<p>のろわれた装備をおはらいする？（${c}G）</p>`,[{t:`おはらいする　${c}G`,v:1,main:true,dis:p.gold<c},{t:'やめる',v:0}]);if(v)for(const s of cs)await forgeUncurse(p,null,s)}
+  else if(p.gold>c+300)for(const s of cs)await forgeUncurse(p,null,s)};
+// 鍛冶の職業：出張鍛冶（どこでも強化）
+CTAG['カンカン鍛冶師']='forge build';CTAG['ルーン細工師']='forge magic';KIND_N.forge='鍛冶';
+FTECH.forge={n:'出張鍛冶',mp:6,c:'#f97316',d:'その場で鍛冶屋をひらいて強化・エンチャント（手数料なし）',k:'self',go:async p=>forgeMenu(p,null)};
+LKC['カンカン鍛冶師']=1;LKC['ルーン細工師']=2;
+WZ_T['カンカン鍛冶師']=['トントン大工','戦士'];WZ_T['ルーン細工師']=['魔法使い','カラクリ博士'];
+NEWC['カンカン鍛冶師']=['トントン大工',col=>`<g class="hat"><path d="M20 13q12-5 24 0v4q-12-5-24 0z" fill="#ef4444" stroke="${INK}" stroke-width="1.3"/><path d="M44 15l5 3-4 2" fill="#ef4444" stroke="${INK}" stroke-width="1.1"/></g><g class="twk"><path d="M54 18l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fb923c" stroke="${INK}" stroke-width=".7"/><circle cx="50" cy="12" r="1.4" fill="#fde047"/></g><path d="M23 40h18v13H23z" fill="#78350f" opacity=".85" stroke="${INK}" stroke-width="1.2"/>`,col=>''];
+NEWC['ルーン細工師']=['カラクリ博士',col=>`<g class="twk"><circle cx="52" cy="20" r="5" fill="none" stroke="#a855f7" stroke-width="1.6"/><path d="M52 16v8M49 18l6 4M55 18l-6 4" stroke="#c084fc" stroke-width="1.2"/><circle cx="12" cy="28" r="2" fill="#38bdf8"/><circle cx="9" cy="20" r="1.3" fill="#a855f7"/></g><path d="M28 44l4-4 4 4-4 4z" fill="#a855f7" stroke="${INK}" stroke-width="1.2"/>`,col=>''];
+// ===== 悪さ「装備はぎ」・闇市で装備を売る／のろいの装備・石を買う =====
+EVILS.hagi={n:'装備はぎ',p:700,d:'3マス以内のライバルの装備を1つ、強化・エンチャントごとはぎ取る'};
+EV_MP.hagi=10;
+const hagiPC=(p,o)=>clamp(suriPC(p,o)*.7+fxS(p,'est'),.08,.85);
+const hagiables=o=>Object.keys(EQUIP).filter(s=>o.eq[s]>=0&&!eqCursed(o,s));
+const _eoH=evilOpts;evilOpts=function(p){const o=_eoH(p),E=pactOn(p)?{hagi:1}:p.evils||{};
+  if(E.hagi){const near=S.players.filter(x=>x!==p&&!x.ko&&nearIds(p.node,3).includes(x.node)&&hagiables(x).length);if(near.length)o.push({t:'装備をはぎ取る',v:'hagi',s:`3マス以内のライバルの装備を1つはぎ取る（${near.map(x=>`${x.name} 成功率${Math.round(hagiPC(p,x)*100)}%`).join('・')}）`})}
+  return o};
+const _deH=doEvil;doEvil=async function(p,v){if(v!=='hagi')return _deH(p,v);
+  p.evilD=S.day;evUse(p,'hagi');const near=S.players.filter(x=>x!==p&&!x.ko&&nearIds(p.node,3).includes(x.node)&&hagiables(x).length);if(!near.length)return;
+  const o=p.human&&near.length>1?await ask('だれからはぎ取る？','',near.map(x=>({t:x.name,v:x,s:`成功率${Math.round(hagiPC(p,x)*100)}%`}))):near.reduce((a,b)=>eqWorth(a)>eqWorth(b)?a:b);
+  const ch=hagiPC(p,o),ok=R()<ch;await sneakFx(p,ok,'こら！ 装備を返せ！',ch);
+  if(!ok){crime(p,200,`${o.name}の装備をはごうとした`);await note(p,'装備はぎ失敗！',`${o.name}に気づかれた！ 懸賞金${bounty(p)}G`,'bad');return}
+  const ss=hagiables(o),s=ss.reduce((a,b)=>EQUIP[a].l[o.eq[a]][2]*(1+xVal(eqX(o,a)))>EQUIP[b].l[o.eq[b]][2]*(1+xVal(eqX(o,b)))?a:b);
+  const b={s,i:o.eq[s]};const x=eqX(o,s);if(x)b.x={u:x.u||0,en:[...(x.en||[])],cu:x.cu||0};o.eq[s]=-1;if(o.eqx)o.eqx[s]=null;
+  p.bag=p.bag||[];bagPut(p,b);p.thf=(p.thf||0)+1;crime(p,Math.round(EQUIP[s].l[b.i][2]*.3)+200,`${o.name}の${EQUIP[s].n}をはぎ取った`);render();
+  await note(p,'はぎ取った！',`${o.name}の「${esc(bagName(b))}」をはぎ取った！ 装備袋に入れたよ。<br><small>エンチャントつきは闇市で高く売れる。懸賞金${bounty(p)}G</small>`,'bad');
+  if(o.human&&!p.human)await ask('装備をはぎ取られた！',`<p>${esc(p.name)}に「${esc(bagName(b))}」をはぎ取られた！</p>`,[{t:'くやしい…',v:1}]);
+  grudge(o,p,2)};
+const dkEqP=(p,b)=>Math.round(EQUIP[b.s].l[b.i][2]*(.55+(b.x?(b.x.u||0)*.1+((b.x.en||[]).length+preEn(b.s,b.i).length)*.3:preEn(b.s,b.i).length*.3))*(1+fxS(p,'bmk')));
+function dkOffer(p){if(!p._dko||p._dko.d!==S.day||p._dko.n!==p.node){const c=cursedPick(p);p._dko={d:S.day,n:p.node,s:c.s,i:c.i,st:pick(Object.keys(ENCH).filter(k=>ENCH[k].t===2)),sold:0,ss:0}}return p._dko}
+function darkEqOpts(p,opts){eqFix(p);const D=dkOffer(p);
+  (p.bag||[]).forEach((b,j)=>{if(b.s!==undefined&&!(b.x&&b.x.cu===1))opts.push({t:`${bagName(b)}　→ ${dkEqP(p,b)}G`,v:{dkx:'sell',j},s:`装備を闇で高く買い取り（${bagStat(b)}）`,cls:'eqBag'})});
+  if(!D.sold){const c=Math.round(EQUIP[D.s].l[D.i][2]*.45/10)*10;opts.push({html:`<span class="shopRow"><i class="mgI" style="background:#7c3aed"></i>のろわれた${esc(EQUIP[D.s].l[D.i][0])}　${c}G</span>`,v:{dkx:'cur',c},s:`${STN[EQUIP[D.s].k]}+${EQUIP[D.s].l[D.i][1]+xUp(D.s,D.i,{cu:1})}！ でも外せない＆毎日HP-6%（袋に入る）`,dis:p.gold<c})}
+  if(!D.ss)opts.push({html:`<span class="shopRow"><i class="mgI" style="background:${ENCH[D.st].c}"></i>💎エンチャントの石「${esc(ENCH[D.st].n)}」　1600G</span>`,v:{dkx:'st',c:1600},s:ENCH[D.st].d,dis:p.gold<1600||(p.stones||[]).length>=10})}
+async function darkEqDo(p,v){const D=dkOffer(p);
+  if(v.dkx==='sell'){const b=p.bag[v.j];if(!b)return;const g=dkEqP(p,b);p.bag.splice(v.j,1);p.gold+=g;sfx('coin');log(`${p.name}が闇市で${bagName(b)}を${g}Gで売った`)}
+  if(v.dkx==='cur'){p.gold-=v.c;D.sold=1;const b={s:D.s,i:D.i,x:{u:0,en:[],cu:1}};bagPut(p,b);flash('#7c3aed');sfx('bad');await note(p,'のろわれた装備',`「${esc(bagName(b))}」を袋に入れた。装備すると外せなくなるよ…ヒッヒッヒ`)}
+  if(v.dkx==='st'){p.gold-=v.c;D.ss=1;p.stones.push(D.st);await enchFx(p,null,D.st,'エンチャントの石')}}
+const _dsH=darkShop;darkShop=async function(p){await _dsH(p);if(p.human||!S||p.ko)return;eqFix(p);
+  for(let j=(p.bag||[]).length-1;j>=0;j--){const b=p.bag[j];if(b.s!==undefined&&b.x&&((b.x.en||[]).length||b.x.u>=2)&&!(b.x.cu===1)){const c=curOf(p,b);if(c&&bagPow(b)<=bagPow(c)){const g=dkEqP(p,b);p.bag.splice(j,1);p.gold+=g;log(`${p.name}（闇市）：${bagName(b)}を${g}Gで売った`)}}}
+  if(p.gold>2400&&(p.stones||[]).length<4&&R()<.35){const D=dkOffer(p);if(!D.ss){D.ss=1;p.gold-=1600;p.stones.push(D.st);log(`${p.name}（闇市）：エンチャントの石を買った`)}}};
+
+globalThis.__F={forgeMenu:(...a)=>forgeMenu(...a),showDetail:(...a)=>showDetail(...a),fieldMenu:(...a)=>fieldMenu(...a),fxS,eqX,eqUp,forgeUp:(...a)=>forgeUp(...a),forgeEnchant:(...a)=>forgeEnchant(...a),cpuForge:(...a)=>cpuForge(...a),gainStone:(...a)=>gainStone(...a),gainCursed:(...a)=>gainCursed(...a),doEvil:(...a)=>doEvil(...a),evilOpts:(...a)=>evilOpts(...a),dayStart:(...a)=>dayStart(...a),resolve:(...a)=>resolve(...a),fighter:(...a)=>fighter(...a),AT,DF,MG,SPD,LK:(...a)=>LK(...a),townBuild:(...a)=>townBuild(...a),land:(...a)=>land(...a),treeNodes:(...a)=>treeNodes(...a),treeHtml:(...a)=>treeHtml(...a),TREE,TREE_X,SKILLS,ENCH,EQUIP,shopGoods:(...a)=>shopGoods(...a),gearMenu:(...a)=>gearMenu(...a),equipNew:(...a)=>equipNew(...a),bagName,guardLv,darkShop:(...a)=>darkShop(...a),sellGoods:(...a)=>sellGoods(...a)};
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
