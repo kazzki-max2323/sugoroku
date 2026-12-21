@@ -2623,13 +2623,14 @@ async function shop2(p){
         opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}<i class="mgI" style="background:${col}"></i>${esc(g.n)}　${c}G</span>`,v:{g,c},s:g.d,dis:p.gold<c});
       }else{const it=ITEMS[g.k];opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${it.fm?'<i class="mgI" style="background:#a3e635"></i>':''}${esc(it.n)}　${c}G</span>`,v:{g,c},s:(it.fm?'フィールド魔法：':'')+it.d,dis:p.gold<c||p.items.length>=6})}
     }
-    opts.unshift({t:'持ち物を売る',v:{act:'sell'},s:'アイテム・装備・魔法を半額で買い取り',cls:'sellB'},...(hasEvil(p,'shoprob')?[{t:'店をおそう（商品を盗む）',v:{act:'rob'},s:'成功すれば タダ！ 失敗したら店主とバトル',cls:'robB'}]:[]));
+    opts.unshift({t:'持ち物を売る',v:{act:'sell'},s:'アイテム・装備・魔法を半額で買い取り',cls:'sellB'},...(globalThis.sneakOpt?sneakOpt(p):[]),...(hasEvil(p,'shoprob')?[{t:'店をおそう（商品を盗む）',v:{act:'rob'},s:'成功すれば タダ！ 失敗したら店主とバトル',cls:'robB'}]:[]));
     opts.push({t:'店を出る',v:null,main:true});
     const eqTxt=kind==='M'?`杖：${p.eq.M>=0?EQUIP.M.l[p.eq.M][0]:'なし'} ／ 覚えた攻撃魔法：${magNames(p,'am')} ／ 防御魔法：${magNames(p,'dm')} ／ フィールド魔法：${(p.fms||[]).map(k=>FSP[k]?FSP[k].n:'').join('・')||'なし'}（魔法は装備しないで、戦闘の「魔法」から選んで使う）`:SHOP_SLOTS[kind].map(s=>`${EQUIP[s].n}：${p.eq[s]>=0?EQUIP[s].l[p.eq[s]][0]:'なし'}`).join(' ／ ');
     mCls='shopT shop'+kind;
     const v=await ask(nm,`<div class="shopH">${shopSign(kind,t)}<p><span class="tierB t${t}">品ぞろえ ${'★'.repeat(t+1)}${'☆'.repeat(3-t)}</span> 所持金 <b>${p.gold}G</b> ・ 持ち物 ${p.items.length}/6${disc(p,kind)<1?` ・ <b style="color:#E11D48">${Math.round((1-disc(p,kind))*100)}%引き</b>`:''}<br><small>${eqTxt}${t<3?'<br>お城から遠い店ほど、強い品物を売ってるらしい…':''}</small></p></div>`,opts);
     if(!v)break;
     if(v.act==='sell'){await sellGoods(p);continue}
+    if(v.act==='sneak'){const r=await sneakShop(p,kind,t);if(r==='out')break;continue}
     if(v.act==='rob'){await robShop(p,kind,t);break}
     const g=v.g,sy=lastScroll,before=g.eq?STATF[EQUIP[g.eq].k](p):0;p.gold-=v.c;
     if(g.k){p.items.push(g.k);log(`${p.name}は${g.n}を買った`)}
@@ -6409,6 +6410,34 @@ GRUDGE_L.push('{n}…あの時の借りを返す！','{n}、今日こそ決着�
   const extra=x.take()||'';sfx('coin');render();if(w.human)await note(w,'奪い取った！',`「${esc(x.name)}」を手に入れた！${extra}`);
   return `「${x.name}」を奪われた${extra}`}
  globalThis.spX={opts,cpu,run,cands};}
+// ===== 悪さ「こっそり万引き」（おそう＝バトルとは別。素早さ・運で成功率、ばれたら罰金＋お尋ね者） =====
+EVILS.manbiki={n:'こっそり万引き',p:480,d:'お店の商品をこっそり盗む（1回の来店で1回）。素早さ・運・盗みの腕前で成功率アップ、高い物ほどむずかしい。ばれたら罰金＋お尋ね者'};
+EV_MP.manbiki=5;
+const sneakCh=(p,it)=>clamp(.55+SPD(p)*.015+LK(p)*.012+thfLv(p)*.04+fxS(p,'est')+(p.cls==='盗賊'||p.cls==='シュシュッと忍者'?.1:p.cls==='影の怪盗'||p.cls==='大怪盗'?.15:0)+(p.mask>0?.1:0)-Math.log10(Math.max(50,it.c)/50)*.22,.05,.9);
+const sneakKey=p=>S.day+':'+p.node;
+globalThis.sneakOpt=p=>hasEvil(p,'manbiki')&&!(p.wanted>0)&&p._mbK!==sneakKey(p)?[{t:'こっそり盗む（万引き）',v:{act:'sneak'},s:`MP${evMP(p,'manbiki')}・バトルなし。ばれたら罰金＋お尋ね者`,cls:'robB',dis:mpOf(p)<evMP(p,'manbiki')}]:[];
+async function sneakShop(p,kind,t){
+  const goods=shopGoods(p,kind,t).filter(it=>it.k?p.items.length<6:true);if(!goods.length)return;
+  let it;
+  if(p.human){it=await ask('こっそり万引き',`<div class="robH sneak">${charSvg(p.cls,p.col,'idle',dkF(p))}<p>店主がよそ見してる…どれをポケットに入れる？<br><small>高い物ほどむずかしい。素早さ・運・盗みの腕前で成功率アップ。ばれたら<b>罰金（値段ぶん）</b>を取られて<b>お尋ね者</b>に。成功しても見られていたら懸賞金がつく。</small></p></div>`,
+    goods.sort((a,b)=>b.c-a.c).map(g=>({t:`${g.n}（${g.c}G）`,v:g,s:`成功率 ${Math.round(sneakCh(p,g)*100)}%`})).concat([{t:'やっぱりやめる',v:null}]));if(!it)return;}
+  else it=goods.map(g=>({g,e:sneakCh(p,g)*g.c})).sort((a,b)=>b.e-a.e)[0].g;
+  p._mbK=sneakKey(p);evUse(p,'manbiki');p.evilD=S.day;
+  const ch=sneakCh(p,it),ok=R()<ch,n=NODES[p.node];
+  await spinFx(p,ch,ok,p.human?'こっそり…':`${p.name}がこっそり…`,'スッ…ポケットにイン！','「あっ！ 今なにか隠したな！」');
+  if(ok){giveGood(p,it);p.thf=(p.thf||0)+1;crime(p,Math.round(it.c*.4)+120,`${SHOP_N[kind]}で万引きした`);render();
+    if(p.human)await note(p,'万引き成功！',`「${esc(it.n)}」（${it.c}G）をこっそり手に入れた！${p._unseen===S.day?'<br><small>だれにも見られなかった…</small>':`<br>でも見られていた！ お尋ね者に（懸賞金${bounty(p)}G）`}`,p._unseen===S.day?undefined:'bad');
+    else{say(p,pick(['シーッ…いただき','ふふん、ちょろいもんだ','ポケットがあったかい']));toast(`${p.name}が店で何かをポケットに…`)}
+    return}
+  const fine=Math.min(p.gold,it.c);p.gold-=fine;crime(p,150+Math.round(it.c*.3),'万引き失敗');flash('#E11D48');shake();floatText(n.x,n.y-8,`罰金-${fine}G`,'#E11D48');render();
+  if(p.human)await note(p,'見つかった！',`店主「コラーッ！ 万引きは犯罪だ！」<br>罰金 <b>${fine}G</b> を取られて、店を追い出された。お尋ね者になった…（懸賞金${bounty(p)}G）`,'bad');
+  else{say(p,pick(['ご、ごめんなさ～い！','つ、つい出来心で…','逃げろ～！']));toast(`${p.name}：万引きがばれて罰金${fine}G！`);await sleep(600)}
+  return 'out'}
+const _s2M=shop2;shop2=async function(p){
+  if(!p.human&&S&&hasEvil(p,'manbiki')&&!(p.wanted>0)&&mpOf(p)>=evMP(p,'manbiki')&&p.pers!=='seigi'&&R()<.25+(p.pers==='akutou'?.3:p.pers==='gametsui'?.15:p.pers==='ijiwaru'?.1:0)+(p.cls==='盗賊'||p.cls==='影の怪盗'||p.cls==='大怪盗'?.15:0)){
+    const N=NODES[p.node];const r=await sneakShop(p,N.shopK||'W',N.tier||0);if(r==='out')return}
+  return _s2M.apply(this,arguments)};
+globalThis.__MB={sneakShop:(...a)=>sneakShop(...a),sneakCh};
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 /* 町・城・神殿・マスの絵（Geminiで作ったドット絵風の素材） */
 (function(){const U=window.MAPUI;if(!U)return;
