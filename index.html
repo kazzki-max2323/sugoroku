@@ -2008,9 +2008,11 @@ async function spoils(w,l,ko){
   if(l.items.length)opts.push({t:'アイテムを1つ奪う',v:'item'});
   if(ko&&lt.length)opts.push({t:'町を1つ奪う',v:'town'});
   if(ko)opts.push({t:'名前を変えてやる',v:'name',s:'城に戻るまでこの名前'});
+  if(globalThis.spX)opts.splice(1,0,...spX.opts(w,l,ko));
   let c;
   if(w.human)c=await ask(ko?'完全勝利！':'判定勝ち！',`<p>${esc(l.name)}から何を奪う？${ko?'':'<br><small>判定勝ちなので、ごほうびは控えめ。</small>'}</p>`,opts);
   else c=ko&&lt.length&&R()<.7?'town':ko&&l.human&&R()<.4?'name':l.items.length&&R()<.25?'item':'gold';
+  if(!w.human&&globalThis.spX){const x=spX.cpu(w,l,ko,c);if(x)c=x}
   let msg='';
   if(c==='gold'){l.gold-=g;w.gold+=g;msg=`${g}Gを奪われた`}
   if(c==='item'){
@@ -2026,6 +2028,7 @@ async function spoils(w,l,ko){
     const nn=w.human?await ask('新しい名前をつけてやろう','',pool.map(s=>({t:s,v:s}))):pick(SILLY);
     msg=`名前を「${nn}」に変えられた`;l.name=nn;
   }
+  if(globalThis.spX&&/^sp_/.test(c))msg=await spX.run(w,l,c,ko);
   log(`${l.name}は${w.name}に${msg}`);render();justTown=-1;
   if(l.human){flash('#E11D48');shake();await ask('やられた…',`<p>${esc(w.name)}に${esc(msg)}！</p>`,[{t:'くやしい！',v:1}])}
   else if(w.human)toast(`${l.name}：${msg}`);
@@ -3810,7 +3813,7 @@ function coinBurst(id){if(TEST)return;const n=NODES[id];for(let i=0;i<8;i++)setT
 const BLD={
   wall:{n:'城壁',c:[200,400,800],d:l=>`番人のLv+${l*3}（奪われにくく、おそわれにくい）`},
   tower:{n:'見張り塔',c:[150,300,600],d:l=>`スリ・金庫やぶりの成功率-${l*12}%`},
-  inn:{n:'宿屋',c:[200,450,900],d:l=>`ライバルが止まると宿代（${l}×(30+日数×2)G）を金庫に`},
+  inn:{n:'宿屋',c:[200,450,900],d:l=>`ライバルが止まると宿代（${l}×(30+日数×2)G）を金庫に。持ち主が止まるとMPが全回復（ライバルも宿代を払うとMPが全回復）`},
   bank:{n:'銀行',c:[250,500,1000],d:l=>`金庫にたまるお金 毎日+${l}%`},
   shop:{n:'名産品工房',c:[300,600,1200],d:l=>`毎週その地方のお宝を1つ作る（${['','★1〜2','★1〜3','★2〜4'][Math.min(3,l)]}）`}
 };
@@ -5306,7 +5309,7 @@ async function spinFx(p,ch,ok,title,winT,loseT){
   const tgt=ok?R()*sa*.8+sa*.1:sa+(360-sa)*(.1+R()*.8),rot=360*5+(360-tgt);
   const g=$('spR');const an=g.animate([{transform:'rotate(0deg)'},{transform:`rotate(${rot}deg)`}],{duration:fast?900:2400,easing:'cubic-bezier(.12,.8,.2,1)',fill:'forwards'});
   let last=0;const tk=setInterval(()=>{const t=an.currentTime||0;if(t-last>90+t/14){last=t;sfx('tick')}},40);
-  await new Promise(r=>{an.onfinish=r;$('mBox')?.addEventListener('click',()=>{an.finish()},{once:true})});clearInterval(tk);
+  await new Promise(r=>{an.onfinish=r;setTimeout(()=>$('mBox')?.addEventListener('click',()=>{an.finish()},{once:true}),250)});clearInterval(tk);
   $('robM').innerHTML=ok?`<b style="color:#16a34a">${winT}</b>`:`<b style="color:#dc2626">${loseT}</b>`;sfx(ok?'coin':'bad');if(ok)flash('#bbf7d0');else{flash('#E11D48');shake()}
   await sleep(1000);closeModal();
 }
@@ -6374,6 +6377,36 @@ GRUDGE_L.push('{n}…あの時の借りを返す！','{n}、今日こそ決着�
  b.onclick=async()=>{sfx('click');try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){toast('このブラウザでは全画面にできないみたい（F11キーでもできるよ）')}};
  document.addEventListener('fullscreenchange',()=>{up();setTimeout(()=>{try{window.dispatchEvent(new Event('resize'))}catch(e){}},150)});up();
  if(!document.fullscreenEnabled)b.style.display='none';}
+// ===== 倒した相手からお宝・装備・エンチャントの石を奪う（いい物ほど確率が低い） =====
+{const ST_V={0:300,1:600,2:1200,3:2500,9:6000};
+ const eqVal=(s,i,x)=>Math.round(EQUIP[s].l[i][2]*(1+xVal(x)+preEn(s,i).length*.3));
+ const chOf=(w,val,ko,leg)=>clamp((.95-Math.log10(Math.max(100,val)/100)*.3)*(leg?.8:1)*(ko?1:.7)+LK(w)*.005,.08,.9);
+ const pct=c=>Math.round(c*100)+'%';
+ function eqDesc(s,i,x){const E=EQUIP[s],en=[...preEn(s,i),...((x&&x.en)||[])];return `${E.l[i][0]}${x&&x.u?' +'+x.u:''}｜${E.n}｜${STN[E.k]}+${E.l[i][1]+xUp(s,i,x)}${en.length?'｜エンチャント：'+en.map(k=>ENCH[k].n+'（'+ENCH[k].d+'）').join('、'):''}${x&&x.cu===1?'｜のろい：外せない・毎日HP-6%':''}｜価値 ${eqVal(s,i,x)}G`}
+ function eqList(l){const L=[];for(const s in EQUIP){if(l.eq[s]>=0&&!eqCursed(l,s)){const x=eqX(l,s);L.push({k:'e',s,i:l.eq[s],x:x?{u:x.u||0,en:[...(x.en||[])],cu:x.cu||0}:null,from:'装備中'})}}
+  (l.bag||[]).forEach((b,j)=>{if(b.s!==undefined&&EQUIP[b.s]&&EQUIP[b.s].l[b.i])L.push({k:'b',j,s:b.s,i:b.i,x:b.x||null,from:'装備袋'})});return L}
+ const trList=l=>Object.keys(l.tr||{}).filter(k=>l.tr[k]>0&&TR[k]);
+ function opts(w,l,ko){const o=[];const t=trList(l),e=eqList(l),st=l.stones||[];
+  if(t.length)o.push({t:`お宝を奪う（${t.length}種）`,v:'sp_tr',s:'いいお宝ほど奪いにくい'});
+  if(e.length)o.push({t:`装備を奪う（${e.length}個）`,v:'sp_eq',s:'装備中・装備袋から。いい装備ほど奪いにくい'});
+  if(st.length)o.push({t:`エンチャントの石を奪う（${st.length}個）`,v:'sp_st',s:'強い石ほど奪いにくい'});return o}
+ function cands(w,l,c,ko){
+  if(c==='sp_tr')return trList(l).map(k=>{const T=TR[k],v=T.v;return {c:chOf(w,v,ko),v,name:T.n,tip:`${T.n}｜お宝・${'★'.repeat(T.r)}｜価値 ${v}G。図鑑とセットを集めよう`,take:()=>{l.tr[k]--;if(!l.tr[k])delete l.tr[k];addTr(w,k)}}});
+  if(c==='sp_eq')return eqList(l).map(e=>{const v=eqVal(e.s,e.i,e.x),leg=EQUIP[e.s].l[e.i][3]===1,b={s:e.s,i:e.i};if(e.x)b.x=e.x;return {c:chOf(w,v,ko,leg),v,name:bagName(b)+`（${e.from}）`,tip:eqDesc(e.s,e.i,e.x),take:()=>{if(e.k==='e'){l.eq[e.s]=-1;if(l.eqx)l.eqx[e.s]=null}else l.bag.splice(l.bag.indexOf(l.bag.find((x,j)=>j===e.j)),1);w.bag=w.bag||[];if(w.bag.length>=BAG_MAX){const g=Math.round(v*.5);w.gold+=g;return `（袋がいっぱいなので${g}Gで売った）`}bagPut(w,b);return ''}}});
+  if(c==='sp_st')return (l.stones||[]).map((k,j)=>{const E=ENCH[k],v=ST_V[E.t]||1200;return {c:chOf(w,v,ko,E.t===9),v,name:E.n+'の石',tip:`${E.n}の石｜エンチャントの石｜${E.d}｜黄金の都の鍛冶屋で装備につけられる`,take:()=>{l.stones.splice(l.stones.indexOf(k),1);w.stones=w.stones||[];if(w.stones.length>=10){w.gold+=400;return '（石がいっぱいなので400Gで売った）'}w.stones.push(k);return ''}}});
+  return []}
+ function cpu(w,l,ko,c0){if(R()>.45)return null;const best=['sp_tr','sp_eq','sp_st'].flatMap(c=>cands(w,l,c,ko).map(x=>({c,x}))).sort((a,b)=>b.x.c*b.x.v-a.x.c*a.x.v)[0];if(!best||best.x.c*best.x.v<Math.round(l.gold*(ko?.5:.15)))return null;w._spPick=best.x;return best.c}
+ async function run(w,l,c,ko){
+  let x;const L=cands(w,l,c,ko);if(!L.length)return '何も奪われなかった';
+  if(w.human){x=await ask(c==='sp_tr'?'どのお宝を奪う？':c==='sp_eq'?'どの装備を奪う？':'どの石を奪う？',`<p><small>カーソルを乗せると詳しく見られるよ。いい物ほど成功率が低い。${ko?'':'判定勝ちなので成功率は控えめ。'}運が高いと少し上がる。</small></p>`,
+    L.sort((a,b)=>b.v-a.v).map(o=>({html:`<span data-tip="${esc(o.tip)}">${esc(o.name)}</span>`,v:o,s:`成功率 ${pct(o.c)}・価値${o.v}G`})));}
+  else{x=w._spPick&&L.find(o=>o.name===w._spPick.name)||L.sort((a,b)=>b.c*b.v-a.c*a.v)[0];w._spPick=null}
+  const ok=R()<x.c;
+  if(w.human||l.human)await spinFx(w,x.c,ok,w.human?`${x.name}をねらう！`:`${w.name}が${x.name}をねらう！`,'奪い取った！',w.human?'するりと逃げられた…':'守りきった！');
+  if(!ok){if(!w.human)say(w,'くっ、つかみそこねた！');return `${x.name}を奪われそうになったけど、守りきった`}
+  const extra=x.take()||'';sfx('coin');render();if(w.human)await note(w,'奪い取った！',`「${esc(x.name)}」を手に入れた！${extra}`);
+  return `「${x.name}」を奪われた${extra}`}
+ globalThis.spX={opts,cpu,run,cands};}
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 /* 町・城・神殿・マスの絵（Geminiで作ったドット絵風の素材） */
 (function(){const U=window.MAPUI;if(!U)return;
