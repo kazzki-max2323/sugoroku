@@ -807,8 +807,8 @@ const WORLD=[
 '.J......GLBIT..BGT.....TBGBUS===TBGBSBIBT...TBGBBBIBT..I.....B.....S.',
 '.K......B...D==-.B..........K...B.......B...B.......B..B.....G.....B.',
 '.KXKZ...TBSHW..IBE.........ZX...E.......T...U.......S..S.....B.....E.',
-'...............=................BBGBWBEBB===BBGBWBEBB==T.....E.....B.',
-'...............=................H.......U...H.......U..B.....B.....I.',
+'........=......=................BBGBWBEBB===BBGBWBEBB==T.....E.....B.',
+'........=......=................H.......U...H.......U..B.....B.....I.',
 '.tosBjhcLr.TBGBSBLBT............B.......S...B.......B..U.....B.....B.',
 '.E...-...x=B.......B............TBIBBBGBT...TBSBBBGBT..TBUBIBFBEBGBT.',
 '.o...T...m.E.......IKXZ.............K...........D....................',
@@ -817,7 +817,9 @@ const GS=15,GO=14;
 const CH={M:'mcastle',F:'mfort',C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss',L:'lot',U:'unlucky',W:'warp',Y:'legend',D:'bshop',A:'dshrine',J:'temple',s:'cslot',r:'croul',h:'chilo',m:'crace',c:'cdice',t:'cbox',p:'cpoker',j:'cjack',x:'cxchg',o:'ccoin'};
 const NODES=[],GRID={};
 const casCell=(gx,gy)=>gx<=10&&gy>=17;
-for(const pass of [0,1,2])WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.'||(casCell(gx,gy)?2:gx<53?0:1)!==pass)return;GRID[gx+','+gy]=NODES.length;NODES.push({gx,gy,ch:c,t:CH[c],x:gx*GS+GO,y:gy*GS+GO,bridge:c==='='})}));
+// あとから足したマス（既存のマス番号を変えないよう最後に作る）：カジノへの近道の橋
+const LATE_C=new Set(['8,15','8,16']);
+for(const pass of [0,1,2,3])WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.'||(LATE_C.has(gx+','+gy)?3:casCell(gx,gy)?2:gx<53?0:1)!==pass)return;GRID[gx+','+gy]=NODES.length;NODES.push({gx,gy,ch:c,t:CH[c],x:gx*GS+GO,y:gy*GS+GO,bridge:c==='='})}));
 // 城を0番に
 {const ci=NODES.findIndex(n=>n.t==='castle');const c=NODES.splice(ci,1)[0];NODES.unshift(c);NODES.forEach((n,i)=>{n.id=i;GRID[n.gx+','+n.gy]=i})}
 const ADJ=NODES.map(()=>[]),EDGES=[];
