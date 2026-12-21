@@ -6281,6 +6281,65 @@ globalThis.__C={levelCheck:(...a)=>levelCheck(...a),casinoSpace:(...a)=>casinoSp
  const _slP=skLearn;skLearn=async function(p){const r=await _slP.apply(this,arguments);purge(p);return r};
  const _dsP=dayStart;dayStart=async function(){if(S)S.players.forEach(purge);return _dsP.apply(this,arguments)};
  globalThis.__P={pure,purge};}
+// ===== セリフ大増量 =====
+{const add=(o,k,a)=>{if(!o)return;o[k]=(o[k]||[]).concat(a)};
+ const L=(pers,obj)=>{LN[pers]=LN[pers]||{};for(const k in obj)add(LN[pers],k,obj[k])};
+ L('_',{big:['このまま城まで行けそう！','足が勝手に動く～','風になった気分！','ビュンビュン進むよ！','今日は調子いいぞ！'],
+  small:['一歩ずつでいいんだ…','サイコロさん、ご機嫌ななめ？','カメさんの気持ちがわかる','亀は兎に勝つって聞いたし…','次こそ大きいの！'],
+  gain:['お財布がよろこんでる！','チャリンチャリ～ン♪','これで何買おうかな','今日はごちそうだ！','貯金箱がうれしそう'],
+  loss:['財布が軽くなった…','お金に羽が生えて飛んでった…','今日はついてない日だ','見なかったことにしよう…','涙で前が見えない…'],
+  town:['今日からここは、わたしの町！','町のみんな、よろしくね！','旗がよく似合う町だ','さっそく金庫を見に行こう','いい町を手に入れた！'],
+  ko:['きゅう…お星さまが見える…','ちょっとお昼寝するだけ…','まだ本気出してなかったし…','お城のベッドはふかふかかな…'],
+  pass:['道をあけてね～','お先に失礼！','追いつけるかな？','背中を見ててね～'],
+  jeal:['なんであの人ばっかり！','次はわたしの番だからね！','く～っ、くやしい！','運がいいだけでしょ！'],
+  lvup:['体がかるい！','もっと強くなれる！','新しい力を感じる…！','今ならなんでもできそう！'],
+  idle:['今日はいい天気だなあ','どこに行こうかな～','お腹すいてきた…','王様、元気かな','次はどの町をねらおう'],
+  casIn:['カジノだ～！ キラキラしてる！','一発逆転のにおいがする！','ちょっとだけ…ちょっとだけ遊ぼう','ニャンゴさん、今日は勝たせてね'],
+  temple:['神殿の空気、ひんやりしてる','新しい職業もいいかも…','神さま、どうか良い職を！'],
+  maou:['ここが大魔王の領地…ゾクゾクする','空気が重い…','ガイコツがいっぱい…帰りたい','大魔王なんてこわくない！…たぶん'],
+  castle:['王様、ただいま！','やっぱりお城は落ち着く～','王様のおやつ、もらえるかな'],
+  spring:['ぷはぁ～、生き返る！','泉の水、おいしい！','体がぽかぽかする～'],
+  shop:['なにか掘り出し物ないかな','お買い物タイム！','見るだけ、見るだけ…'],
+  cave:['真っ暗でこわい…','洞窟の奥にお宝が…？','コウモリさん、こんにちは…'],
+  gold:['黄金の都、まぶしい！','ここなら鍛冶屋で強くなれる','番人、また強くなってる…'],
+  wildIn:['な、なにあのでっかいの！？','伝説の魔物…本物だ！','たおせば大金持ち…！'],
+  winter:['さむっ！ 手がかじかむ～','雪だるま作りたいな','冬は鍋がおいしいよね'],
+  rich:['お金持ちって大変だなあ（にやにや）','この調子で城まで一直線！','資産ランキング、見た？'],
+  poor:['お財布がスッカラカン…','ここから逆転してみせる！','どん底からがおもしろいんだ']});
+ L('ijiwaru',{big:['ケケケ、追いつけないでしょ～'],small:['チッ、サイコロにまでいじわるされた'],gain:['ケケッ、ひとりじめ～'],loss:['だれ！？ わたしのお金とったの！'],town:['ケケケ、落書きし放題の町ゲット'],ko:['ケ…ケケ…覚えてなさい…'],idle:['次はだれにいたずらしようかな','ケケッ、ゼリーどこにしかけよう','あの人の困った顔、見たいな～'],casIn:['ケケッ、ニャンゴの泣き顔が見たい'],maou:['大魔王さま～、いたずら仲間にならない？'],rich:['ケケケ、みんなの悔しがる顔が最高'],poor:['…いたずらの資金がない']});
+ L('gametsui',{big:['お金が呼んでる方へダッシュ！'],small:['1マスにつき1Gもらえたらなあ'],gain:['お金って、いい匂いがする…','数えるのが楽しい～！'],loss:['う、うそでしょ…わたしのお金…','このお金、利子つけて取り返す！'],town:['この町の金庫、いくら入ってるかな'],idle:['お金、お金、ザックザク～','金庫の中身を数えたい','株価、上がってるかな'],casIn:['倍にして、倍にして、倍にする！','コインのにおいがたまらない！'],gold:['黄金の都！ 名前からしていい！'],rich:['まだ足りない、ぜんぜん足りない！'],poor:['お金がない…生きる意味がない…']});
+ L('sentou',{big:['突撃あるのみ！'],small:['足より拳で勝負だ！'],gain:['戦いのついでにもうけたぜ'],ko:['俺をたおすとは…やるな…'],idle:['強いやつ、出てこい！','拳がうずくぜ','もっと強い敵と戦いたい！'],casIn:['ギャンブルも勝負だ！ 負けん！'],maou:['大魔王！ いざ尋常に勝負！','腕が鳴るぜ、最難関！'],wildIn:['伝説の魔物！ 相手にとって不足なし！'],cave:['洞窟の主はどこだ！']});
+ L('collector',{gain:['これで新しいお宝が買える'],idle:['図鑑、あと何個だっけ','キラキラしたもの、落ちてないかな','お宝の声が聞こえる…'],casIn:['景品交換所、見るだけ見たい！'],cave:['洞窟のお宝、ぜんぶ見たい！'],wildIn:['伝説のお宝、落とさないかな…'],maou:['大魔王の宝物庫…見てみたい！']});
+ L('akutou',{gain:['ヒッヒッ、楽な仕事だぜ'],loss:['…だれかにスラれたか？'],idle:['金庫の鍵、どこで手に入るかな','ヒッヒッ、次のカモはだれだ','お尋ね者も悪くないぜ'],casIn:['イカサマ…いや、なんでもない'],maou:['大魔王の宝、いただくぜ'],temple:['神さまは見てない…よな？']});
+ L('seigi',{gain:['困ってる人に分けてあげよう'],town:['この町はわたしが守る！'],idle:['悪いやつはいないかな','みんなが笑顔でいられますように','正義のパトロール中！'],casIn:['ギャンブルはほどほどに！'],maou:['大魔王！ 王国の平和は守る！'],temple:['正しい道を進めますように']});
+ L('nonbiri',{small:['ゆっくりがいちばん～'],gain:['わ～い、お昼寝代～'],idle:['ふわぁ～、ねむい…','雲の形がおもしろいね～','お茶でも飲みたいな～'],casIn:['キラキラしてて目がまわる～'],maou:['こわいけど…まあいっか～'],spring:['このままずっと浸かってたい～'],winter:['こたつに入りたい～']});
+ L('shitsukoi',{gain:['これで仕返しの準備が整う…'],idle:['あの日のことは忘れない…','恨みノートに書いておこう','ふふ…みんな見てろよ…'],casIn:['ニャンゴめ、前に負けた分を取り返す'],maou:['大魔王より、恨みの方がこわいぞ']});
+ L('nakama',{gain:['みんなにおみやげ買おう！'],idle:['みんな、元気かな？','いっしょに冒険するの楽しいね！','ケンカはほどほどにね～'],casIn:['みんなでカジノ、楽しいね！'],maou:['みんな、大魔王には気をつけて！'],temple:['新しい職業でみんなを助けたい']});
+ // 戦闘ふきだし
+ add(BL,'atk',['はぁっ！','せいっ！','まだまだ！','ここだっ！','そこっ！']);add(BL,'str',['ぜんぶ乗せの一撃！','砕け散れ～！','一撃必殺！']);add(BL,'mag',['魔力全開！','ドッカーン！','えいっ、呪文！','光よ集まれ！']);
+ add(BL,'sk',['ひっさぁぁつ！','これで決める！','奥の手だ！']);add(BL,'big',['いたたた…','効いたぁ～','ちょっと待って！','ひぃぃ～']);add(BL,'small',['ぬるいぬるい！','それだけ？','くすぐったい！']);
+ add(BL,'ko',['お、覚えてろ…','ここまでか…','もうダメ～']);add(BL,'win',['楽勝～！','見たか！','勝利のポーズ！','いい勝負だった！']);add(BL,'open',['勝負だっ！','いくよ！','覚悟しなさい！','準備はできてる！']);
+ add(BL,'mon',['ヴォォォ…','ピキー！','ガルル…','ブモォォ！','シャアァ！']);add(BL,'monH',['ギエッ！','グギャ！','ムギュ！']);add(BL,'monK',['キュ～…','ドサッ…','ぷしゅ～…']);
+ const PB2={ijiwaru:{atk:['ケケケ、えいっ♪','いたずらパンチ！'],big:['ずるい！反則！'],win:['ケケケ、泣いてる？']},gametsui:{atk:['利子つきで返してもらう！'],win:['勝ったからお小遣いちょうだい'],big:['お医者代がぁ！']},sentou:{atk:['うおおおお！','砕けろぉ！'],win:['次の相手はだれだ！'],big:['いい一撃だ！']},collector:{atk:['お宝のためなら！'],win:['お宝、もらってくね～']},akutou:{atk:['ヒッヒッ、ほらよ！'],win:['ヒッヒッ、楽勝だぜ']},seigi:{atk:['正義の一撃！','悪は許さない！'],win:['正義は勝つ！']},nonbiri:{atk:['えいっ…いたかったらごめん～'],win:['あれ～、勝っちゃった']},shitsukoi:{atk:['恨みの一撃…！'],win:['…やっと晴れた']},nakama:{atk:['いっしょにがんばろう！…って敵か！'],win:['いい勝負だったね！']}};
+ for(const k in PB2){PBL[k]=PBL[k]||{};for(const j in PB2[k])add(PBL[k],j,PB2[k][j])}
+ // 挑発・返し
+ const TA={ijiwaru:{t:['{n}のお財布、軽くしてあげよっか？','{n}、今日もいじわるしちゃうよ～'],r:['ほっといてよ！','その手にはのらない！']},gametsui:{t:['{n}の町、高く売れそう…','{n}、お金持ちのにおいがする'],r:['自分でかせぎなよ！']},sentou:{t:['{n}、ウォーミングアップに付き合え！','{n}、強くなったか見てやる！'],r:['こっちのセリフだ！']},
+  collector:{t:['{n}、そのお宝見せて～','{n}のお宝と交換しない？'],r:['見せないよ～！']},akutou:{t:['{n}、ポッケに気をつけな','ヒッヒッ、{n}がカモに見える'],r:['近寄らないで！']},seigi:{t:['{n}、悪いことしてないよね？','{n}、正々堂々勝負だ！'],r:['してないってば！']},
+  nonbiri:{t:['{n}、あせらなくていいよ～','{n}、いっしょにお昼寝しない？'],r:['しないよ！']},shitsukoi:{t:['{n}…まだ覚えてるからね','{n}の顔、夢にまで出てくる…'],r:['もう忘れてよ！']},nakama:{t:['{n}、いっしょにがんばろうね！','{n}、無理しないでね'],r:['ありがと！','そっちもね！']}};
+ for(const k in TA){if(!TAUNT[k])continue;add(TAUNT[k],'t',TA[k].t);add(TAUNT[k],'r',TA[k].r)}
+GRUDGE_L.push('{n}…あの時の借りを返す！','{n}、今日こそ決着だ！');
+ // 性格のターンゼリフ
+ const PT={ijiwaru:['ケケッ、今日は何して遊ぼう'],gametsui:['今日の目標、10000G！'],sentou:['今日も全力でいくぜ！'],collector:['お宝さがしの旅は続く～'],akutou:['ヒッヒッ、いい日和だぜ'],seigi:['今日も王国の平和のために！'],nonbiri:['今日ものんびりいこう～'],shitsukoi:['今日こそあいつに…'],nakama:['みんな、今日もよろしくね！']};
+ for(const k in PT)if(PERS[k]&&PERS[k].say)add(PERS[k].say,'turn',PT[k]);
+ // 場面でしゃべる
+ const sayK=(p,k,ch)=>{if(!S||!p||p.human||R()>ch)return;const l=line(p,k);if(l)say(p,l)};
+ const _lnZ=land;land=async function(p){const n=NODES[p.node];
+  if(S&&!p.human&&n){const k=n.reg==='casino'&&n.t!=='ccoin'?'casIn':n.t==='temple'?'temple':n.reg==='maou'?'maou':n.t==='castle'?'castle':n.t==='spring'?'spring':n.t==='shop'?'shop':n.reg==='cave'?'cave':(n.t==='town'&&S.towns[n.town]&&/黄金/.test(S.towns[n.town].n))?'gold':S.wild&&S.wild.node===n.id?'wildIn':null;if(k)sayK(p,k,.55)}
+  return _lnZ(p)};
+ const _tkZ=takeTurn;takeTurn=async function(p){
+  if(S&&!p.human&&!p.ko&&R()<.18){const rk=[...S.players].sort((a,b)=>assets(b)-assets(a));const k=rk[0]===p&&R()<.5?'rich':rk[rk.length-1]===p&&R()<.5?'poor':S.wx==='snow'&&R()<.5?'winter':'idle';sayK(p,k,1)}
+  return _tkZ(p)};
+ globalThis.__LN={LN,BL,PBL,TAUNT};}
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
