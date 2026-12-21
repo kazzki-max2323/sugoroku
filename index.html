@@ -1589,6 +1589,7 @@ function renderTop(){
 }
 function renderPlayers(){
   if(!S)return;
+  for(const p of S.players)if(Array.isArray(p.items)&&p.items.some(k=>!k||!ITEMS[k]))p.items=p.items.filter(k=>k&&ITEMS[k]);
   const cur=S.players[S.turn],box=$('ps');
   if(box.children.length!==S.players.length)box.innerHTML=S.players.map(p=>`<div class="pc" id="pc${p.id}"></div>`).join('');
   for(const p of S.players){
@@ -2327,7 +2328,7 @@ async function useItem(p,idx,target){
     if(o.human&&!p.human)await ask(it.n+'をくらった！',`<p>${esc(p.name)}のしわざ！<br>${esc(m)}</p>`,[{t:'ぐぬぬ',v:1}]);
     render();return k==='swap'?'moved':undefined;
   }
-  if(k==='glove'){const s=o.items.splice(ri(0,o.items.length-1),1)[0];p.items.push(s);await note(p,'盗みの手袋',`${o.name}から「${ITEMS[s].n}」を盗んだ！`);if(o.human)await ask('盗まれた！',`<p>${esc(p.name)}に「${ITEMS[s].n}」を盗まれた！</p>`,[{t:'ぐぬぬ',v:1}])}
+  if(k==='glove'){if(!o.items.length){p.gold+=60;await note(p,'盗みの手袋',`${o.name}は何も持っていなかった…かわりに60Gをくすねた！`);render();return}const s=o.items.splice(ri(0,o.items.length-1),1)[0];p.items.push(s);await note(p,'盗みの手袋',`${o.name}から「${ITEMS[s].n}」を盗んだ！`);if(o.human)await ask('盗まれた！',`<p>${esc(p.name)}に「${ITEMS[s].n}」を盗まれた！</p>`,[{t:'ぐぬぬ',v:1}])}
   render();
 }
 async function humanField(p){
