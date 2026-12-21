@@ -6181,6 +6181,67 @@ async function prizeShop(p){
   if(v==='stone')await gainStone(p,ri(2,3),'景品交換所で');else{p.items.push(v);await note(p,'景品ゲット！',`「${ITEMS[v].n}」と交換した！`)}
  }
 }
+// ===== 超ごうか景品（Kkk「高くてすごい景品もっと」） =====
+const PZ_EQ=[['W','大当たり777ソード',60,11000,['crit','lck']],['S','ぐるぐるルーレット大盾',52,9500,['eva','lck']],['A','支配人の金ぴかタキシード',48,9500,['gld','lck']],['M','ラッキースターの魔法ステッキ',60,11000,['mpr2','lck']],['R','ジャックポットの指輪',14,9000,['star']],['B','ニャンゴの肉球ブレスレット',9,8000,['hpr2','gld']]];
+const PZI={};for(const [s,n,v,g,en] of PZ_EQ){const L=EQUIP[s].l;L.push([n,v,g,2]);PZI[s]=L.length-1;PRE_EN[s+':'+(L.length-1)]=en}
+const NYZ_V=55000;
+const PREMIUM=[
+ {k:'eqW',c:1300},{k:'eqM',c:1300},{k:'eqS',c:1100},{k:'eqA',c:1100},{k:'eqR',c:1000},{k:'eqB',c:900},
+ {k:'galaxy',c:1600,n:'攻撃魔法「'+AMAG.galaxy.n+'」',d:'伝説の攻撃魔法を覚える。'+AMAG.galaxy.d},
+ {k:'muteki',c:1600,n:'防御魔法「'+DMAG.muteki.n+'」',d:'伝説の防御魔法を覚える。'+DMAG.muteki.d},
+ {k:'crown',c:2000,n:'ラッキーセブンの王冠',d:'かぶった瞬間、運が永久に+7！（1人1つまで）'},
+ {k:'nyz',c:5000,n:'黄金のニャンゴ像',d:`資産として ${NYZ_V}G に数えられる、カジノ島いちばんのお宝。売れないけど、目標資産への一発逆転に！`}
+];
+for(const z of PREMIUM)if(z.k.startsWith('eq')){const s=z.k[2],i=PZI[s],E=EQUIP[s];z.s=s;z.i=i;z.n=E.l[i][0];z.d=`${E.n}・${STN[E.k]}+${E.l[i][1]}　✨${PRE_EN[s+':'+i].map(k=>ENCH[k].n+'（'+ENCH[k].d+'）').join('・')}`}
+const _trWorthN=trWorth;trWorth=function(p){return _trWorthN(p)+(p.nyz||0)*NYZ_V};
+function pzOwned(p,z){if(z.s)return p.eq[z.s]===z.i||(p.bag||[]).some(b=>b.s===z.s&&b.i===z.i);if(z.k==='galaxy')return (p.ams||[]).includes('galaxy');if(z.k==='muteki')return (p.dms||[]).includes('muteki');if(z.k==='crown')return !!p.crown;return false}
+function pzArt(z){
+ const L=`stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+ if(z.s==='W')return `<g ${L}><path d="M20 46L46 12l6 0 0 6-32 28z" fill="#fde68a"/><path d="M24 42l22-26" stroke="#fff" stroke-width="1.8"/><path d="M12 38l14 14" stroke-width="6"/><path d="M12 38l14 14" stroke="#e11d48" stroke-width="3.2"/><circle cx="19" cy="45" r="4" fill="#22c55e"/><path d="M16 48l-7 7" stroke-width="5"/><path d="M16 48l-7 7" stroke="#7c2d12" stroke-width="2.6"/><text x="38" y="34" font-size="9" font-weight="900" fill="#e11d48" stroke="none" transform="rotate(-50 38 34)">777</text></g>`;
+ if(z.s==='S')return `<g ${L}><path d="M32 6l22 7v15q0 19-22 30Q10 47 10 28V13z" fill="#b91c1c"/><circle cx="32" cy="29" r="14" fill="#15803d"/>${[0,1,2,3,4,5,6,7].map(j=>`<path d="M32 29L${32+14*Math.cos(j*Math.PI/4)} ${29+14*Math.sin(j*Math.PI/4)}" stroke="#fde68a" stroke-width="1.6"/>`).join('')}<circle cx="32" cy="29" r="4" fill="#fbbf24"/><circle cx="40" cy="22" r="2.4" fill="#fff"/></g>`;
+ if(z.s==='A')return `<g ${L}><path d="M18 10l14 8 14-8 10 9-7 9v28H15V28l-7-9z" fill="#fbbf24"/><path d="M26 14l6 10 6-10" fill="#fff"/><path d="M28 24l4 4 4-4-4 4v6" fill="#e11d48"/><circle cx="32" cy="40" r="2" fill="${INK}"/><circle cx="32" cy="48" r="2" fill="${INK}"/><path d="M18 30l6 20M46 30l-6 20" stroke="#b45309" stroke-width="2"/></g>`;
+ if(z.s==='M')return `<g ${L}><path d="M20 58l14-32" stroke-width="5"/><path d="M20 58l14-32" stroke="#f472b6" stroke-width="2.8"/><path d="M40 4l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fde047"/><circle cx="37" cy="13" r="2" fill="#fff" stroke="none"/><path d="M52 34l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#fff" stroke-width="1"/></g>`;
+ if(z.s==='R')return `<g ${L}><circle cx="32" cy="40" r="15" fill="none" stroke-width="9"/><circle cx="32" cy="40" r="15" fill="none" stroke="#fbbf24" stroke-width="5"/><path d="M22 22l10-14 10 14-10 8z" fill="#ef4444"/><path d="M27 20l5-7 5 7" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
+ if(z.s==='B')return `<g ${L}><ellipse cx="32" cy="38" rx="20" ry="15" fill="none" stroke-width="10"/><ellipse cx="32" cy="38" rx="20" ry="15" fill="none" stroke="#fbbf24" stroke-width="6"/><ellipse cx="32" cy="22" rx="9" ry="8" fill="#fbcfe8"/><ellipse cx="32" cy="24" rx="4.5" ry="3.5" fill="#f472b6" stroke="none"/>${[[-5,-4],[0,-6],[5,-4]].map(([x,y])=>`<circle cx="${32+x}" cy="${22+y}" r="1.8" fill="#f472b6" stroke="none"/>`).join('')}</g>`;
+ if(z.k==='galaxy')return `<g ${L}><circle cx="32" cy="32" r="20" fill="#4c1d95"/><path d="M14 36q18-14 36-8M16 28q18 12 34 4" fill="none" stroke="#e879f9" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="#fde68a"/><circle cx="22" cy="22" r="1.6" fill="#fff" stroke="none"/><circle cx="44" cy="42" r="1.6" fill="#fff" stroke="none"/></g>`;
+ if(z.k==='muteki')return `<g ${L}><circle cx="32" cy="32" r="22" fill="#7dd3fc" fill-opacity=".5"/><path d="M32 12l15 5v11q0 14-15 22-15-8-15-22V17z" fill="#fef9c3"/><path d="M32 18v26M22 28h20" stroke="#f59e0b" stroke-width="3"/></g>`;
+ if(z.k==='crown')return `<g ${L}><path d="M10 46l-2-26 12 10 12-18 12 18 12-10-2 26z" fill="#fbbf24"/><path d="M10 46h44v8H10z" fill="#f59e0b"/><circle cx="32" cy="34" r="6" fill="#ef4444"/><text x="32" y="37.5" font-size="8" font-weight="900" text-anchor="middle" fill="#fff" stroke="none">7</text><circle cx="18" cy="38" r="3" fill="#22c55e"/><circle cx="46" cy="38" r="3" fill="#3b82f6"/></g>`;
+ return `<g ${L}><path d="M14 56h36v-6H14z" fill="#92400e"/><path d="M18 50h28l-2-6H20z" fill="#b45309"/><path d="M20 44q-4-16 4-22-6-6-2-14l7 7q3-1 6 0l7-7q4 8-2 14 8 6 4 22z" fill="#fbbf24"/><circle cx="27" cy="27" r="2.4" fill="${INK}"/><circle cx="37" cy="27" r="2.4" fill="${INK}"/><path d="M29 33q3 3 6 0" fill="none"/><path d="M40 36q8-2 6-10" fill="none" stroke-width="3"/><circle cx="26" cy="20" r="1.6" fill="#fff" stroke="none"/></g>`;
+}
+async function pzGive(p,z){
+ if(z.s){equipNew(p,{s:z.s,i:z.i});return `「${z.n}」を手に入れて、さっそく装備した！`}
+ if(z.k==='galaxy'||z.k==='muteki'){magLearn(p,z.k==='galaxy'?'am':'dm',z.k);return `${z.n}を覚えた！`}
+ if(z.k==='crown'){p.crown=1;p.lk=(p.lk||0)+7;return '王冠をかぶった！ 運が永久に+7！'}
+ if(z.k==='nyz'){p.nyz=(p.nyz||0)+1;return `黄金のニャンゴ像を手に入れた！ 資産が ${NYZ_V}G ぶん増えた！`}
+}
+async function premiumShop(p){
+ for(;;){keepScroll=lastScroll;mCls='casT';
+  const cards=PREMIUM.map(z=>{const own=pzOwned(p,z),dis=own||ccOf(p)<z.c;return {v:z.k,dis,cls:'pzC'+(own?' own':''),html:`<span class="pzA"><i class="pzR"></i><svg viewBox="0 0 64 64">${pzArt(z)}</svg></span><b class="pzN">${esc(z.n)}</b><span class="pzD">${esc(z.d)}</span><span class="pzP">${own?'もう持ってる':`${COIN}${z.c.toLocaleString()}枚`}</span>`}});
+  openModal('✨ 超ごうか景品',`<div class="casG">${casHud(p)}${casSay('ここから先はVIPのお客様だけの<b>超ごうか景品</b>ですニャ…！ カジノ島でしか手に入りませんニャ♪')}<div id="pzGrid" class="pzGrid"></div></div>`);
+  const v=await Promise.race([choose(cards,$('pzGrid')),choose([{t:'もどる',v:0}])]);
+  if(!v){closeModal();return}
+  const z=PREMIUM.find(x=>x.k===v);
+  closeModal();
+  const ok=await ask('超ごうか景品',`<div class="casG"><div class="pzBig"><i class="pzR"></i><svg viewBox="0 0 64 64">${pzArt(z)}</svg></div><p style="text-align:center"><b>${esc(z.n)}</b><br><small>${esc(z.d)}</small></p>${casSay(`コイン <b>${z.c.toLocaleString()}枚</b>（${(z.c*CC_G).toLocaleString()}G分）と交換ですニャ。よろしいですかニャ？`)}</div>`,[{t:'交換する！',v:1,main:1},{t:'やめる',v:0}]);
+  if(!ok||ccOf(p)<z.c)continue;
+  p.cc-=z.c;const msg=await pzGive(p,z);render();sfx('fanfare');log(`${p.name}がコイン${z.c}枚で超ごうか景品「${z.n}」と交換！`);
+  if(!TEST){flash('#fde047')}
+  mCls='casT';await ask('🎉 超ごうか景品ゲット！',`<div class="casG"><div class="pzBig win"><i class="pzR"></i><svg viewBox="0 0 64 64">${pzArt(z)}</svg></div><p style="text-align:center"><b>${msg}</b></p>${casSay('おめでとうございますニャ〜！ さすがはVIPのお客様ですニャ！','win')}</div>`,[{t:'やったー！',v:1,main:1}]);
+ }
+}
+const _prizeShopN=prizeShop;prizeShop=async function(p){
+ for(;;){mCls='casT';
+  const v=await ask('景品交換所',`<div class="casG">${casHud(p)}${casSay('どちらの景品をごらんになりますかニャ？')}<div class="pzTeaser">${PREMIUM.slice(0,10).map(z=>`<svg viewBox="0 0 64 64">${pzArt(z)}</svg>`).join('')}</div></div>`,[{t:'ふつうの景品',v:'n',s:'道具・エンチャントの石・黄金のサイコロなど'},{t:'✨ 超ごうか景品',v:'p',s:'カジノ限定の装備・伝説の魔法・王冠・黄金像（900〜5000枚）',main:1},{t:'もどる',v:0}]);
+  if(!v)return;if(v==='n')await _prizeShopN(p);else await premiumShop(p);
+ }
+};
+// CPUもコインが貯まっていたら超ごうか景品をねらう
+const _casCPUP=casCPU;casCPU=async function(p,n){
+ if(n&&n.t==='cxchg'){const can=PREMIUM.filter(z=>!pzOwned(p,z)&&ccOf(p)>=z.c+30&&(!z.s||(EQUIP[z.s].l[p.eq[z.s]]||[0,0])[1]<EQUIP[z.s].l[z.i][1]));
+  if(can.length&&R()<.7){const z=can.sort((a,b)=>b.c-a.c)[0];p.cc-=z.c;await pzGive(p,z);render();log(`${p.name}がコイン${z.c}枚で超ごうか景品「${z.n}」と交換！`);toast(`✨ ${p.name}が超ごうか景品「${z.n}」をゲット！`);if(p.human===false&&typeof say==='function')say(p,'大当たりの景品、いただきっ！');await sleep(900)}}
+ return _casCPUP(p,n);
+};
+globalThis.__PZ={prizeShop:(...a)=>prizeShop(...a),PREMIUM,premiumShop:(...a)=>premiumShop(...a),pzGive:(...a)=>pzGive(...a)};
 async function exchSpace(p){const c=casInit();
  if(!c.wel[p.id]){c.wel[p.id]=1;p.cc=ccOf(p)+30;if(p.human){sfx('fanfare');await ask('一発逆転カジノ島へようこそ！',`<div class="casG">${casSay('ようこそですニャ！ わたくし支配人のニャンゴと申しますニャ。<br>はじめてのお客様には <b>ウェルカムコイン30枚</b> をプレゼントですニャ♪')}<p><small>・コインは1枚10Gで、資産にも数える<br>・島のマスで8種類のギャンブルができる<br>・運が高いと少しだけツキがある（でも毎回は勝てない）<br>・換金と景品交換はこの両替所だけ</small></p></div>`,[{t:'OK',v:1}])}else say(p,'ウェルカムコインだ！')}
  if(!p.human){await casCPU(p,{t:'cxchg'});return}
@@ -6267,6 +6328,18 @@ const _cpC=cpuPick;cpuPick=function(p,paths){const b=_cpC(p,paths);if(goalOK(p))
  return pick(cs.filter(id=>NODES[id].t!=='cxchg'||!(S.cas&&S.cas.wel[p.id]))||cs)||b};
 document.head.insertAdjacentHTML('beforeend',`<style>
 #mT.casT{background:linear-gradient(90deg,#7c3aed,#e11d48,#f59e0b);color:#fff;text-shadow:0 2px 0 #3A2628}
+.pzGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
+.pzGrid button.pzC{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 5px 7px;border-radius:12px;background:linear-gradient(#fff8e1,#fde68a);border:2.5px solid #b45309;box-shadow:0 3px 0 #92400e;text-align:center;min-height:0;width:auto;margin:0}
+.pzGrid button.pzC:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #92400e,0 0 14px #fde047}
+.pzGrid button.pzC:disabled{filter:grayscale(.55);opacity:.75}
+.pzGrid button.pzC.own{filter:none;opacity:.9;background:linear-gradient(#ecfccb,#bef264)}
+.pzA{position:relative;width:56px;height:56px;display:block}.pzA svg{position:relative;width:56px;height:56px}
+.pzR,.pzBig .pzR{position:absolute;inset:-6px;border-radius:50%;background:repeating-conic-gradient(#fde04788 0 12deg,transparent 12deg 30deg);animation:cspin 9s linear infinite}
+.pzN{font-size:12px;line-height:1.2;color:#7c2d12}.pzD{font-size:10px;line-height:1.25;color:#57534e;font-weight:500}
+.pzP{font-size:12px;font-weight:900;color:#b45309;display:flex;align-items:center;gap:2px}.pzP .cnI{width:13px;height:13px}
+.pzBig{position:relative;width:110px;height:110px;margin:6px auto}.pzBig svg{position:relative;width:110px;height:110px}.pzBig.win svg{animation:pzPop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pzPop{0%{transform:scale(.2) rotate(-20deg)}100%{transform:none}}
+.pzTeaser{display:flex;justify-content:center;gap:2px;margin-top:6px}.pzTeaser svg{width:36px;height:36px;filter:drop-shadow(0 0 4px #fde047)}
 .casG{position:relative}.casG p{margin:6px 0}.casRule{line-height:1.35}
 .casHud{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.casHud span{background:#3A2628;color:#fde68a;border-radius:99px;padding:2px 10px;font-size:12px;display:flex;align-items:center;gap:3px}.casHud b{color:#fff;font-size:14px}
 .cnI{width:15px;height:15px;vertical-align:-3px}
