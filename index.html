@@ -6477,11 +6477,13 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
     if(r.width<4||r.bottom<mw.top||r.top>mw.bottom+40||r.right<mw.left||r.left>mw.right){e.style.display='none';continue}
     e.style.display='';const w=e.offsetWidth||80,h=e.offsetHeight||26;items.push({e,x:r.left+r.width/2,y:r.bottom+2,w,h,c:p===cur})}
    items.sort((a,b)=>a.y-b.y);const put=[];
+   if(items.length){const lb=L._lb||(L._lb=[...document.querySelectorAll('.s3 .lbl')]);
+    for(const l of lb){if(!l.isConnected){L._lb=null;continue}const r=l.getBoundingClientRect();if(r.width<2||r.bottom<mw.top||r.top>mw.bottom||r.right<mw.left||r.left>mw.right)continue;put.push({x:r.left+r.width/2,y:r.top+2,w:r.width-6,h:r.height-4,lbl:1})}}
    for(const it of items){let y=it.y;for(let k=0;k<6;k++){const hit=put.find(q=>Math.abs(q.x-it.x)<(q.w+it.w)/2+2&&y<q.y+q.h+2&&y+it.h>q.y-2);if(!hit)break;y=hit.y+hit.h+3}
     it.y=y;put.push(it);const x=Math.max(mw.left+it.w/2+4,Math.min(mw.right-it.w/2-4,it.x)),yy=Math.min(mw.bottom-it.h-4,y);
     it.e.style.transform=`translate(${(x-it.w/2).toFixed(1)}px,${yy.toFixed(1)}px)`}};
   requestAnimationFrame(loop);
-  const st=document.createElement('style');st.textContent='#tagL{position:fixed;inset:0;pointer-events:none;z-index:13}#tagL .tnm{position:absolute;left:0;top:0;padding:2px 9px 3px;border-radius:11px;color:#fff;font:900 14px/1.15 "M PLUS Rounded 1c",sans-serif;border:2px solid #fff;white-space:nowrap;box-shadow:0 2px 0 #0005;text-shadow:0 1px 0 #0006}#tagL .tnm.cur{font-size:16px;outline:3px solid var(--amber);outline-offset:1px}#tagL .tnm.ko{filter:grayscale(.7);opacity:.75}';document.head.appendChild(st)}
+  const st=document.createElement('style');st.textContent='#tagL{position:fixed;inset:0;pointer-events:none;z-index:13}#tagL .tnm{position:absolute;left:0;top:0;padding:1px 6px 2px;border-radius:8px;color:#fff;font:900 11px/1.15 "M PLUS Rounded 1c",sans-serif;border:1.5px solid #fff;white-space:nowrap;box-shadow:0 2px 0 #0005;text-shadow:0 1px 0 #0006}#tagL .tnm.cur{font-size:12px;outline:2px solid var(--amber);outline-offset:1px}#tagL .tnm.ko{filter:grayscale(.7);opacity:.75}';document.head.appendChild(st)}
 }
 </script>
 </body>
