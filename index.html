@@ -2071,7 +2071,7 @@ async function land(p){
       break;
     }
     case 'spring':if(S.poison&&S.poison[n.id]!==undefined&&S.poison[n.id]!==p.id){const by=PB(S.poison[n.id]);delete S.poison[n.id];renderNodes();const h=Math.min(p.hp-1,Math.round(p.maxHp*.35));p.hp-=h;p.curse=Math.max(p.curse||0,2);shake();floatText(n.x,n.y-5,`-${h}HP`,'#84cc16');await note(p,'毒の井戸！',`${by.name}が泉に毒を入れていた！ HPが${h}へって、2ターン呪われた…`,'bad');break}
-    {const h=Math.round(p.maxHp*.5);p.hp=Math.min(p.maxHp,p.hp+h);floatText(n.x,n.y-5,`+${h}HP`,'#10B981');await note(p,'回復の泉',`HPが${h}回復した！`);break}
+    {const h=Math.round(p.maxHp*.5);p.hp=Math.min(p.maxHp,p.hp+h);floatText(n.x,n.y-5,`+${h}HP`,'#10B981');const mg=mpGain(p,mpMax(p)*.5,1);render();await note(p,'回復の泉',`HPが${h}回復した！<br>${mg>0?`MPが${mg}回復した！`:'MPはもう満タン！'}<br><small>（HP ${p.hp}/${p.maxHp}・MP ${mpOf(p)}/${mpMax(p)}）</small>`);break}
     case 'gold':{const g=Math.round((ri(40,120)+S.day*5)*(p.neko>0?2:1)*(hs(p,'hirou')?1.4:1)*(1+LK(p)*.03));p.gold+=g;floatText(n.x,n.y-5,`+${g}G`,'#F59E0B');await note(p,'お金マス',`${g}Gを手に入れた！`);break}
     case 'item':{
       if(p.items.length>=6){p.gold+=60;await note(p,'宝箱','持ち物がいっぱい…中の60Gだけもらった。');break}
@@ -4867,8 +4867,7 @@ const _dsM=dayStart;dayStart=async function(){await _dsM();if(!S||S.over)return;
 const _landM=land;land=async function(p){
   const n=NODES[p.node],m0=mpOf(p),g0=p.gold;
   if(n.t==='castle'){mpFull(p,1)}
-  if(n.t==='spring'&&!(S.poison&&S.poison[n.id]!==undefined&&S.poison[n.id]!==p.id))mpGain(p,mpMax(p)*.5,1);
-  const r=await _landM(p);
+    const r=await _landM(p);
   if(n.t==='town'){const t=S.towns[n.town];
     if(t&&bl(t,'inn')&&(t.owner===p.id||(t.owner!==null&&p.gold<g0))&&mpOf(p)<mpMax(p)){const g=mpFull(p,1);if(g>0){render();await note(p,`${t.n}の宿屋`,`ぐっすり休んで MPが${g}回復した！（MP ${mpOf(p)}/${mpMax(p)}）`)}}
   }
