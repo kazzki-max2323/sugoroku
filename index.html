@@ -313,7 +313,7 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .rank .rb{height:14px;background:#e2d7bf;border-radius:7px;overflow:hidden;grid-column:1/-1;border:2px solid var(--ink)}
 .rank .rb i{display:block;height:100%;width:0;transition:width .9s cubic-bezier(.2,.8,.3,1)}
 .rank svg{width:30px;height:30px}
-.lvg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}
+.lvg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .lvg div{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 2px;font-weight:800}
 .lvg small{display:block;color:var(--mute);font-size:12px}
 .lvg em{display:block;font-style:normal;color:#0b8a5e;animation:pop .5s}
@@ -802,14 +802,15 @@ const WORLD=[
 '.KXKZ...TBSHW..IBE.........ZX...E.......T...U.......S..S.....B.....E.',
 '...............=................BBGBWBEBB===BBGBWBEBB==T.....E.....B.',
 '...............=................H.......U...H.......U..B.....B.....I.',
-'...........TBGBSBLBT............B.......S...B.......B..U.....B.....B.',
-'...........B.......B............TBIBBBGBT...TBSBBBGBT..TBUBIBFBEBGBT.',
-'...........E.......IKXZ.............K...........D....................',
-'...........TBHBSBGBT...............XKZ..........Y....................'];
+'.tosBjhcLr.TBGBSBLBT............B.......S...B.......B..U.....B.....B.',
+'.E...-...x=B.......B............TBIBBBGBT...TBSBBBGBT..TBUBIBFBEBGBT.',
+'.o...T...m.E.......IKXZ.............K...........D....................',
+'.pGsoIrHUB.TBHBSBGBT...............XKZ..........Y....................'];
 const GS=15,GO=14;
-const CH={M:'mcastle',F:'mfort',C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss',L:'lot',U:'unlucky',W:'warp',Y:'legend',D:'bshop',A:'dshrine',J:'temple'};
+const CH={M:'mcastle',F:'mfort',C:'castle',T:'town',B:'battle',I:'item',G:'gold',E:'event',S:'shop',H:'spring','-':'path','=':'path',K:'cbattle',X:'ctreasure',Z:'boss',L:'lot',U:'unlucky',W:'warp',Y:'legend',D:'bshop',A:'dshrine',J:'temple',s:'cslot',r:'croul',h:'chilo',m:'crace',c:'cdice',t:'cbox',p:'cpoker',j:'cjack',x:'cxchg',o:'ccoin'};
 const NODES=[],GRID={};
-for(const pass of [0,1])WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.'||(pass===0)!==(gx<53))return;GRID[gx+','+gy]=NODES.length;NODES.push({gx,gy,ch:c,t:CH[c],x:gx*GS+GO,y:gy*GS+GO,bridge:c==='='})}));
+const casCell=(gx,gy)=>gx<=10&&gy>=17;
+for(const pass of [0,1,2])WORLD.forEach((row,gy)=>[...row].forEach((c,gx)=>{if(c==='.'||(casCell(gx,gy)?2:gx<53?0:1)!==pass)return;GRID[gx+','+gy]=NODES.length;NODES.push({gx,gy,ch:c,t:CH[c],x:gx*GS+GO,y:gy*GS+GO,bridge:c==='='})}));
 // 城を0番に
 {const ci=NODES.findIndex(n=>n.t==='castle');const c=NODES.splice(ci,1)[0];NODES.unshift(c);NODES.forEach((n,i)=>{n.id=i;GRID[n.gx+','+n.gy]=i})}
 const ADJ=NODES.map(()=>[]),EDGES=[];
@@ -818,6 +819,7 @@ for(const n of NODES){for(const [dx,dy] of [[1,0],[0,1]]){const m=GRID[(n.gx+dx)
 const MW=(WORLD[0].length-1)*GS+GO*2,MH=(WORLD.length-1)*GS+GO*2;
 function regionOf(n){
   if(n.t==='cbattle'||n.t==='ctreasure'||n.t==='boss')return 'cave';
+  if(casCell(n.gx,n.gy))return 'casino';
   if(n.gx>=53)return 'maou';
   if(n.gx>=43)return n.gy<=10?'sky':'abyss';
   if(n.gx>=31)return n.gy<=10?'candy':'ice';
@@ -831,14 +833,14 @@ function regionOf(n){
 }
 function caveOf(n){return n.gx>=31?(n.gy<=10?'candy':'ice'):n.gy>=15?'dragon':n.gx>=21?'pyramid':n.gy<=3?'snow':n.gx>=16?'volcano':'forest'}
 NODES.forEach(n=>{n.reg=regionOf(n);if(n.reg==='cave')n.cave=caveOf(n)});
-const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},candy:{n:'モグモグお菓子平原',g:'#f8c8dc',lv:5,bg:0},ice:{n:'ツルツル氷原',g:'#d6ecf7',lv:7,bg:3},sky:{n:'天空の浮島',g:'#eaf6ff',lv:9,bg:3},abyss:{n:'デロデロ魔界',g:'#4a3a63',lv:11,bg:2},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1},maou:{n:'大魔王の領地',g:'#3d2b3f',lv:13,bg:2}};
+const REG={plain:{n:'王都平原',g:'#7cc66a',lv:0,bg:0},forest:{n:'迷いの森',g:'#4f9e4c',lv:1,bg:0},snow:{n:'白雪の峰',g:'#eef7fb',lv:2,bg:3},volcano:{n:'灼熱火山島',g:'#8d6e63',lv:3,bg:2},island:{n:'南の諸島',g:'#9bd47a',lv:1,bg:0},desert:{n:'砂の王国',g:'#e9c46a',lv:4,bg:5},dragon:{n:'竜の島',g:'#6d8b5a',lv:6,bg:2},candy:{n:'モグモグお菓子平原',g:'#f8c8dc',lv:5,bg:0},ice:{n:'ツルツル氷原',g:'#d6ecf7',lv:7,bg:3},sky:{n:'天空の浮島',g:'#eaf6ff',lv:9,bg:3},abyss:{n:'デロデロ魔界',g:'#4a3a63',lv:11,bg:2},cave:{n:'洞窟',g:'#3b3355',lv:4,bg:1},maou:{n:'大魔王の領地',g:'#3d2b3f',lv:13,bg:2},casino:{n:'一発逆転カジノ島',g:'#e9b8f5',lv:3,bg:0}};
 const CAVE_N={forest:'森の大洞窟',snow:'氷の洞窟',volcano:'溶岩洞',pyramid:'砂のピラミッド',dragon:'竜の巣',candy:'ザクザク・プリッツ鉱山',ice:'ツルッと大氷洞'};
 const CAVE_LV={pyramid:2,dragon:4,candy:3,ice:5};
 const TYPES={castle:{n:'王様の城',c:'#F59E0B'},battle:{n:'戦闘',c:'#E11D48'},item:{n:'宝箱',c:'#14b8a6'},gold:{n:'お金',c:'#eab308'},event:{n:'ハプニング',c:'#8b5cf6'},shop:{n:'ショップ',c:'#fb923c'},spring:{n:'回復の泉',c:'#38bdf8'},town:{n:'町',c:'#fff'},path:{n:'道',c:'#f3dca4'},cbattle:{n:'洞窟の魔物',c:'#7c3aed'},ctreasure:{n:'秘宝',c:'#fbbf24'},boss:{n:'洞窟の主',c:'#991b1b'},lot:{n:'くじ引き',c:'#f472b6'},unlucky:{n:'ドキドキ運だめし',c:'#64748b'},warp:{n:'ワープ',c:'#22d3ee'},legend:{n:'伝説の祭壇',c:'#facc15'}};
 TYPES.mcastle={n:'大魔王の城',c:'#4c1d95'};TYPES.mfort={n:'手下の城',c:'#7f1d1d'};
 // [名前, 番人Lv, 価値, 絵]
-const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5],['サクサク村',6,800,8],['トロトロ温泉郷',7,950,9],['マシュマロの丘',7,900,8],['キャンディ城下町',8,1150,9],['カリカリ港町',7,1000,2],['ブルブル村',8,1100,6],['フワフワかまくら市',9,1300,10],['ペンギン交番の町',9,1250,10],['ギンギンオーロラ町',10,1500,5],['ツルツル氷の宮殿',11,1800,3],['ふわふわ雲の村',11,1700,10],['天使の羽の都',12,2000,5],['虹のかけ橋町',12,1900,6],['星くず展望台',13,2200,4],['ドクロの宿場',12,1900,7],['魔女のくつ屋町',13,2100,4],['紫ほのおの砦',13,2300,3],['やみ市場デロデロ',14,2600,9],['魔王の門前町',15,2800,3],['ガイコツ横丁',15,2700,7],['黒い月の宿場',16,3000,4],['ヤミヤミ見張り村',16,2900,9],['奈落の砦町',17,3300,3],['最果ての灯台町',17,3200,2]];
-{let k=0;const nw=n=>n.gx>=53?4:n.gx>=43?3:n.gx>=31?2:n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
+const TOWN_DEF=[['白銀の村',2,220,6],['氷柱の町',3,300,4],['雪見の里',2,240,0],['北風の砦',3,320,3],['木漏れ日村',1,140,1],['風見の村',1,120,0],['鉄の都',3,380,7],['灼熱の町',4,420,7],['霧の谷',1,150,4],['岩山の砦',4,450,3],['森の泉町',2,200,1],['黄金の都',5,650,5],['溶岩の里',3,360,7],['星降る丘',2,260,6],['港町マリナ',3,300,2],['貝殻の村',2,240,0],['南国の宿場',2,220,2],['砂丘の村',5,600,0],['オアシスの町',6,720,2],['蜃気楼の市',6,760,5],['砂の王宮',7,900,3],['隊商の宿',5,640,1],['竜骨の村',7,900,4],['鱗の砦',8,1000,3],['火竜の里',8,980,7],['竜王の都',9,1300,5],['サクサク村',6,800,8],['トロトロ温泉郷',7,950,9],['マシュマロの丘',7,900,8],['キャンディ城下町',8,1150,9],['カリカリ港町',7,1000,2],['ブルブル村',8,1100,6],['フワフワかまくら市',9,1300,10],['ペンギン交番の町',9,1250,10],['ギンギンオーロラ町',10,1500,5],['ツルツル氷の宮殿',11,1800,3],['ふわふわ雲の村',11,1700,10],['天使の羽の都',12,2000,5],['虹のかけ橋町',12,1900,6],['星くず展望台',13,2200,4],['ドクロの宿場',12,1900,7],['魔女のくつ屋町',13,2100,4],['紫ほのおの砦',13,2300,3],['やみ市場デロデロ',14,2600,9],['魔王の門前町',15,2800,3],['ガイコツ横丁',15,2700,7],['黒い月の宿場',16,3000,4],['ヤミヤミ見張り村',16,2900,9],['奈落の砦町',17,3300,3],['最果ての灯台町',17,3200,2],['キラキラ・ラッキー街',7,1100,11]];
+{let k=0;const nw=n=>casCell(n.gx,n.gy)?5:n.gx>=53?4:n.gx>=43?3:n.gx>=31?2:n.gx>=21||n.gy>=15?1:0;for(const n of NODES.filter(n=>n.t==='town').sort((a,b)=>nw(a)-nw(b)||a.gy-b.gy||a.gx-b.gx))n.town=k++;}
 
 // ===== データ =====
 const CLASSES={
@@ -937,7 +939,7 @@ const AT=p=>Math.round((p.at+eqv(p,'W')+fxS(p,'at'))*DK(p)*CU(p)),DF=p=>Math.rou
 const townsOf=p=>S.towns.filter(t=>t.owner===p.id);
 const PB=id=>S.players.find(x=>x.id===id);
 const eqWorth=p=>Object.keys(EQUIP).reduce((s,k)=>s+(p.eq[k]>=0?EQUIP[k].l[p.eq[k]][2]/2:0),0)+(p.ams||[]).reduce((s,k)=>s+AMAG[k].p/2,0)+(p.dms||[]).reduce((s,k)=>s+DMAG[k].p/2,0)+(p.fms||[]).reduce((s,k)=>s+(typeof FSP!=='undefined'&&FSP[k]?FSP[k].p/2:0),0)+(p.bag||[]).reduce((a,b)=>a+bagPrice(b),0);
-const assets=p=>Math.round(p.gold+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p)+stkWorth(p));
+const assets=p=>Math.round(p.gold+(p.cc||0)*10+townsOf(p).reduce((s,t)=>s+t.val+(t.bank||0),0)+eqWorth(p)+trWorth(p)+stkWorth(p));
 const power=c=>(c.at+c.df+c.mg*.6+(c.monster&&c.hp!==undefined?c.hp:c.maxHp)/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
@@ -1140,6 +1142,21 @@ ICON.temple=`<g stroke="${INK}" stroke-width=".35" stroke-linejoin="round"><path
 ICON.dshrine=`<g stroke="${INK}" stroke-width=".35" stroke-linejoin="round"><path d="M-2.6-1.4l-.8-2.2 1.8 1.2M2.6-1.4l.8-2.2-1.8 1.2" fill="#fca5a5"/><circle r="2.6" fill="#991b1b"/><path d="M-1.4-.4l.9.4M1.4-.4l-.9.4" stroke="#fde047" stroke-width=".5"/><path d="M-1 1q1 .7 2 0" fill="none" stroke="#fde047" stroke-width=".4"/></g>`;
 ICON.bshop=`<g stroke="${INK}" stroke-width=".35" stroke-linejoin="round"><path d="M-2.4 1.6q0-4.4 2.4-4.4t2.4 4.4z" fill="#f5f5f4"/><circle cx="-.9" cy="-.6" r=".6" fill="${INK}"/><circle cx=".9" cy="-.6" r=".6" fill="${INK}"/><path d="M-.8 1v.8M.8 1v.8" stroke-width=".3"/></g>`;
 ICON.legend=`<path d="M0-2.8l.8 1.8 2 .2-1.5 1.3.5 2L0 1.4l-1.8 1.1.5-2L-2.8-.8l2-.2z" fill="#fff" stroke="${INK}" stroke-width=".35"/>`;
+// カジノ島のマス（起動時の描画より前に用意）
+const CAS_T={cslot:['スロット','#e11d48','#9f1239'],croul:['ルーレット','#16a34a','#14532d'],chilo:['ハイ＆ロー','#2563eb','#1e3a8a'],crace:['モンスターレース','#f97316','#9a3412'],cdice:['チンチロ','#b45309','#713f12'],cbox:['ドクロ宝箱','#7c3aed','#4c1d95'],cpoker:['勝負ポーカー','#0f766e','#134e4a'],cjack:['伝説の大当たりスロット','#facc15','#a16207'],cxchg:['両替所・景品交換所','#fbbf24','#b45309'],ccoin:['カジノコイン','#fde047','#ca8a04']};
+for(const k in CAS_T){TYPES[k]={n:CAS_T[k][0],c:CAS_T[k][1]};TILE_SIDE[k]=CAS_T[k][2]}
+Object.assign(ICON,{
+ cslot:`<g ${INKS} stroke-width=".35"><rect x="-2.6" y="-2.8" width="5.2" height="5" rx=".8" fill="#fde047"/><rect x="-2" y="-1.6" width="4" height="2" rx=".3" fill="#fff"/><path d="M-1.6-1.2h.8l-.5 1.3M-.4-1.2h.8l-.5 1.3M.8-1.2h.8l-.5 1.3" stroke="#e11d48" stroke-width=".35" fill="none"/><path d="M2.6-1.2l1 0v-1.6" fill="none"/><circle cx="3.6" cy="-3" r=".6" fill="#e11d48"/></g>`,
+ croul:`<g><circle r="2.9" fill="#1f2937" stroke="${INK}" stroke-width=".35"/><circle r="2.2" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray=".85 .85"/><circle r="1.2" fill="#a0612b" stroke="${INK}" stroke-width=".25"/><circle cx="1.6" cy="-1.6" r=".45" fill="#fff"/></g>`,
+ chilo:`<g ${INKS} stroke-width=".3"><rect x="-2.8" y="-2.4" width="3" height="4.2" rx=".4" fill="#fff" transform="rotate(-12)"/><rect x="-.2" y="-2.6" width="3" height="4.2" rx=".4" fill="#fff" transform="rotate(10)"/><path d="M-1.9-.8l.8-1 .8 1z" fill="#16a34a" stroke="none"/><path d="M.6.2l.8 1 .8-1z" fill="#dc2626" stroke="none"/></g>`,
+ crace:`<g ${INKS} stroke-width=".3"><path d="M-2.2 2.8v-5.6" stroke-width=".5"/><rect x="-2.2" y="-2.8" width="4.6" height="3" fill="#fff"/><path d="M-2.2-2.8h1.15v1h-1.15zM.1-2.8h1.15v1H.1zM-1.05-1.8h1.15v1h-1.15zM1.25-1.8h1.15v1H1.25z" fill="${INK}" stroke="none"/></g>`,
+ cdice:`<g ${INKS} stroke-width=".35"><rect x="-2.5" y="-2.5" width="5" height="5" rx="1" fill="#fff"/><circle cx="-1.2" cy="-1.2" r=".5" fill="#dc2626" stroke="none"/><circle r=".5" fill="${INK}" stroke="none"/><circle cx="1.2" cy="1.2" r=".5" fill="${INK}" stroke="none"/></g>`,
+ cbox:`<g ${INKS} stroke-width=".3"><rect x="-2.6" y="-.6" width="5.2" height="3" rx=".4" fill="#a0612b"/><path d="M-2.6-.6q0-2.2 2.6-2.2t2.6 2.2z" fill="#c47c3a"/><circle cy=".9" r="1.1" fill="#fff"/><circle cx="-.4" cy=".8" r=".25" fill="${INK}" stroke="none"/><circle cx=".4" cy=".8" r=".25" fill="${INK}" stroke="none"/></g>`,
+ cpoker:`<g ${INKS} stroke-width=".3"><ellipse cy="1.6" rx="2.6" ry=".9" fill="#dc2626"/><ellipse cy=".8" rx="2.6" ry=".9" fill="#2563eb"/><ellipse rx="2.6" ry=".9" fill="#16a34a"/><path d="M0-3.2q1.6 1.4 1.2 2.2-.6.6-1.2-.2-.6.8-1.2.2-.4-.8 1.2-2.2z" fill="${INK}" stroke="none"/></g>`,
+ cjack:`<g ${INKS} stroke-width=".3"><path d="M-2.8 1.6l-.4-3.6 1.6 1.4L0-3l1.6 2.4 1.6-1.4-.4 3.6z" fill="#fff7d6"/><path d="M-2.8 1.6h5.6v1h-5.6z" fill="#e11d48"/></g>`,
+ cxchg:`<g ${INKS} stroke-width=".3"><circle cx="-.9" cy=".4" r="2" fill="#fbbf24"/><text x="-.9" y="1.3" font-size="2.4" text-anchor="middle" font-weight="900" fill="#b45309" stroke="none">G</text><path d="M1.2-2.6h2l-.7-.7M3.2-1.2h-2l.7.7" fill="none" stroke="#fff" stroke-width=".5"/></g>`,
+ ccoin:`<g class="ic-spin">${'<circle r="2.6" fill="#fbbf24" stroke="'+INK+'" stroke-width=".4"/><circle r="1.7" fill="none" stroke="#b45309" stroke-width=".4"/><path d="M0-1l.3.7.7 0-.55.45.2.75L0 .45l-.65.45.2-.75-.55-.45.7 0z" fill="#fff"/>'}</g>`
+});
 function tileSvg(n){
   const T=TYPES[n.t];
   return `<g transform="translate(${n.x} ${n.y})"><ellipse cy="1.3" rx="4.1" ry="3.4" fill="${TILE_SIDE[n.t]}" ${INKS} stroke-width=".55"/><ellipse rx="4.1" ry="3.4" fill="${T.c}" ${INKS} stroke-width=".55"/><path d="M-2.6-1.9q2.6-1.5 5.2 0" stroke="#fff" stroke-width=".55" fill="none" opacity=".75"/>${n.t==='shop'?ICON['shop'+n.shopK]:ICON[n.t]}${S&&S.cursed&&S.cursed[n.id]>=S.day?`<g><ellipse rx="4.3" ry="3.6" fill="#2d1b4e" opacity=".55"/><path d="M-1.6-1.4l3.2 2.8M1.6-1.4l-3.2 2.8" stroke="#c084fc" stroke-width=".7"/></g>`:''}${n.t==='gold'||n.t==='item'?`<path class="twk" d="M2.6-3.4l.35.9.9.35-.9.35-.35.9-.35-.9-.9-.35.9-.35z" fill="#fff"/>`:''}</g>`;
@@ -1353,7 +1370,7 @@ function caveArch(name){return `<g ${INKS} stroke-width=".5"><path d="M-9 4q0-12
 const near=(x,y,d)=>NODES.some(n=>(n.x-x)**2+(n.y-y)**2<d*d);
 const nearEdge=(x,y,d)=>EDGES.some(([a,b])=>{const A=NODES[a],B=NODES[b],vx=B.x-A.x,vy=B.y-A.y,t=Math.max(0,Math.min(1,((x-A.x)*vx+(y-A.y)*vy)/(vx*vx+vy*vy)));return (A.x+vx*t-x)**2+(A.y+vy*t-y)**2<d*d});
 // 各地方の陸地（ノードの周り＋内側の埋め）
-const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]],desert:[[21.6,2.4,29,13.6],[26.4,12.4,29,14.6]],dragon:[[10.4,16.4,19.6,20.6],[19.4,18.4,22.6,19.6]],candy:[[31.4,-.6,40.6,8.6]],ice:[[31.4,11.4,40.6,20.6]],sky:[[43.4,-.6,52.6,8.6]],abyss:[[43.4,11.4,52.6,20.6]],maou:[[55.4,1.4,67.6,18.6]]};
+const LAND_FILL={snow:[[5.5,-.6,15.5,3.6],[2.4,-.6,4.4,2.6]],forest:[[.4,4.4,6.2,11.6],[.4,11.4,4.6,14.6]],plain:[[6.6,4.4,13.6,10.6],[9.4,3.4,10.6,5]],volcano:[[15.4,4.4,21,10.6],[16.6,2.6,20.4,4.6]],island:[[7.4,11.4,12.6,14.6],[14.4,11.4,17.6,14.6]],desert:[[21.6,2.4,29,13.6],[26.4,12.4,29,14.6]],dragon:[[10.4,16.4,19.6,20.6],[19.4,18.4,22.6,19.6]],candy:[[31.4,-.6,40.6,8.6]],ice:[[31.4,11.4,40.6,20.6]],sky:[[43.4,-.6,52.6,8.6]],abyss:[[43.4,11.4,52.6,20.6]],maou:[[55.4,1.4,67.6,18.6]],casino:[[.4,16.6,9.6,20.6]]};
 let DECOR=[];
 function seedR(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function drawBg(){
@@ -1361,7 +1378,7 @@ function drawBg(){
   let h=`<defs><pattern id="wv" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M1 4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".5" fill="none" opacity=".75"/><path d="M9 7.4q2-1.6 4 0" stroke="#bfe3ff" stroke-width=".4" fill="none" opacity=".5"/></pattern>
   <pattern id="grs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 3.4l.4-1 .4 1M4 5.6l.3-.8.3.8" stroke="#0002" stroke-width=".3" fill="none"/></pattern></defs>`;
   h+=`<rect x="-200" y="-200" width="${MW+400}" height="${MH+400}" fill="#3b82c4"/><rect class="waves" x="-200" y="-200" width="${MW+420}" height="${MH+420}" fill="url(#wv)"/>`;
-  const regs=['island','plain','forest','volcano','snow','desert','dragon','candy','ice','sky','abyss','maou'];
+  const regs=['island','plain','forest','volcano','snow','desert','dragon','candy','ice','sky','abyss','maou','casino'];
   const X=g=>g*GS+GO;
   for(const pass of [0,1,2]){
     for(const r of regs){
@@ -1379,7 +1396,7 @@ function drawBg(){
     h+=br?`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="5.4"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#a0612b" stroke-width="4.2"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#7a4a22" stroke-width="4.2" stroke-dasharray=".4 1.6"/>`
       :`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#2a2340':'#b08850'}" stroke-width="4.4" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cv?'#6b5b95':'#f3dca4'}" stroke-width="3.2" stroke-linecap="round"/>`}
   // 地方の名前（地面に書く）
-  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218],['砂の王国',X(25.5),X(2.2)],['竜の島',X(15),X(16.4)],['モグモグお菓子平原',X(36),X(3.7)],['ツルツル氷原',X(36),X(13.7)],['天空の浮島',X(48),X(3.7)],['デロデロ魔界',X(48),X(13.7)],['大魔王の領地',X(61),X(1.1)]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
+  [['王都平原',150,62],['白雪の峰',150,-4],['迷いの森',50,66],['灼熱火山島',290,186],['南の諸島',175,218],['砂の王国',X(25.5),X(2.2)],['竜の島',X(15),X(16.4)],['モグモグお菓子平原',X(36),X(3.7)],['ツルツル氷原',X(36),X(13.7)],['天空の浮島',X(48),X(3.7)],['デロデロ魔界',X(48),X(13.7)],['大魔王の領地',X(61),X(1.1)],['一発逆転カジノ島',X(5),X(16.15)]].forEach(([t,x,y])=>h+=`<text x="${x}" y="${y}" font-size="5" text-anchor="middle" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke" opacity=".85">${t}</text>`);
   $('bgL').innerHTML=h;
   $('cloudL').innerHTML=`<g class="cloud c1"><ellipse cx="0" cy="0" rx="22" ry="9" fill="#1e3a5f" opacity=".09"/><ellipse cx="14" cy="-4" rx="14" ry="7" fill="#1e3a5f" opacity=".09"/></g><g class="cloud c2"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#1e3a5f" opacity=".08"/></g>`;
 }
@@ -1412,7 +1429,7 @@ function buildStatic(){
       const x=gx+(seedR(gx*3+gy)-.5)*4,y=gy+(seedR(gx+gy*7)-.5)*4;
       if(near(x,y,7.5)||nearEdge(x,y,4.4))continue;
       const k=seedR(x*13+y*17);
-      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3,desert:.22,dragon:.5,candy:.26,ice:.4,sky:.3,abyss:.35,maou:.3}[r];if(k>dens)continue;
+      const dens={forest:.75,plain:.35,snow:.45,volcano:.22,island:.3,desert:.22,dragon:.5,candy:.26,ice:.4,sky:.3,abyss:.35,maou:.3,casino:.22}[r];if(k>dens)continue;
       put(x,y,r==='forest'?(k<.2?'mount':'pine'):r==='plain'?(k<.08?'mount':'tree'):r==='snow'?(k<.1?'mount':'snow'):r==='volcano'?(k<.05?'mount':'lava'):r==='desert'?(k<.05?'pyr':'cactus'):r==='candy'?(k<.12?'cake':k<.26?'mallow':'lolli'):r==='ice'?(k<.08?'mount':k<.2?'peng':'snow'):r==='sky'?(k<.15?'rainbow':'puff'):r==='abyss'?(k<.3?'crystal':k<.5?'mount':'dtree'):r==='maou'?(k<.15?'bones':k<.4?'mount':k<.55?'lava':'dtree'):r==='dragon'?(k<.1?'bones':k<.2?'lava':k<.3?'mount':'pine'):'palm');
     }
   }
@@ -1918,21 +1935,21 @@ async function fightMonster(p,m,o={}){
 }
 async function levelCheck(p){
   while(p.exp>=need(p.lv)){
-    const before={hp:p.maxHp,at:p.at,df:p.df,mg:p.mg,sp:p.sp};
+    const before={hp:p.maxHp,at:p.at,df:p.df,mg:p.mg,sp:p.sp,lk:lkBase(p),mpm:mpMax(p)};
     p.exp-=need(p.lv);p.lv++;p.maxHp+=4;p.hp+=4;p.at++;p.df++;p.mg++;if(p.lv%2)p.sp++;else p.lk=lkBase(p)+1;
     render();lvPillar(p);floatText(NODES[p.node].x,NODES[p.node].y-9,'LEVEL UP!','#FFE082');if(p.human)await sleep(900);
     let pts=2;
     while(pts>0){
       let k;
       if(p.human){
-        const cells=[['HP','maxHp','hp'],['攻撃','at'],['防御','df'],['魔力','mg'],['素早さ','sp']].map(([l,k,b])=>{const g=p[k]-before[b||k];return `<div><small>${l}</small>${p[k]}<em>${g?'↑'+g:''}</em></div>`}).join('');
+        const cells=[['HP','maxHp','hp'],['攻撃','at'],['防御','df'],['魔力','mg'],['素早さ','sp'],['運','lk','lk',lkBase(p)],['最大MP','mpm','mpm',mpMax(p)]].map(([l,k,b,v])=>{const cur=v!=null?v:p[k],g=cur-before[b||k];return `<div><small>${l}</small>${cur}<em>${g?'↑'+g:''}</em></div>`}).join('');
         mCls='lvT';k=await ask(`レベルアップ！ Lv${p.lv}`,`<div class="lvg">${cells}</div><p>ボーナスポイントをあと <b>${pts}</b> 振ってね。</p>`,
-          [{t:'最大HP +5',v:'hp'},{t:'攻撃力 +1',v:'at'},{t:'防御力 +1',v:'df'},{t:'魔力 +1',v:'mg'},{t:'素早さ +1',v:'sp'}]);
-      }else k=wpick(isMag(p.cls)?{mg:5,hp:2,df:1}:p.cls==='盗賊'||p.cls==='影の怪盗'?{sp:3,at:3,hp:2}:p.cls==='鉄壁ガードマン'?{df:4,hp:3,at:2}:{at:4,hp:3,df:2});
-      if(k==='hp'){p.maxHp+=5;p.hp+=5}else p[k]++;
+          [{t:'最大HP +5',v:'hp'},{t:'攻撃力 +1',v:'at'},{t:'防御力 +1',v:'df'},{t:'魔力 +1',v:'mg'},{t:'素早さ +1',v:'sp'},{t:'運 +1',v:'lk',s:'お金・宝・会心・回避・カジノのツキ'},{t:'最大MP +3',v:'mpb',s:'MPも3回復'}]);
+      }else k=wpick(isMag(p.cls)?{mg:5,hp:2,df:1}:p.cls==='盗賊'||p.cls==='影の怪盗'?{sp:3,at:3,hp:2}:p.cls==='鉄壁ガードマン'?{df:4,hp:3,at:2,lk:.5}:{at:4,hp:3,df:2,lk:.7,mpb:.4});if(k==='mg'&&R()<.3)k='mpb';
+      if(k==='hp'){p.maxHp+=5;p.hp+=5}else if(k==='lk')p.lk=lkBase(p)+1;else if(k==='mpb'){p.mpB=(p.mpB||0)+3;mpGain(p,3)}else p[k]++;
       pts--;
     }
-    if(p.human){const cells=[['HP','maxHp','hp'],['攻撃','at'],['防御','df'],['魔力','mg'],['素早さ','sp']].map(([l,k,b])=>{const g=p[k]-before[b||k];return `<div><small>${l}</small>${p[k]}<em>${g?'↑'+g:''}</em></div>`}).join('');
+    if(p.human){const cells=[['HP','maxHp','hp'],['攻撃','at'],['防御','df'],['魔力','mg'],['素早さ','sp'],['運','lk','lk',lkBase(p)],['最大MP','mpm','mpm',mpMax(p)]].map(([l,k,b,v])=>{const cur=v!=null?v:p[k],g=cur-before[b||k];return `<div><small>${l}</small>${cur}<em>${g?'↑'+g:''}</em></div>`}).join('');
       await ask(`Lv${p.lv} の能力`,`<div class="lvg">${cells}</div>`,[{t:'よし！',v:1}])}
     log(`${p.name}がLv${p.lv}になった！`);render();
     if(!p.human){toast(`${p.name}がLv${p.lv}に！`);await sleep(600)}
@@ -2569,7 +2586,7 @@ async function shop2(p){
       const c=pr(p,g.c,kind);
       if(g.eq){
         const E=EQUIP[g.eq],cur=p.eq[g.eq],refund=cur>=0?E.l[cur][2]/2:0,base=STATF[E.k](p),now=eqv(p,g.eq);
-        opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${esc(g.n)}　${{at:"攻",df:"防",mg:"魔",sp:"速"}[E.k]} ${base}⇒<b>${base-now+g.v}</b>　${c}G</span>`,v:{g,c},s:refund?`${E.n}・今の装備は袋にしまう`:E.n,dis:p.gold<c});
+        opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}${esc(g.n)}　${{at:"攻",df:"防",mg:"魔",sp:"速"}[E.k]} ${base}⇒<b>${base-now+g.v}</b>　${c}G</span>`,v:{g,c},s:(refund?`${E.n}・今の装備は袋にしまう`:E.n)+((typeof preEn==='function'&&g.i!=null&&preEn(g.eq,g.i).length)?'　✨'+preEn(g.eq,g.i).map(k=>ENCH[k].d||ENCH[k].n).join('・'):''),dis:p.gold<c});
       }else if(g.am||g.dm||g.fs){
         const col=g.am?AMAG[g.am].c:g.fs?FSP[g.fs].c:'#7dd3fc';
         opts.push({html:`<span class="shopRow">${rare(g)?'<i class="rare">★</i>':''}<i class="mgI" style="background:${col}"></i>${esc(g.n)}　${c}G</span>`,v:{g,c},s:g.d,dis:p.gold<c});
@@ -4871,7 +4888,7 @@ useItem=async function(p,idx,target){
   if(ow&&ow.human&&!p.human)await ask('町の番人がやられた！',`<p>${esc(p.name)}が${esc(t.n)}にばくだんを投げこんだ！ 番人のHPが${Math.round(f*100)}%に…</p>`,[{t:'ぐぬぬ',v:1}]);
 };
 // ===== MP制：必殺技・魔法・フィールド魔法/スキル・悪さはMPで使う（自動回復なし） =====
-function mpMax(p){return Math.round(6+(p.mg||0)*1.5+(p.lv||1))}
+function mpMax(p){return Math.round(6+(p.mg||0)*1.5+(p.lv||1)+(p.mpB||0))}
 function mpOf(p){if(!p)return 0;if(p.mp==null)p.mp=mpMax(p);p.mp=Math.max(0,Math.min(p.mp,mpMax(p)));return p.mp}
 function mpGain(p,v,show){if(!p)return 0;const b=mpOf(p);p.mp=Math.min(mpMax(p),b+Math.round(v));const g=p.mp-b;if(g>0&&show&&NODES[p.node]){const n=NODES[p.node];floatText(n.x,n.y-9,`MP+${g}`,'#38bdf8')}return g}
 const mpFull=(p,show)=>mpGain(p,mpMax(p),show);
@@ -5799,6 +5816,438 @@ globalThis.__F={forgeMenu:(...a)=>forgeMenu(...a),showDetail:(...a)=>showDetail(
   const note=pactOn(p)?`<small style="color:#7c3aed">😈 悪魔と契約中：悪さの技はぜんぶ MP0 で使える</small>`:'';
   return _mdE(p)+`<div class="mgG"><small>😈 悪さの技（「わるさ」・闇市で覚える）</small><div class="chips">${chips.join('')||(note?'':'<small>なし</small>')}</div>${note}</div>`;
 };globalThis.__E={magDetail:p=>magDetail(p)};}
+{
+ITEMS.cticket={n:'カジノ招待状',p:200,d:'使うと一発逆転カジノ島の両替所へワープ＋カジノコイン20枚'};
+// ===== 一発逆転カジノ島 =====
+const CC_G=10;
+const isCas=n=>!!(n&&CAS_T[n.t]);
+const CAS_D={cslot:'スロット：3つそろえば当たり。7が3つで30倍！',croul:'ルーレット：赤黒・奇数偶数は2倍、12個まとめて3倍、数字1つなら36倍',chilo:'ハイ＆ロー：次のカードが上か下か当てる。当たるほど倍率アップ、どこで降りるかが勝負',crace:'モンスターレース：5匹から1着を予想。人気のない子ほど大穴',cdice:'チンチロ：サイコロ3つで支配人ニャンゴと勝負。ゾロ目・シゴロで大勝ち、ヒフミは倍払い',cbox:'ドクロ宝箱：3つの箱から1つ。ドクロを引かなければ倍率アップ、続けるか降りるか',cpoker:'勝負ポーカー：島にいるライバル・支配人と掛け金を出し合って、一番強い手が総取り',cjack:'伝説の大当たりスロット：みんなの負けがたまった大当たり（JP）を一発で全部もらえる',cxchg:'両替所：Gとカジノコインを両替。コインで珍しい景品と交換もできる',ccoin:'コインマス：カジノコインが落ちている'};
+const ccOf=p=>p&&p.cc||0;
+const casMax=()=>Math.round(100+(S?S.day:1)*15);
+// 運のツキ（最大+6%）：運が高いと少しだけ有利。でも毎回は勝てない
+const lkEdge=p=>Math.min(.06,Math.max(0,LK(p)-4)*.004);
+function casInit(){S.cas=S.cas||{jp:500,wel:{},last:{}};return S.cas}
+function casTown(){return S.towns.find(t=>NODES[t.node].reg==='casino')}
+function casLoss(p,loss){if(loss<=0)return;const c=casInit();c.jp+=Math.ceil(loss*.1);const t=casTown();if(t&&t.owner!==null&&t.owner!==p.id){t.bank=(t.bank||0)+Math.round(loss*CC_G*.1)}}
+const COIN=`<svg viewBox="-6 -6 12 12" class="cnI"><circle r="5.2" fill="#fbbf24" stroke="${INK}" stroke-width="1"/><circle r="3.4" fill="none" stroke="#b45309" stroke-width=".8"/><path d="M0-2l.6 1.3 1.4.1-1.1.9.4 1.4L0 .9l-1.3.8.4-1.4-1.1-.9 1.4-.1z" fill="#fff7d6"/></svg>`;
+// ===== マスのアイコン =====
+const _sdC=spaceDesc;spaceDesc=function(p,n){if(isCas(n))return CAS_D[n.t]+(n.t==='cjack'?`（いまのJP ${casInit().jp}枚）`:'');return _sdC(p,n)};
+// ===== 島の絵 =====
+function casinoHallArt(){const L=`${INKS} stroke-width=".5"`;return `<g>
+ <ellipse cx="0" cy="4.2" rx="15" ry="2.4" fill="#0003"/>
+ <path d="M-13 4v-9h26v9z" fill="#fde68a" ${L}/><path d="M-13-5h26l-2-3h-22z" fill="#e11d48" ${L}/>
+ <path d="M-7-8q7-9 14 0z" fill="#facc15" ${L}/><path d="M-4.5-8q4.5-6 9 0" fill="#fde047" stroke="none"/><path d="M0-13.4v-2.6" stroke="${INK}" stroke-width=".5"/><circle cx="0" cy="-16.4" r="1" fill="#e11d48" ${L}/>
+ <rect x="-10" y="-7.6" width="20" height="3.4" rx="1" fill="#3b0764" ${L}/><text x="0" y="-5" font-size="2.8" text-anchor="middle" font-weight="900" fill="#fde047" stroke="#e11d48" stroke-width=".25" letter-spacing=".3">カジノ</text>
+ ${[-10.5,-6.5,6.5,10.5].map(x=>`<rect x="${x-1.2}" y="-3" width="2.4" height="3.4" rx="1.2" fill="#7dd3fc" ${L}/>`).join('')}
+ <path d="M-3 4v-5q3-2.4 6 0v5z" fill="#7f1d1d" ${L}/><path d="M-4 4h8l1.6 1.4h-11.2z" fill="#dc2626" ${L}/>
+ ${Array.from({length:13},(_,i)=>`<circle cx="${-12+i*2}" cy="-4.4" r=".45" fill="${i%2?'#fde047':'#fff'}"/>`).join('')}
+</g>`}
+function casinoSignArt(){const L=`${INKS} stroke-width=".5"`;return `<g>
+ <ellipse cx="0" cy="4.2" rx="10" ry="2" fill="#0003"/>
+ <path d="M-1 4v-7M1 4v-7" stroke="${INK}" stroke-width=".9"/>
+ <g transform="translate(-4.6 -7) rotate(-14)"><rect x="-3.4" y="-3.4" width="6.8" height="6.8" rx="1.4" fill="#fff" ${L}/><circle cx="-1.7" cy="-1.7" r=".8" fill="#dc2626"/><circle r=".8" fill="${INK}"/><circle cx="1.7" cy="1.7" r=".8" fill="${INK}"/></g>
+ <g transform="translate(4.4 -8.4) rotate(12)"><rect x="-3" y="-4.2" width="6" height="8.4" rx=".9" fill="#fff" ${L}/><text y="1.6" font-size="5" text-anchor="middle" font-weight="900" fill="#dc2626">7</text></g>
+ <g transform="translate(0 -1)"><circle r="3.6" fill="#1f2937" ${L}/><circle r="2.7" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="1 1"/><circle r="1.3" fill="#facc15" ${L}/></g>
+</g>`}
+function casTownArt(){const L=`${INKS} stroke-width=".5"`;return `<path d="M-9 4v-7h6v7zM3 4v-9h6v9z" fill="#f5d0fe" ${L}/><path d="M-3 4v-11h6v11z" fill="#fde68a" ${L}/><path d="M-3.6-7h7.2L0-11z" fill="#e11d48" ${L}/><path d="M-9.6-3h7.2l-3.6-3zM2.4-5h7.2l-3.6-3z" fill="#7c3aed" ${L}/><circle cy="-3.6" r="1.4" fill="#facc15" ${L}/><rect x="-1" y="0" width="2" height="4" fill="#7f1d1d" stroke="none"/>${[-7,-5,5,7].map(x=>`<rect x="${x-.6}" y="-1.2" width="1.2" height="1.6" fill="#7dd3fc" stroke="none"/>`).join('')}`}
+const _taC=townArt;townArt=function(i){return i===11?casTownArt():_taC(i)};
+const _rnC=renderNodes;renderNodes=function(){_rnC.apply(this,arguments);
+ try{const X=g=>g*GS+GO;let h=sp(X(3),X(18.85),[-16,-18,32,23],casinoHallArt(),{s:.78})+sp(X(7.1),X(18.75),[-10,-14,20,19],casinoSignArt(),{s:.72});
+  const jn=NODES.find(n=>n.t==='cjack');if(jn&&S)h+=`<div class="s3 jpB" style="left:${jn.x*SC}px;top:${(jn.y-7.5)*SC}px"><b>👑JP ${casInit().jp}</b></div>`;
+  $('spr').insertAdjacentHTML('beforeend',h)}catch(e){}};
+const _rpC=renderPlayers;renderPlayers=function(){_rpC.apply(this,arguments);if(!S)return;for(const p of S.players){const g=document.querySelector('#pc'+p.id+' .g');if(g&&ccOf(p)>0&&!g.querySelector('.ccP'))g.insertAdjacentHTML('beforeend',`<span class="ccP">🪙${ccOf(p)}</span>`)}};
+const _sdtC=showDetail;showDetail=function(id){_sdtC(id);const p=S&&S.players.find(x=>x.id===id);if(!p)return;const rows=[...document.querySelectorAll('#pdBox .row')];const r=rows.find(r=>r.textContent.startsWith('所持金'));if(r)r.insertAdjacentHTML('afterend',`<div class="row"><span>カジノコイン</span><span>🪙${ccOf(p)}枚（${ccOf(p)*CC_G}G分）</span></div>`)};
+// 支配人ニャンゴ（黒ネコ・シルクハット）
+function nyango(mood='idle'){const L=`stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
+ const eye=mood==='sad'?`<path d="M22 33q3-2 6 0M36 33q3-2 6 0" fill="none" ${L}/>`:mood==='happy'?`<path d="M22 34q3-4 6 0M36 34q3-4 6 0" fill="none" ${L}/>`:`<ellipse cx="25" cy="33" rx="3.6" ry="4.2" fill="#facc15" ${L}/><ellipse cx="25.6" cy="33.6" rx="1.2" ry="2.6" fill="${INK}"/><ellipse cx="39" cy="33" rx="3.6" ry="4.2" fill="#facc15" ${L}/><ellipse cx="39.6" cy="33.6" rx="1.2" ry="2.6" fill="${INK}"/>`;
+ const mouth=mood==='sad'?`<path d="M28 44q4-3 8 0" fill="none" ${L}/><path d="M46 26q2 3 0 5q-2-2 0-5z" fill="#7dd3fc" stroke="${INK}" stroke-width=".8"/>`:`<path d="M27 41q2.5 3 5 0q2.5 3 5 0" fill="none" ${L}/>`;
+ return `<svg viewBox="0 0 64 64" class="nyg"><g class="nyB">
+ <path d="M14 62q0-16 18-16t18 16z" fill="#1f2937" ${L}/><path d="M32 47l-5 3 5 2 5-2z" fill="#e11d48" ${L}/><circle cx="32" cy="50" r="1.3" fill="#facc15"/>
+ <path d="M50 58q10-4 8-14" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/><path d="M50 58q10-4 8-14" fill="none" ${L} stroke-width=".8"/>
+ <path d="M15 27l2-13 9 7zM49 27l-2-13-9 7z" fill="#1f2937" ${L}/><path d="M18 18l1.4 5 3.4-2zM46 18l-1.4 5-3.4-2z" fill="#f9a8d4"/>
+ <ellipse cx="32" cy="34" rx="18" ry="14" fill="#374151" ${L}/>
+ ${eye}<path d="M31 38.4l1 1 1-1z" fill="#f9a8d4" ${L} stroke-width="1"/>${mouth}
+ <path d="M14 37h7M14 41l7-1.5M50 37h-7M50 41l-7-1.5" stroke="#e5e7eb" stroke-width=".9"/>
+ ${mood==='idle'?`<circle cx="39" cy="33" r="5.4" fill="none" stroke="#facc15" stroke-width="1.2"/><path d="M44.2 35q2 6 0 10" fill="none" stroke="#facc15" stroke-width=".7"/>`:''}
+ <g transform="translate(32 21) rotate(-8)"><ellipse rx="13" ry="3" fill="#111827" ${L}/><path d="M-8-1v-13h16v13z" fill="#111827" ${L}/><path d="M-8-4h16v-3h-16z" fill="#e11d48" ${L}/></g>
+ </g></svg>`}
+function casHud(p){return `<div class="casHud"><span>${COIN}<b>${ccOf(p)}</b>枚</span><span>💰<b>${p.gold}</b>G</span><span title="運が高いと少しだけツキがある（最大+6%）">🍀ツキ<b>+${Math.round(lkEdge(p)*1000)/10}%</b></span></div>`}
+function casSay(t,mood){return `<div class="nygBox">${nyango(mood)}<div class="nygT">${t}</div></div>`}
+// 掛け金を決める
+async function betUI(p,title,body,opts,o={}){
+ const mx=Math.max(1,Math.min(o.max||casMax(),ccOf(p)));casInit();
+ let b=Math.min(mx,S.cas.last[p.id]||Math.max(1,Math.round(mx*.1)));
+ mCls='casT';openModal(title,`<div class="casG">${casHud(p)}${body}<div class="betUI"><div class="betTop"><span>賭けるコイン</span><b><i id="betV">${b}</i>枚</b><small>上限 ${Math.min(o.max||casMax(),9999)}枚</small></div><input type="range" id="betR" min="1" max="${mx}" value="${b}"><div class="betQ"><button data-q="one">1枚</button><button data-q=".1">1割</button><button data-q=".25">4分の1</button><button data-q=".5">半分</button><button data-q="all" class="allin">オールイン！</button></div></div></div>`);
+ const r=$('betR'),v=$('betV');const up=()=>{v.textContent=r.value};r.oninput=up;
+ $('mB').querySelectorAll('.betQ button').forEach(x=>x.onclick=()=>{const q=x.dataset.q;r.value=q==='one'?1:q==='all'?mx:Math.max(1,Math.round(mx*+q));up();sfx('click')});
+ const c=await choose(opts.concat([{t:'やめる',v:null}]));if(c==null)return null;
+ const bu=$('mB').querySelector('.betUI');if(bu)bu.outerHTML=`<div class="betDone">${COIN} <b>${clamp(+r.value||1,1,mx)}</b>枚 賭けた！</div>`;
+ const bet=clamp(+r.value||1,1,mx);S.cas.last[p.id]=bet;return {bet,c};
+}
+function coinRain(n=24){const box=$('mB');if(!box||TEST)return;const w=document.createElement('div');w.className='cRain';w.innerHTML=Array.from({length:n},()=>`<i style="left:${ri(0,96)}%;animation-delay:${(R()*.9).toFixed(2)}s;animation-duration:${(1+R()*.8).toFixed(2)}s">${COIN}</i>`).join('');box.appendChild(w);setTimeout(()=>w.remove(),2600)}
+const casDone=a=>TEST||!a?Promise.resolve():a.finished.catch(()=>{});
+function casTick(ms=90){if(TEST)return ()=>{};const t=setInterval(()=>sfx('tick'),ms);return ()=>clearInterval(t)}
+// 結果の表示（人間）
+async function casResult(p,title,bet,pay,txt){
+ const net=pay-bet;const big=pay>=bet*8;
+ const h=$('casRes');if(h)h.innerHTML=net>0?`<b class="win">${txt||'当たり！'}　+${net}枚</b>`:net===0?`<b class="even">${txt||'引き分け'}　±0</b>`:`<b class="lose">${txt||'ハズレ…'}　${net}枚</b>`;
+ if(net>0){sfx(big?'fanfare':'coin');coinRain(big?60:Math.min(40,8+Math.round(net/bet*6)));if(big)flash('#fde68a')}else if(net<0){sfx('loss')}
+ const ny=$('mB').querySelector('.nygBox');if(ny)ny.outerHTML=casSay(net>0?pick(['ニャ、ニャんと…！','お見事ですニャ…（汗）','今日はツイてますニャ…']):net<0?pick(['ニャッフッフ、またどうぞ♪','勝負は時の運ですニャ','次こそ一発逆転ですニャ？']):'おしいですニャ',net>0?'sad':net<0?'happy':'idle');
+ await choose([{t:'OK',v:1,main:1}]);
+}
+// ===== スロット =====
+const SLOT_SYM={
+ seven:`<text y="7" font-size="20" text-anchor="middle" font-weight="900" fill="#e11d48" stroke="${INK}" stroke-width="1.4" paint-order="stroke" font-family="Arial Black,sans-serif">7</text>`,
+ star:`<path d="M0-8.5l2.5 5.2 5.7.8-4.1 4 1 5.7L0 4.5l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="#facc15" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="M-1.6-3l1.2-2.6" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`,
+ bell:`<path d="M0-8q5 0 5.6 6.4L7 4H-7l1.4-5.6Q-5-8 0-8z" fill="#fbbf24" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><circle cy="6" r="1.8" fill="#b45309" stroke="${INK}" stroke-width=".9"/><path d="M-3-4q1-2 3-2" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round"/>`,
+ cherry:`<path d="M-3 2q1-7 5-9M3 3q-1-6-1-10" fill="none" stroke="#15803d" stroke-width="1.3" stroke-linecap="round"/><path d="M2-7q4-2 6 1-4 1-6-1z" fill="#4ade80" stroke="${INK}" stroke-width=".8"/><circle cx="-3.6" cy="4" r="3.6" fill="#e11d48" stroke="${INK}" stroke-width="1.1"/><circle cx="3.6" cy="4.6" r="3.6" fill="#e11d48" stroke="${INK}" stroke-width="1.1"/><circle cx="-4.6" cy="2.8" r="1" fill="#fff"/><circle cx="2.6" cy="3.4" r="1" fill="#fff"/>`,
+ melon:`<path d="M-8 0a8 8 0 0 0 16 0z" fill="#22c55e" stroke="${INK}" stroke-width="1.1"/><path d="M-6.4 0a6.4 6.4 0 0 0 12.8 0z" fill="#fb7185"/><circle cx="-2.6" cy="2" r=".7" fill="${INK}"/><circle cx="0" cy="3.6" r=".7" fill="${INK}"/><circle cx="2.6" cy="2" r=".7" fill="${INK}"/>`,
+ skull:`<path d="M0-8q7 0 7 6.4 0 3-2.6 4.4V6h-8.8V2.8Q-7 1.4-7-1.6-7-8 0-8z" fill="#f5f5f4" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><circle cx="-2.6" cy="-1.4" r="1.9" fill="${INK}"/><circle cx="2.6" cy="-1.4" r="1.9" fill="${INK}"/><path d="M-1.6 6V3.6M1.6 6V3.6" stroke="${INK}" stroke-width=".9"/>`,
+ crown:`<path d="M-8 5l-1-10 4.6 4L0-8l4.4 7 4.6-4-1 10z" fill="#facc15" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><circle cy="1" r="1.6" fill="#e11d48" stroke="${INK}" stroke-width=".7"/><path d="M-8 5h16" stroke="${INK}" stroke-width="1.1"/>`
+};
+const SLOT_PAY=[['seven',.008,30],['star',.02,10],['bell',.045,5],['cherry',.12,2]];
+const SLOT_N={seven:'7',star:'★',bell:'ベル',cherry:'チェリー'};
+const symSvg=k=>`<svg viewBox="-10 -10 20 20">${SLOT_SYM[k]}</svg>`;
+function slotLose(keys){let a;do{a=[pick(keys),pick(keys),pick(keys)];if(R()<.35)a[1]=a[0]}while(a[0]===a[1]&&a[1]===a[2]);return a}
+function slotRoll(p){const k=1+lkEdge(p)*1.5;let r=R();for(const [s,pr,m] of SLOT_PAY){if(r<pr*k)return {s:[s,s,s],m};r-=pr*k}return {s:slotLose(['seven','star','bell','cherry','melon','skull']),m:0}}
+async function reelsFx(res,top,jp){
+ const H=58,keys=jp?['crown','seven','star','skull','bell']:Object.keys(SLOT_SYM).filter(k=>k!=='crown');
+ const st=[0,1,2].map(i=>{const a=Array.from({length:16+i*6},()=>pick(keys));a.push(res.s[i]);return a});
+ $('mB').querySelector('.slotM').outerHTML=`<div class="slotM${jp?' jp':''}"><div class="slTop">${top}</div><div class="slWin">${st.map((a,i)=>`<div class="reel"><div class="strip" id="st${i}">${a.map(k=>`<div class="sym">${symSvg(k)}</div>`).join('')}</div></div>`).join('')}<div class="slLine"></div></div><div class="slLamp">${'<i></i>'.repeat(9)}</div></div>`;
+ if(TEST)return;
+ const reach=res.s[0]===res.s[1],stop=casTick(80);sfx('clack');
+ const an=st.map((a,i)=>$('st'+i).animate([{transform:'translateY(0)'},{transform:`translateY(${-(a.length-1)*H}px)`}],{duration:(fast?500:1000)+i*(fast?250:500)+(i===2&&reach?(fast?700:1600):0),easing:'cubic-bezier(.15,.65,.25,1)',fill:'forwards'}));
+ await casDone(an[0]);sfx('clack');await casDone(an[1]);sfx('clack');
+ if(reach){$('casRes').innerHTML='<b class="reachT">リーチ！！</b>';sfx('charge');$('mB').querySelector('.slotM').classList.add('reach')}
+ await casDone(an[2]);stop();sfx('clack');
+}
+async function playSlot(p,bet){
+ const res=slotRoll(p);p.cc-=bet;const pay=bet*res.m;p.cc+=pay;casLoss(p,bet-pay);
+ if(p.human){await reelsFx(res,'ドタバタ 7');await casResult(p,'',bet,pay,res.m?`${SLOT_N[res.s[0]]}がそろった！ ×${res.m}`:'')}
+ return {pay,txt:res.m?`${SLOT_N[res.s[0]]}そろい×${res.m}`:'ハズレ'};
+}
+// ===== 伝説の大当たりスロット =====
+const JP_T=[[10,.006],[30,.02],[50,.035]];
+async function playJack(p,bet){
+ const c=casInit();const ch=(JP_T.find(t=>t[0]===bet)||JP_T[0])[1]+lkEdge(p)*.05;
+ p.cc-=bet;c.jp+=bet;let pay=0,res;
+ if(R()<ch){pay=c.jp;c.jp=500;res={s:['crown','crown','crown'],m:1}}
+ else if(R()<.12){pay=bet*2;c.jp-=Math.min(c.jp-500,bet);res={s:['seven','seven','seven'],m:2}}
+ else res={s:slotLose(['crown','seven','star','skull','bell']),m:0};
+ p.cc+=pay;
+ if(p.human){await reelsFx(res,`👑 JP <b id="jpV">${c.jp+(pay>bet*2?pay:0)}</b>枚 👑`,1);await casResult(p,'',bet,pay,res.s[0]==='crown'&&res.m?'👑👑👑 伝説の大当たり！！！':res.m?'7が3つ！ ×2':'')}
+ if(pay>bet*2){log(`${p.name}が伝説の大当たり！ ${pay}枚！`);toast(`👑 ${p.name}が伝説の大当たり！ ${pay}枚！`);if(!p.human)await sayW(p,'うおおお！大当たりだぁ！！',1800)}
+ renderNodes();
+ return {pay,txt:pay>bet*2?`伝説の大当たり！`:pay?'7そろい×2':'ハズレ'};
+}
+// ===== ルーレット =====
+const RL_ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const RL_RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const RL_BETS=[{k:'red',t:'🔴 赤',m:2,f:n=>RL_RED.has(n)},{k:'black',t:'⚫ 黒',m:2,f:n=>n>0&&!RL_RED.has(n)},{k:'odd',t:'奇数',m:2,f:n=>n%2===1},{k:'even',t:'偶数',m:2,f:n=>n>0&&n%2===0},{k:'d1',t:'1〜12',m:3,f:n=>n>=1&&n<=12},{k:'d2',t:'13〜24',m:3,f:n=>n>=13&&n<=24},{k:'d3',t:'25〜36',m:3,f:n=>n>=25},{k:'s7',t:'ラッキー7',m:36,f:n=>n===7},{k:'z',t:'🟢 0',m:36,f:n=>n===0}];
+const rlCol=n=>n===0?'#16a34a':RL_RED.has(n)?'#dc2626':'#1f2937';
+function rlWheel(){const a=360/37;return `<svg viewBox="-56 -60 112 116" class="rlW"><g id="rlR"><circle r="52" fill="#7a4a22" stroke="${INK}" stroke-width="2"/><circle r="49" fill="#a0612b"/>${RL_ORD.map((n,i)=>`<path d="${arcP(i*a,(i+1)*a,46)}" fill="${rlCol(n)}" stroke="#fde68a" stroke-width=".4"/><text transform="rotate(${(i+.5)*a}) translate(0 -40)" font-size="5" text-anchor="middle" font-weight="900" fill="#fff">${n}</text>`).join('')}<circle r="33" fill="#7a4a22" stroke="#fde68a" stroke-width="1"/><circle r="26" fill="#a0612b" stroke="${INK}" stroke-width="1"/>${[0,1,2,3].map(i=>`<path d="M0 0L0-24" transform="rotate(${i*90})" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>`).join('')}<circle r="7" fill="#facc15" stroke="${INK}" stroke-width="1.2"/></g><g id="rlB"><circle cy="-36" r="3.2" fill="#fff" stroke="${INK}" stroke-width="1"/></g><path d="M0-47L-5-59H5Z" fill="#facc15" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg>`}
+function rlRoll(p,b){let n=ri(0,36),bounce=false;if(!b.f(n)&&R()<lkEdge(p)*.5){n=ri(0,36);bounce=true}return {n,bounce}}
+async function playRoul(p,bet,bk){
+ const b=RL_BETS.find(x=>x.k===bk)||RL_BETS[0];const r=rlRoll(p,b);const win=b.f(r.n);
+ p.cc-=bet;const pay=win?bet*b.m:0;p.cc+=pay;casLoss(p,bet-pay);
+ if(p.human){
+  $('mB').querySelector('.rlBox').innerHTML=rlWheel()+`<div class="rlInfo">賭け：<b>${b.t}</b>（${b.m}倍）</div>`;
+  if(!TEST){const i=RL_ORD.indexOf(r.n),c=(i+.5)*360/37,rot=360*5+(360-c),stop=casTick(110);
+   const a1=$('rlR').animate([{transform:'rotate(0deg)'},{transform:`rotate(${rot}deg)`}],{duration:fast?1500:3800,easing:'cubic-bezier(.12,.7,.2,1)',fill:'forwards'});
+   const a2=$('rlB').animate([{transform:'rotate(0deg)'},{transform:`rotate(${-360*7}deg)`}],{duration:fast?1500:3800,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'});
+   if(r.bounce)setTimeout(()=>{$('casRes')&&($('casRes').innerHTML='<b class="reachT">ボールがはねた！？</b>');sfx('clack')},fast?1000:2800);
+   await casDone(a1);await casDone(a2);stop();sfx('clack');}
+  await casResult(p,'',bet,pay,`<span class="rlN" style="background:${rlCol(r.n)}">${r.n}</span> ${win?`${b.t} 的中！ ×${b.m}`:'はずれ…'}`);
+ }
+ return {pay,txt:`${r.n}（${b.t}${win?'的中':'はずれ'}）`};
+}
+// ===== トランプ =====
+const SUITS=[['♠','#1f2937'],['♥','#dc2626'],['♦','#dc2626'],['♣','#1f2937']];
+const RK=r=>({1:'A',11:'J',12:'Q',13:'K',14:'A'})[r]||String(r);
+function cardSvg(c,o={}){if(!c)return `<svg viewBox="0 0 40 56" class="card back"><rect x="1" y="1" width="38" height="54" rx="5" fill="#7c3aed" stroke="${INK}" stroke-width="2"/><rect x="5" y="5" width="30" height="46" rx="3" fill="none" stroke="#fde68a" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="20" cy="28" r="7" fill="#facc15" stroke="${INK}" stroke-width="1.2"/><path d="M16 27q4-6 8 0" fill="none" stroke="${INK}" stroke-width="1"/></svg>`;
+ const [sy,col]=SUITS[c.s];return `<svg viewBox="0 0 40 56" class="card${o.hold?' hold':''}"><rect x="1" y="1" width="38" height="54" rx="5" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="5" y="14" font-size="11" font-weight="900" fill="${col}">${RK(c.r)}</text><text x="5" y="23" font-size="8" fill="${col}">${sy}</text><text x="21" y="42" font-size="22" text-anchor="middle" fill="${col}">${sy}</text>${c.r>10&&c.r<14?`<text x="35" y="52" font-size="8" text-anchor="end" font-weight="900" fill="${col}">${RK(c.r)}</text>`:''}</svg>`}
+// ===== ハイ＆ロー =====
+function hlMul(pr){return pr<=0?0:Math.max(1.05,Math.floor(.95/pr*10)/10)}
+function hlNext(p,cur,g){const pr=g==='h'?(13-cur)/13:(cur-1)/13,ok=R()<Math.min(.97,pr+lkEdge(p)*.4);
+ const good=[],bad=[];for(let r=1;r<=13;r++)((g==='h'?r>cur:r<cur)?good:bad).push(r);return {ok,r:ok?pick(good):pick(bad)}}
+async function playHilo(p,bet){
+ p.cc-=bet;let cur=ri(2,12),mult=1,step=0,pay=0;const s0=ri(0,3);let suit=s0;
+ while(true){
+  const pH=(13-cur)/13,pL=(cur-1)/13,mH=hlMul(pH),mL=hlMul(pL);let g;
+  if(p.human){$('mB').querySelector('.hlBox').innerHTML=`<div class="hlRow"><div class="hlC">${cardSvg({r:cur,s:suit})}</div><div class="hlQ">?</div><div class="hlC">${cardSvg(null)}</div></div><div class="hlM">いまの倍率 <b>×${Math.round(mult*100)/100}</b>（${Math.floor(bet*mult)}枚）${step?`・${step}連勝中！`:''}</div>`;
+   g=await choose([{t:`ハイ ▲ ×${mH}`,v:'h',dis:!mH,s:`当たる確率 ${Math.round(pH*100)}%`},{t:`ロー ▼ ×${mL}`,v:'l',dis:!mL,s:`当たる確率 ${Math.round(pL*100)}%`}].concat(step?[{t:`降りる（${Math.floor(bet*mult)}枚もらう）`,v:'stop',main:1}]:[]));}
+  else g=step>=ri(1,3)&&R()<.7?'stop':pH>=pL?'h':'l';
+  if(g==='stop'){pay=Math.floor(bet*mult);break}
+  const m=g==='h'?mH:mL,nx=hlNext(p,cur,g);suit=ri(0,3);
+  if(p.human&&!TEST){const q=$('mB').querySelector('.hlRow .hlC:last-child');q.innerHTML=cardSvg({r:nx.r,s:suit});sfx('flip');await casDone(q.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}],{duration:350,easing:'ease-out'}));await sleep(450)}
+  if(!nx.ok){pay=0;cur=nx.r;break}
+  mult*=m;step++;cur=nx.r;if(p.human){sfx('coin');}
+  if(step>=6){pay=Math.floor(bet*mult);break}
+ }
+ p.cc+=pay;casLoss(p,bet-pay);
+ if(p.human)await casResult(p,'',bet,pay,pay?`${step}連勝で降りた！ ×${Math.round(mult*100)/100}`:`${RK(cur)}が出た…ハズレ`);
+ return {pay,txt:pay?`${step}連勝 ×${Math.round(mult*100)/100}`:`${step}連勝で失敗`};
+}
+// ===== モンスターレース =====
+const RACERS=[['ダッシュ・プルン',0,'#4ade80'],['ガタゴト骨すけ',3,'#e7e5e4'],['ヒュンヒュン羽根丸',2,'#7dd3fc'],['モフモフ大将',5,'#fca5a5'],['ドドド角ぼうや',6,'#fdba74'],['キラリ流れ星',8,'#fde047'],['ノッシノッシ岩男',4,'#a8a29e'],['ピョコタン耳長',1,'#f9a8d4'],['ギラギラ火の玉',7,'#f87171'],['スイスイ水くらげ',9,'#93c5fd']];
+function raceField(){const rs=[...RACERS].sort(()=>R()-.5).slice(0,5);const w=[.34,.25,.18,.13,.1].sort(()=>R()-.5);return rs.map((r,i)=>({n:r[0],t:r[1],c:r[2],w:w[i],m:Math.max(1.3,Math.floor(.88/w[i]*10)/10)}))}
+function raceRun(p,f,pick0){const w=f.map((r,i)=>r.w+(i===pick0?lkEdge(p)*.5:0)),s=w.reduce((a,b)=>a+b,0);let x=R()*s,win=0;for(let i=0;i<w.length;i++){if((x-=w[i])<0){win=i;break}}
+ const rest=f.map((_,i)=>i).filter(i=>i!==win).sort(()=>R()-.5);return [win,...rest]}
+async function playRace(p,bet,k,f){
+ const ord=raceRun(p,f,k),win=ord[0]===k;p.cc-=bet;const pay=win?Math.floor(bet*f[k].m):0;p.cc+=pay;casLoss(p,bet-pay);
+ if(p.human){
+  $('mB').querySelector('.rcBox').innerHTML=`<div class="rcTrack">${f.map((r,i)=>`<div class="rcL${i===k?' me':''}"><span class="rcNo">${i+1}</span><div class="rcR" id="rc${i}"><svg viewBox="0 0 64 64">${monArt(r.t,r.c)}</svg></div></div>`).join('')}<div class="rcGoal"></div></div><div class="rcInfo">あなたの予想：<b>${esc(f[k].n)}</b>（×${f[k].m}）</div>`;
+  if(!TEST){const D=fast?1800:4200,stop=casTick(160);sfx('encounter');
+   const an=f.map((r,i)=>{const pl=ord.indexOf(i),end=pl===0?1:1-(pl*.06+R()*.04),kf=[{left:'0%'}];let x=0;for(let j=1;j<6;j++){x=Math.min(end*.95,x+(end/6)*(.5+R()*1.1));kf.push({left:(x*84).toFixed(1)+'%'})}kf.push({left:(end*84).toFixed(1)+'%'});return $('rc'+i).animate(kf,{duration:D*(1+pl*.04),easing:'linear',fill:'forwards'})});
+   await Promise.all(an.map(casDone));stop();sfx('win');}
+  await casResult(p,'',bet,pay,win?`${esc(f[k].n)}が1着！ ×${f[k].m}`:`1着は${esc(f[ord[0]].n)}…`);
+ }
+ return {pay,txt:win?`${f[k].n}が1着 ×${f[k].m}`:`予想ハズレ（1着${f[ord[0]].n}）`};
+}
+
+// ===== チンチロ =====
+function ccHand(a){a=[...a].sort();const [x,y,z]=a;if(x===y&&y===z)return x===1?{r:100,m:5,n:'ピンゾロ！'}:{r:90+x,m:3,n:`${x}のゾロ目！`};if(x===4&&y===5&&z===6)return{r:80,m:2,n:'シゴロ！'};if(x===1&&y===2&&z===3)return{r:-1,m:2,n:'ヒフミ…'};if(x===y)return{r:z,m:1,n:`${z}の目`};if(y===z)return{r:x,m:1,n:`${x}の目`};return null}
+function ccRoll(p){const tries=[];for(let i=0;i<3;i++){const d=[ri(1,6),ri(1,6),ri(1,6)];tries.push(d);let h=ccHand(d);if(h&&h.r===-1&&p&&R()<lkEdge(p)*2)continue;if(h)return {h,tries}}
+ if(p&&R()<lkEdge(p)*2){const d=[ri(1,6),ri(1,6),ri(1,6)];tries.push(d);const h=ccHand(d);if(h)return{h,tries,luck:1}}
+ return {h:{r:0,m:1,n:'目なし'},tries}}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+const dieSvg=v=>`<svg viewBox="-10 -10 20 20" class="die"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="${INK}" stroke-width="1.4"/>${PIPS[v].map(([x,y])=>`<circle cx="${x*4.6}" cy="${y*4.6}" r="${v===1?3:1.8}" fill="${v===1?'#dc2626':INK}"/>`).join('')}</svg>`;
+async function diceFx(id,tries,label){
+ for(let i=0;i<tries.length;i++){const d=tries[i];const el=$(id);if(!el)return;el.innerHTML=`<div class="bowl"><div class="dice">${d.map(v=>dieSvg(v)).join('')}</div></div><div class="ccT">${label}${tries.length>1?`（${i+1}投目）`:''}</div>`;
+  if(!TEST){sfx('clack');el.querySelectorAll('.die').forEach((x,j)=>x.animate([{transform:`translate(${ri(-14,14)}px,${-24-j*4}px) rotate(${ri(-300,300)}deg)`},{transform:'translate(0,0) rotate(0)'}],{duration:fast?250:600,easing:'cubic-bezier(.3,1.4,.5,1)'}));await sleep(fast?350:800)}
+  const h=ccHand(d);if(i<tries.length-1){el.querySelector('.ccT').innerHTML+=` <small>${h&&h.r===-1?'ヒフミ…でもツキでふり直し！':'目なし…もう一回'}</small>`;if(!TEST)await sleep(fast?300:700)}}
+}
+async function playDice(p,bet){
+ const D=ccRoll(null),P=ccRoll(p);let net;
+ if(P.h.r===-1)net=-bet*Math.max(2,D.h.m);else if(D.h.r===-1)net=bet*Math.max(2,P.h.m);else if(P.h.r>D.h.r)net=bet*P.h.m;else if(P.h.r<D.h.r)net=-bet*D.h.m;else net=P.h.r>0?-bet:0;
+ if(net<0)net=-Math.min(-net,ccOf(p));
+ p.cc+=net;casLoss(p,-net);const pay=bet+net;
+ if(p.human){p.cc-=net;
+  $('mB').querySelector('.ccBox').innerHTML=`<div class="ccSide" id="ccD"></div><div class="ccVs">VS</div><div class="ccSide" id="ccP"></div>`;
+  await diceFx('ccD',D.tries,'ニャンゴ');$('ccD').querySelector('.ccT').innerHTML=`ニャンゴ：<b>${D.h.n}</b>`;if(!TEST)await sleep(500);
+  await diceFx('ccP',P.tries,'あなた');$('ccP').querySelector('.ccT').innerHTML=`あなた：<b>${P.h.n}</b>${P.luck?' <small>ツキでもう一投！</small>':''}`;
+  p.cc+=net;await casResult(p,'',bet,pay,net>0?`${P.h.n}で勝ち！`:net<0?(P.h.r===-1?'ヒフミで倍払い…':`負け…（${D.h.n}）`):'引き分け');}
+ return {pay,txt:`${P.h.n} vs ${D.h.n}`};
+}
+// ===== ドクロ宝箱 =====
+const BOX_M=[1.4,2,3,4.5,7];
+function chestSvg(st){const L=`stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`;
+ const open=st==='gold'||st==='skull';
+ return `<svg viewBox="0 0 64 64" class="chest ${st||''}">${open?(st==='gold'?`<g class="cGlow"><circle cx="32" cy="30" r="20" fill="#fde047" opacity=".55"/>${[0,1,2,3,4,5].map(i=>`<path d="M32 30L${32+Math.cos(i)*28} ${30+Math.sin(i*1.7)*26}" stroke="#fde047" stroke-width="2"/>`).join('')}</g><circle cx="26" cy="32" r="5" fill="#facc15" ${L}/><circle cx="36" cy="30" r="5" fill="#facc15" ${L}/><circle cx="31" cy="25" r="5" fill="#fbbf24" ${L}/>`:`<g class="cSk"><path d="M32 12q11 0 11 10 0 5-4 7v5H25v-5q-4-2-4-7 0-10 11-10z" fill="#f5f5f4" ${L}/><circle cx="27.5" cy="22" r="3.2" fill="${INK}"/><circle cx="36.5" cy="22" r="3.2" fill="${INK}"/><circle cx="28" cy="22" r="1" fill="#f87171"/><circle cx="37" cy="22" r="1" fill="#f87171"/></g>`):''}
+ <rect x="10" y="34" width="44" height="24" rx="3" fill="#a0612b" ${L}/><path d="M10 44h44" stroke="#7a4a22" stroke-width="2"/>
+ ${open?`<path d="M10 34q0-6 22-10 22 4 22 10z" fill="#5b3415" ${L}/>`:`<path d="M10 34q0-16 22-16t22 16z" fill="#c47c3a" ${L}/><path d="M18 26q14-8 28 0" stroke="#e8a866" stroke-width="2" fill="none"/>`}
+ <path d="M16 34v24M48 34v24" stroke="#facc15" stroke-width="3"/><rect x="27" y="${open?36:30}" width="10" height="10" rx="2" fill="#facc15" ${L}/><circle cx="32" cy="${open?41:35}" r="1.6" fill="${INK}"/></svg>`}
+async function playBox(p,bet){
+ p.cc-=bet;let step=0,pay=0;
+ while(true){
+  const sk=ri(0,2),safeP=2/3+lkEdge(p)*.25,ok=R()<safeP;let g;
+  const nxt=BOX_M[step];
+  if(p.human){$('mB').querySelector('.bxBox').innerHTML=`<div class="bxRow">${[0,1,2].map(i=>`<button class="bxC" data-i="${i}">${chestSvg()}</button>`).join('')}</div><div class="hlM">${step?`いま <b>×${BOX_M[step-1]}</b>（${Math.floor(bet*BOX_M[step-1])}枚）・`:''}次に当てると <b>×${nxt}</b>　<small>（${BOX_M.map((m,i)=>i===step?`<u>×${m}</u>`:`×${m}`).join(' → ')}）</small></div>`;
+   $('mB').querySelectorAll('.bxC').forEach(b=>b.onclick=()=>{const t=$('mBtns').querySelector(`button[data-i="${b.dataset.i}"]`);t&&t.click()});
+   g=await choose([{t:'← 左',v:0},{t:'まん中',v:1},{t:'右 →',v:2}].concat(step?[{t:`降りる（${Math.floor(bet*BOX_M[step-1])}枚もらう）`,v:'stop',main:1}]:[]));}
+  else g=step>=ri(1,3)?'stop':ri(0,2);
+  if(g==='stop'){pay=Math.floor(bet*BOX_M[step-1]);break}
+  if(p.human){const bs=[...$('mB').querySelectorAll('.bxC')],skI=ok?(g+ri(1,2))%3:g;
+   bs.forEach((b,i)=>{b.disabled=true;if(i===g){b.innerHTML=chestSvg(ok?'gold':'skull');b.classList.add('pick')}});
+   sfx(ok?'coin':'bad');if(!ok){flash('#7c3aed');shake()}
+   if(!TEST)await sleep(700);bs.forEach((b,i)=>{if(i!==g){b.innerHTML=chestSvg(i===skI?'skull':'gold');b.classList.add('dim')}});if(!TEST)await sleep(ok?700:900)}
+  if(!ok){pay=0;break}
+  step++;if(step>=BOX_M.length){pay=Math.floor(bet*BOX_M[step-1]);break}
+ }
+ p.cc+=pay;casLoss(p,bet-pay);
+ if(p.human)await casResult(p,'',bet,pay,pay?`${step}箱クリア！ ×${BOX_M[step-1]}`:`ドクロだ～！`);
+ return {pay,txt:pay?`${step}箱クリア ×${BOX_M[step-1]}`:`${step+1}箱目でドクロ`};
+}
+// ===== 勝負ポーカー =====
+function deck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s});return d.sort(()=>R()-.5)}
+function pkEval(h){const rs=h.map(c=>c.r).sort((a,b)=>b-a),cnt={};rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+ const g=Object.entries(cnt).map(([r,c])=>[c,+r]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
+ const fl=h.every(c=>c.s===h[0].s),u=[...new Set(rs)];let st=0;if(u.length===5){if(u[0]-u[4]===4)st=u[0];else if(u.join()==='14,5,4,3,2')st=5}
+ let k,n;if(st&&fl){k=8;n='ストレートフラッシュ'}else if(g[0][0]===4){k=7;n='フォーカード'}else if(g[0][0]===3&&g[1][0]===2){k=6;n='フルハウス'}else if(fl){k=5;n='フラッシュ'}else if(st){k=4;n='ストレート'}else if(g[0][0]===3){k=3;n='スリーカード'}else if(g[0][0]===2&&g[1][0]===2){k=2;n='ツーペア'}else if(g[0][0]===2){k=1;n='ワンペア'}else{k=0;n='ブタ（役なし）'}
+ const ar=[k,...(st?[st]:g.map(x=>x[1]))];while(ar.length<6)ar.push(0);const sc=ar.reduce((a,v)=>a*15+v,0);return {k,n,sc}}
+function pkKeep(h){const e=pkEval(h);if(e.k>=4)return h.map(()=>true);const cnt={};h.forEach(c=>cnt[c.r]=(cnt[c.r]||0)+1);
+ if(e.k>=1)return h.map(c=>cnt[c.r]>=2);const sc={};h.forEach(c=>sc[c.s]=(sc[c.s]||0)+1);const fs=Object.keys(sc).find(s=>sc[s]===4);if(fs!=null)return h.map(c=>c.s===+fs);
+ const hi=[...h].sort((a,b)=>b.r-a.r).slice(0,2);return h.map(c=>hi.includes(c))}
+function pkDraw(h,keep,dk,p){const nh=h.map((c,i)=>keep[i]?c:dk.pop());if(p&&R()<lkEdge(p)*2&&pkEval(nh).k<=pkEval(h).k){const alt=h.map((c,i)=>keep[i]?c:dk.pop());if(pkEval(alt).sc>pkEval(nh).sc)return alt}return nh}
+function pkCanPay(o,bet){return ccOf(o)+Math.floor(o.gold/CC_G)>=bet}
+function pkPay(o,bet){if(ccOf(o)<bet){const need=bet-ccOf(o);o.gold-=need*CC_G;o.cc=ccOf(o)+need}o.cc-=bet}
+async function playPoker(p,bet){
+ const hum=S.players.find(o=>o.human);
+ const seats=[{p,nm:p.name}];
+ for(const o of S.players){if(o===p||o.ko||NODES[o.node].reg!=='casino'||!pkCanPay(o,bet))continue;
+  if(o.human){if(ccOf(o)<bet)continue;const j=await ask('勝負ポーカー',`<div class="casG">${casSay(`${esc(p.name)}さんが<b>${bet}枚</b>のポーカー勝負を始めますニャ。参加しますかニャ？`)}</div>`,[{t:`参加する（${bet}枚）`,v:1,main:1},{t:'見送る',v:0}]);if(!j)continue}
+  else if(!o.human&&R()<.3)continue;
+  seats.push({p:o,nm:o.name})}
+ if(seats.length<3)seats.push({p:null,nm:'支配人ニャンゴ'});
+ const pot0=bet*seats.length;for(const s of seats)if(s.p)pkPay(s.p,bet);
+ const dk=deck();for(const s of seats)s.h=[dk.pop(),dk.pop(),dk.pop(),dk.pop(),dk.pop()];
+ const me=seats.find(s=>s.p&&s.p.human);
+ const face=s=>s.p?`<div class="pkF">${charFace(s.p.cls,s.p.col,dkF(s.p))}</div>`:`<div class="pkF ny">${nyango()}</div>`;
+ const table=(reveal,best)=>`<div class="pkT">${seats.map(s=>`<div class="pkS${s===me?' me':''}${best&&best.includes(s)?' win':''}">${face(s)}<div class="pkN">${esc(s.nm)}${reveal?`<b>${s.e.n}</b>`:''}</div><div class="pkH">${s.h.map((c,i)=>s===me||reveal?`<span data-i="${i}">${cardSvg(c,{hold:s===me&&!reveal&&s.keep&&s.keep[i]})}</span>`:cardSvg(null)).join('')}</div></div>`).join('')}</div><div class="pkPot">${COIN} ポット <b>${pot0}</b>枚</div>`;
+ if(me){me.keep=pkKeep(me.h).map(()=>false);mCls='casT';openModal('勝負ポーカー',`<div class="casG pkG">${table(false)}<p class="pkHelp"><small>残したいカードをクリック（HOLD）して「交換する」。交換は1回だけ</small></p><div id="casRes"></div></div>`);
+  const bind=()=>$('mB').querySelectorAll('.pkS.me .pkH span').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;me.keep[i]=!me.keep[i];x.innerHTML=cardSvg(me.h[i],{hold:me.keep[i]});sfx('flip')});bind();
+  const v=await choose([{t:'交換する',v:'ex',main:1},{t:'おまかせ（いい感じに残す）',v:'auto'},{t:'交換しないで勝負',v:'no'}]);
+  if(v==='auto')me.keep=pkKeep(me.h);if(v==='no')me.keep=me.h.map(()=>true);}
+ for(const s of seats){if(s!==me)s.keep=pkKeep(s.h);s.h=pkDraw(s.h,s.keep,dk,s.p);s.e=pkEval(s.h)}
+ const top=Math.max(...seats.map(s=>s.e.sc)),best=seats.filter(s=>s.e.sc===top);
+ const share=Math.floor(pot0*.95/best.length);casInit().jp+=pot0-share*best.length;
+ for(const s of best)if(s.p)s.p.cc=ccOf(s.p)+share;
+ for(const s of seats)if(s.p&&!best.includes(s))casLoss(s.p,0);
+ if(me){if(!TEST){$('mB').querySelector('.pkG').innerHTML=table(true,best)+'<div id="casRes"></div>';$('mB').querySelectorAll('.pkS .pkH span,.pkS .pkH svg').forEach((x,i)=>x.animate&&x.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}],{duration:300,delay:i*40,fill:'backwards'}));sfx('flip')}
+  await casResult(me.p,'',bet,best.includes(me)?share:0,best.includes(me)?`${me.e.n}で${best.length>1?'引き分け山分け':'総取り'}！`:`${esc(best[0].nm)}の${best[0].e.n}に負けた…`)}
+ const ws=best.map(s=>s.nm).join('・');log(`ポーカー勝負：${ws}が${best[0].e.n}で${share}枚！`);
+ for(const s of seats)if(s.p&&!s.p.human)say(s.p,best.includes(s)?pick(['もらったぁ！','ポーカーフェイスの勝利！','総取りだ～！']):pick(['くっ…ブラフだったのに','次は負けない！','ぐぬぬ…']));
+ const mine=seats[0];return {pay:best.includes(mine)?share:0,txt:`${mine.e.n}${best.includes(mine)?'で勝ち':'で負け'}（勝者：${ws}）`};
+}
+// ===== 両替・景品 =====
+const PRIZES=[['clover',50,'四つ葉のクローバー'],['neko',40],['elixir',30],['mpx',25],['skbook',130],['stone',160,'エンチャントの石（強）','高レベルのエンチャントの石を1つ'],['cticket',15],['gdice',900,null,'伝説の道具。カジノの景品でしか手に入らない（超強敵からも出る）']].filter(x=>x[0]==='stone'||ITEMS[x[0]]);
+async function buyCoins(p){
+ const mx=Math.floor(p.gold/CC_G);if(mx<1){await ask('コインを買う',`<div class="casG">${casSay('お金が足りませんニャ…')}</div>`,[{t:'もどる',v:0}]);return}
+ mCls='casT';openModal('コインを買う',`<div class="casG">${casHud(p)}${casSay(`1枚 <b>${CC_G}G</b> ですニャ。何枚にしますかニャ？`)}<div class="betUI"><div class="betTop"><span>買う枚数</span><b><i id="betV">${Math.min(mx,50)}</i>枚</b><small id="betG">${Math.min(mx,50)*CC_G}G</small></div><input type="range" id="betR" min="1" max="${mx}" value="${Math.min(mx,50)}"><div class="betQ"><button data-q="10">10枚</button><button data-q="50">50枚</button><button data-q="100">100枚</button><button data-q=".5">所持金の半分</button><button data-q="all" class="allin">ぜんぶ！</button></div></div></div>`);
+ const r=$('betR'),up=()=>{$('betV').textContent=r.value;$('betG').textContent=r.value*CC_G+'G'};r.oninput=up;
+ $('mB').querySelectorAll('.betQ button').forEach(x=>x.onclick=()=>{const q=x.dataset.q;r.value=q==='all'?mx:q==='.5'?Math.max(1,Math.floor(mx/2)):Math.min(mx,+q);up();sfx('click')});
+ const v=await choose([{t:'買う',v:1,main:1},{t:'もどる',v:0}]);if(!v)return;const n=clamp(+r.value,1,mx);p.gold-=n*CC_G;p.cc=ccOf(p)+n;sfx('coin');render();log(`${p.name}がカジノコインを${n}枚買った`);
+}
+async function sellCoins(p){
+ const mx=ccOf(p);if(mx<1)return;
+ mCls='casT';openModal('換金する',`<div class="casG">${casHud(p)}${casSay(`コイン1枚 <b>${CC_G}G</b> でお返ししますニャ`)}<div class="betUI"><div class="betTop"><span>換金する枚数</span><b><i id="betV">${mx}</i>枚</b><small id="betG">${mx*CC_G}G</small></div><input type="range" id="betR" min="1" max="${mx}" value="${mx}"></div></div>`);
+ const r=$('betR');r.oninput=()=>{$('betV').textContent=r.value;$('betG').textContent=r.value*CC_G+'G'};
+ const v=await choose([{t:'換金する',v:1,main:1},{t:'もどる',v:0}]);if(!v)return;const n=clamp(+r.value,1,mx);p.cc-=n;p.gold+=n*CC_G;sfx('coin');render();log(`${p.name}がコイン${n}枚を${n*CC_G}Gに換金`);
+}
+async function prizeShop(p){
+ for(;;){keepScroll=lastScroll;
+  const v=await ask('景品交換所',`<div class="casG">${casHud(p)}${casSay('コインでしか手に入らない景品もありますニャ♪')}</div>`,PRIZES.map(([k,c,n,d])=>({t:`${n||ITEMS[k].n}　${c}枚`,v:k,dis:ccOf(p)<c||(k!=='stone'&&p.items.length>=6),s:d||(ITEMS[k]?ITEMS[k].d:'')})).concat([{t:'もどる',v:0}]));
+  if(!v)return;const pr=PRIZES.find(x=>x[0]===v);p.cc-=pr[1];sfx('coin');
+  if(v==='stone')await gainStone(p,ri(2,3),'景品交換所で');else{p.items.push(v);await note(p,'景品ゲット！',`「${ITEMS[v].n}」と交換した！`)}
+ }
+}
+async function exchSpace(p){const c=casInit();
+ if(!c.wel[p.id]){c.wel[p.id]=1;p.cc=ccOf(p)+30;if(p.human){sfx('fanfare');await ask('一発逆転カジノ島へようこそ！',`<div class="casG">${casSay('ようこそですニャ！ わたくし支配人のニャンゴと申しますニャ。<br>はじめてのお客様には <b>ウェルカムコイン30枚</b> をプレゼントですニャ♪')}<p><small>・コインは1枚10Gで、資産にも数える<br>・島のマスで8種類のギャンブルができる<br>・運が高いと少しだけツキがある（でも毎回は勝てない）<br>・換金と景品交換はこの両替所だけ</small></p></div>`,[{t:'OK',v:1}])}else say(p,'ウェルカムコインだ！')}
+ if(!p.human){await casCPU(p,{t:'cxchg'});return}
+ for(;;){const v=await ask('両替所・景品交換所',`<div class="casG">${casHud(p)}${casSay('両替ですかニャ？ 景品ですかニャ？')}</div>`,[{t:'コインを買う',v:'buy',dis:p.gold<CC_G},{t:'換金する（コイン→G）',v:'sell',dis:ccOf(p)<1},{t:'景品交換所',v:'prize'},{t:'立ち去る',v:0}]);
+  if(!v)return;if(v==='buy')await buyCoins(p);if(v==='sell')await sellCoins(p);if(v==='prize')await prizeShop(p)}
+}
+// ===== ゲームマス =====
+const GAME_F={cslot:playSlot,croul:playRoul,chilo:playHilo,crace:playRace,cdice:playDice,cbox:playBox,cpoker:playPoker,cjack:playJack};
+function gameBody(t,p,extra){const top=t==='cslot'||t==='cjack'?`<div class="slotM${t==='cjack'?' jp':''}"><div class="slTop">${t==='cjack'?`👑 JP <b>${casInit().jp}</b>枚 👑`:'ドタバタ 7'}</div><div class="slWin">${[0,1,2].map(()=>`<div class="reel"><div class="strip"><div class="sym">${symSvg(t==='cjack'?'crown':'seven')}</div></div></div>`).join('')}<div class="slLine"></div></div><div class="slLamp">${'<i></i>'.repeat(9)}</div></div>`
+ :t==='croul'?`<div class="rlBox">${rlWheel()}</div>`:t==='chilo'?`<div class="hlBox"></div>`:t==='crace'?`<div class="rcBox">${extra||''}</div>`:t==='cdice'?`<div class="ccBox"><div class="ccSide"><div class="bowl"><div class="dice">${dieSvg(4)}${dieSvg(5)}${dieSvg(6)}</div></div></div></div>`:t==='cbox'?`<div class="bxBox"><div class="bxRow">${chestSvg()}${chestSvg()}${chestSvg()}</div></div>`:'';
+ return `${top}<p class="casRule"><small>${CAS_D[t]}</small></p><div id="casRes"></div>`}
+async function humanGame(p,n){
+ const t=n.t;let plays=0;
+ for(;;){
+  const v=await ask(CAS_T[t][0],`<div class="casG">${casHud(p)}${casSay(plays?pick(['もう一勝負いかがですかニャ？','ツキが来てるかもですニャ？','やめどきも大事ですニャ']):pick(['いらっしゃいませニャ♪','一発逆転、狙いますかニャ？','運だめしの時間ですニャ！']))}<p class="casRule"><small>${CAS_D[t]}${t==='cjack'?`<br>いまの大当たり <b>${casInit().jp}枚</b>！ 賭けるほど当たりやすい`:''}</small></p></div>`,
+   [{t:plays?'もう一回！':'遊ぶ',v:'play',main:1,dis:ccOf(p)<1||plays>=5,s:plays>=5?'今日はここまで（1回5ゲームまで）':''},{t:'コインを買う',v:'buy',dis:p.gold<CC_G},{t:'立ち去る',v:0}]);
+  if(!v)return;if(v==='buy'){await buyCoins(p);continue}
+  let r;
+  if(t==='cjack'){const ok=JP_T.filter(x=>ccOf(p)>=x[0]);if(!ok.length){await note(p,'コインが足りない','大当たりスロットは10枚から！');continue}
+   mCls='casT';openModal(CAS_T[t][0],`<div class="casG">${casHud(p)}${gameBody(t,p)}</div>`);
+   const b=await choose(ok.map(([b,c])=>({t:`${b}枚で回す`,v:b,s:`大当たり ${(c*100).toFixed(1)}%`})).concat([{t:'やめる',v:null}]));if(b==null)continue;
+   await playJack(p,b);}
+  else if(t==='croul'){r=await betUI(p,CAS_T[t][0],gameBody(t,p),RL_BETS.map(b=>({t:b.t,v:b.k,s:`×${b.m}`})));if(!r)continue;await playRoul(p,r.bet,r.c)}
+  else if(t==='crace'){const f=raceField();r=await betUI(p,CAS_T[t][0],gameBody(t,p,`<div class="rcOdds">${f.map((x,i)=>`<div><svg viewBox="0 0 64 64">${monArt(x.t,x.c)}</svg><b>${i+1}. ${esc(x.n)}</b><small>×${x.m}</small></div>`).join('')}</div>`),f.map((x,i)=>({t:`${i+1}. ${x.n}`,v:String(i),s:`×${x.m}`})));if(!r)continue;await playRace(p,r.bet,+r.c,f)}
+  else if(t==='cpoker'){r=await betUI(p,CAS_T[t][0],gameBody(t,p)+`<p><small>島にいるライバルも巻きこんで勝負！ いまの参加候補：${S.players.filter(o=>o!==p&&!o.ko&&NODES[o.node].reg==='casino').map(o=>esc(o.name)).join('・')||'支配人ニャンゴだけ'}</small></p>`,[{t:'勝負！',v:1,main:1}]);if(!r)continue;await playPoker(p,r.bet)}
+  else{r=await betUI(p,CAS_T[t][0],gameBody(t,p),[{t:'勝負！',v:1,main:1}],t==='cdice'?{max:Math.max(1,Math.floor(ccOf(p)/2))}:{});if(!r)continue;await GAME_F[t](p,r.bet)}
+  plays++;render();renderNodes();
+ }
+}
+// CPUのギャンブル
+async function casCPU(p,n){
+ const t=n.t;
+ if(t==='cxchg'){if(ccOf(p)>60&&(p.gold<300||R()<.5)){const k=ccOf(p)-ri(10,30);p.cc-=k;p.gold+=k*CC_G;toast(`${p.name}がコイン${k}枚を換金した`);log(`${p.name}がコイン${k}枚を${k*CC_G}Gに換金`)}
+  const pz=PRIZES.filter(x=>x[0]!=='cticket'&&ccOf(p)>=x[1]+20&&(x[0]==='stone'||p.items.length<6));if(pz.length&&R()<.6){const z=pick(pz);p.cc-=z[1];if(z[0]==='stone')await gainStone(p,ri(2,3),'景品交換所で');else{p.items.push(z[0]);toast(`${p.name}がコインで「${ITEMS[z[0]].n}」と交換！`)}}
+  render();return}
+ const want=.5+({gametsui:.35,akutou:.25,ijiwaru:.1,sentou:0,nonbiri:-.25,seigi:-.1}[p.pers]||0);
+ if(R()>want){say(p,pick(['ギャンブルはほどほどに…','今日は見るだけ','やめとこ…']));return}
+ if(ccOf(p)<15&&p.gold>250){const b=Math.floor(p.gold*(.08+R()*.17)/CC_G);if(b>0){p.gold-=b*CC_G;p.cc=ccOf(p)+b;log(`${p.name}がコインを${b}枚買った`)}}
+ const rounds=1+(R()<.35?1:0);let tot=0,last='';
+ for(let i=0;i<rounds;i++){
+  if(ccOf(p)<1)break;
+  let bet=clamp(Math.round(ccOf(p)*(.08+R()*.22)*(p.pers==='gametsui'?1.6:1)),1,casMax());if(R()<.04)bet=Math.min(ccOf(p),casMax());
+  const c0=ccOf(p);let r;
+  if(t==='cjack'){const ok=JP_T.filter(x=>c0>=x[0]);if(!ok.length)break;r=await playJack(p,pick(ok)[0])}
+  else if(t==='croul')r=await playRoul(p,bet,pick(RL_BETS.slice(0,R()<.8?4:9)).k);
+  else if(t==='crace'){const f=raceField();r=await playRace(p,bet,R()<.6?f.reduce((a,x,i)=>x.w>f[a].w?i:a,0):ri(0,4),f)}
+  else if(t==='cdice')r=await playDice(p,Math.max(1,Math.min(bet,Math.floor(c0/2))));
+  else r=await GAME_F[t](p,bet);
+  tot+=ccOf(p)-c0;last=r.txt;
+ }
+ const nd=NODES[p.node];floatText(nd.x,nd.y-6,`${tot>=0?'+':''}${tot}🪙`,tot>0?'#F59E0B':'#94a3b8');
+ if(tot>0){sfx('coin');say(p,pick(['ツイてる～！','一発逆転だ！','カジノ最高！']))}else if(tot<0)say(p,pick(['スッちゃった…','次こそは…！','ぐぬぬ、ニャンゴめ…']));
+ await note(p,`${CAS_T[t][0]}で勝負`,`${esc(last)}　結果 <b>${tot>=0?'+':''}${tot}枚</b>（コイン${ccOf(p)}枚）`);render();renderNodes();
+}
+async function casinoSpace(p,n){casInit();
+ if(n.t==='ccoin'){const g=ri(8,20)+Math.floor(S.day/3)+Math.round(LK(p)/2);p.cc=ccOf(p)+g;floatText(n.x,n.y-5,`+${g}🪙`,'#F59E0B');sfx('coin');if(p.human){coinRain(14);await note(p,'カジノコイン！',`ピカピカのカジノコインが落ちていた！ <b>${g}枚</b>ゲット！`)}else toast(`${p.name}：カジノコイン${g}枚ゲット`);render();return}
+ if(n.t==='cxchg')return exchSpace(p);
+ if(p.human)return humanGame(p,n);
+ return casCPU(p,n);
+}
+// ===== ほかの場所でコインが手に入る（カジノへの誘い） =====
+async function coinFind(p,g,why){p.cc=ccOf(p)+g;const n=NODES[p.node];floatText(n.x,n.y-9,`+${g}🪙`,'#F59E0B');
+ if(p.human&&!p.ccTold){p.ccTold=1;await note(p,'カジノコインを拾った！',`${why}<b>カジノコイン${g}枚</b>を見つけた！<br><small>南西の「一発逆転カジノ島」で使えるよ（王都の南の竜の島から橋でわたれる）。1枚10Gで資産にも入る。</small>`)}
+ else{toast(`${p.name}：${why}カジノコイン${g}枚！`);log(`${p.name}がカジノコイン${g}枚を手に入れた`)}}
+const _landC=land;land=async function(p){const n=NODES[p.node];const r=await _landC(p);
+ if(S&&!S.over&&!p.ko&&p.node===n.id){
+  if(isCas(n))await casinoSpace(p,n);
+  else if(n.t==='gold'&&R()<.3)await coinFind(p,ri(5,15)+Math.floor(S.day/3),'お金にまじって');
+  else if(n.t==='item'&&R()<.12){if(p.items.length<6&&R()<.5){p.items.push('cticket');if(p.human)await note(p,'カジノ招待状！','宝箱の底に金ピカの封筒…「カジノ招待状」を手に入れた！<br><small>使うとカジノ島の両替所へワープして、コイン20枚もらえる。</small>');else toast(`${p.name}がカジノ招待状を手に入れた`)}else await coinFind(p,ri(10,25),'宝箱の底に')}
+ }
+ return r};
+const _dlC=dropLoot;dropLoot=async function(p,m){const r=await _dlC.apply(this,arguments);if(p&&!p.monster&&S&&!S.over&&R()<.12)await coinFind(p,ri(5,12)+Math.floor(S.day/4),'魔物が落とした');return r};
+const _uiC=useItem;useItem=async function(p,idx,target){
+ if(p.items[idx]==='cticket'){const x=NODES.find(n=>n.t==='cxchg');p.items.splice(idx,1);p.cc=ccOf(p)+20;flash('#fde68a');dust(NODES[p.node].x,NODES[p.node].y);p.node=x.id;render();dust(x.x,x.y);sfx('magic');log(`${p.name}はカジノ招待状でカジノ島へ！`);if(!p.human){toast(`${p.name}がカジノ島へワープ！`);await sleep(600)}return 'warp'}
+ return _uiC.apply(this,arguments)};
+const _cfC=cpuField;cpuField=async function(p){const i=p.items.indexOf('cticket');
+ if(i>=0&&!goalOK(p)&&p.hp>p.maxHp*.5&&R()<.25+({gametsui:.4,akutou:.2}[p.pers]||0)&&NODES[p.node].reg!=='casino')return useItem(p,i);
+ return _cfC(p)};
+const _cpC=cpuPick;cpuPick=function(p,paths){const b=_cpC(p,paths);if(goalOK(p))return b;
+ const cs=[...paths].map(x=>x[0]).filter(id=>isCas(NODES[id]));if(!cs.length||isCas(NODES[b]))return b;
+ const w=.3+({gametsui:.4,akutou:.25,nonbiri:-.2}[p.pers]||0)+(ccOf(p)>30?.2:0);if(R()>w)return b;
+ const jp=cs.find(id=>NODES[id].t==='cjack');if(jp!=null&&ccOf(p)>=10&&casInit().jp>900)return jp;
+ const ex=cs.find(id=>NODES[id].t==='cxchg');if(ex!=null&&ccOf(p)>80)return ex;
+ return pick(cs.filter(id=>NODES[id].t!=='cxchg'||!(S.cas&&S.cas.wel[p.id]))||cs)||b};
+document.head.insertAdjacentHTML('beforeend',`<style>
+#mT.casT{background:linear-gradient(90deg,#7c3aed,#e11d48,#f59e0b);color:#fff;text-shadow:0 2px 0 #3A2628}
+.casG{position:relative}.casG p{margin:6px 0}.casRule{line-height:1.35}
+.casHud{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.casHud span{background:#3A2628;color:#fde68a;border-radius:99px;padding:2px 10px;font-size:12px;display:flex;align-items:center;gap:3px}.casHud b{color:#fff;font-size:14px}
+.cnI{width:15px;height:15px;vertical-align:-3px}
+.nygBox{display:flex;align-items:center;gap:8px;margin:4px 0}.nyg{width:64px;height:64px;flex:none}.nygBox .nyB{animation:idle 1.2s ease-in-out infinite;transform-origin:50% 100%}
+.nygT{background:#fff;border:2.5px solid #3A2628;border-radius:14px;padding:6px 10px;font-size:13px;position:relative;flex:1}.nygT:before{content:'';position:absolute;left:-9px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:8px solid #3A2628;border-left:0}
+.betUI{background:#2e1065;border:3px solid #3A2628;border-radius:14px;padding:8px 10px;color:#fff;margin-top:6px}.betTop{display:flex;align-items:baseline;gap:8px}.betTop b{font-size:22px;color:#fde047;margin-left:auto}.betTop i{font-style:normal}.betTop small{opacity:.75;font-size:11px}
+.betUI input{width:100%;accent-color:#facc15;margin:6px 0}.betQ{display:flex;gap:4px;flex-wrap:wrap}.betQ button{flex:1;padding:4px 2px;font-size:11px;border-radius:8px;border:2px solid #3A2628;background:#fde68a;font-weight:800;cursor:pointer;min-width:52px}.betQ .allin{background:#e11d48;color:#fff}
+#casRes{text-align:center;min-height:26px;font-size:17px;margin:4px 0}#casRes .win{color:#16a34a;animation:pop .4s}#casRes .lose{color:#dc2626}#casRes .even{color:#64748b}.reachT{color:#e11d48;animation:cblink .25s steps(2) infinite}
+.slotM{background:linear-gradient(#b91c1c,#7f1d1d);border:4px solid #3A2628;border-radius:18px 18px 10px 10px;padding:6px 10px 8px;margin:4px auto;width:250px;box-shadow:inset 0 3px 0 #fff4,0 4px 0 #3A2628;position:relative}
+.slotM.jp{background:linear-gradient(#a16207,#713f12);width:270px}.slotM.reach{animation:shk .12s linear infinite}
+.slTop{text-align:center;font-weight:900;color:#fde047;font-size:18px;text-shadow:0 2px 0 #3A2628,0 0 8px #facc15;letter-spacing:2px;margin-bottom:4px}
+.slWin{display:flex;gap:6px;justify-content:center;background:#3A2628;border-radius:10px;padding:5px;position:relative}
+.reel{width:66px;height:58px;overflow:hidden;background:linear-gradient(#d6d3d1,#fff 30%,#fff 70%,#d6d3d1);border-radius:6px;border:2px solid #1c1917}.strip{will-change:transform}.sym{height:58px;display:flex;align-items:center;justify-content:center}.sym svg{width:44px;height:44px}
+.slLine{position:absolute;left:4px;right:4px;top:50%;height:2px;background:#e11d4899}
+.slLamp{display:flex;justify-content:space-around;margin-top:6px}.slLamp i{width:9px;height:9px;border-radius:50%;background:#fde047;border:1.5px solid #3A2628;animation:cblink .6s steps(2) infinite}.slLamp i:nth-child(2n){animation-delay:.3s;background:#f472b6}
+.rlBox{display:flex;align-items:center;gap:10px;justify-content:center}.rlW{width:200px;height:200px}.rlInfo{font-size:13px}.rlN{display:inline-block;min-width:30px;color:#fff;border-radius:99px;padding:0 6px;border:2px solid #3A2628}
+.hlBox{min-height:120px}.hlRow{display:flex;gap:14px;justify-content:center;align-items:center}.hlC .card{width:68px;height:95px}.hlQ{font-size:34px;font-weight:900;color:#7c3aed}.hlM{text-align:center;font-size:13px;margin-top:4px}
+.card{width:46px;height:64px;filter:drop-shadow(0 2px 0 #3A2628)}.card.hold{transform:translateY(-8px);filter:drop-shadow(0 0 4px #facc15) drop-shadow(0 2px 0 #3A2628)}
+.rcOdds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:10px}.rcOdds svg{width:44px;height:44px}.rcOdds b{display:block;line-height:1.1}.rcOdds small{color:#e11d48;font-weight:900;font-size:12px}
+.rcTrack{position:relative;background:repeating-linear-gradient(90deg,#86efac 0 24px,#4ade80 24px 48px);border:3px solid #3A2628;border-radius:10px;padding:2px 0}
+.rcL{height:34px;position:relative;border-bottom:2px dashed #fff8}.rcL.me{background:#fde04755}.rcNo{position:absolute;left:3px;top:9px;font-weight:900;font-size:12px;color:#3A2628}
+.rcR{position:absolute;left:0;top:0;width:34px;height:34px;margin-left:14px}.rcR svg{width:34px;height:34px;animation:idle .3s ease-in-out infinite}
+.rcGoal{position:absolute;right:20px;top:0;bottom:0;width:8px;background:repeating-linear-gradient(#fff 0 6px,#3A2628 6px 12px)}.rcInfo{text-align:center;font-size:13px;margin-top:4px}
+.ccBox{display:flex;align-items:center;justify-content:center;gap:8px;min-height:120px}.ccSide{text-align:center;flex:1}.ccVs{font-weight:900;color:#e11d48;font-size:20px}
+.bowl{width:150px;height:74px;margin:0 auto;background:radial-gradient(ellipse at 50% 30%,#fef3c7 0 55%,#b45309 56% 62%,#7c2d12 63%);border-radius:50%/40%;border:3px solid #3A2628;display:flex;align-items:center;justify-content:center}
+.dice{display:flex;gap:4px}.die{width:30px;height:30px}.ccT{font-size:12px;margin-top:4px}.ccT b{color:#7c3aed;font-size:14px}
+.bxRow{display:flex;gap:10px;justify-content:center}.bxRow>svg,.bxC svg{width:84px;height:84px}.bxC{background:none;border:0;padding:0;cursor:pointer;transition:transform .15s}.bxC:hover:not(:disabled){transform:translateY(-4px) rotate(-3deg)}.bxC.pick svg{animation:pop .4s}.bxC.dim{opacity:.55}.chest.skull .cSk{animation:pop .4s}.chest.gold .cGlow{animation:cspin 4s linear infinite;transform-origin:32px 30px}
+.pkT{display:flex;flex-direction:column;gap:4px}.pkS{display:flex;align-items:center;gap:6px;background:#0f766e22;border-radius:10px;padding:2px 6px;border:2px solid transparent}.pkS.me{background:#fde68a66}.pkS.win{border-color:#facc15;background:#fef08a}
+.pkF{width:36px;height:36px;flex:none}.pkF svg{width:36px;height:36px}.pkN{width:92px;font-size:11px;line-height:1.2}.pkN b{display:block;color:#7c3aed}.pkH{display:flex;gap:3px}.pkH .card{width:38px;height:53px}.pkS.me .pkH span{cursor:pointer}.pkS.me .pkH .card{width:44px;height:62px}
+.pkPot{text-align:center;font-weight:900;margin-top:4px}.pkHelp{text-align:center}
+.cRain{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}.cRain i{position:absolute;top:-24px;animation:cfall 1.4s ease-in forwards}.cRain i svg{width:22px;height:22px}
+@keyframes cblink{50%{opacity:.25}}
+@keyframes cspin{to{transform:rotate(360deg)}}
+@keyframes cfall{to{transform:translateY(520px) rotate(540deg)}}
+@keyframes shk{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}
+.jpB{transform:translate(-50%,-50%);pointer-events:none}.jpB b{display:block;white-space:nowrap;background:linear-gradient(#facc15,#f59e0b);color:#3A2628;border:2px solid #3A2628;border-radius:99px;padding:0 7px;font-size:11px;font-weight:900;box-shadow:0 2px 0 #3A2628}
+.betDone{text-align:center;font-weight:900;color:#7c3aed;margin:4px 0}.ccP{margin-left:6px;font-size:.85em;color:#b45309}
+#mB:has(.rcTrack),#mB:has(.pkT){}#mBox:has(.pkT),#mBox:has(.rcTrack){width:min(100%,520px)}
+</style>`);
+globalThis.__C={levelCheck:(...a)=>levelCheck(...a),casinoSpace:(...a)=>casinoSpace(...a),playSlot,playRoul,playHilo,playRace,playDice,playBox,playPoker,playJack,raceField,casInit,lkEdge,slotRoll,ccRoll,pkEval,casCPU,humanGame,exchSpace,coinFind,buyCoins,prizeShop,cpuPick:(...a)=>cpuPick(...a),land:(...a)=>land(...a),useItem:(...a)=>useItem(...a)};}
+
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 }
 </script>
