@@ -1860,7 +1860,7 @@ async function playHit(r,aC,dC,att,def,side){
 }
 let bSkip=false;
 async function battle(A,B,o={}){
-  let show=!TEST&&(A.human||B.human||o.pvp||!fast);
+  let show=!TEST&&!o.auto&&(A.human||B.human||o.pvp||!fast);
   const watch=show&&!A.human&&!B.human;bSkip=false;
   if(show)await openBattle(A,B,o);
   const skipChk=()=>{if(watch&&show&&(bSkip||fast)){$('bt').className='';show=false}};
@@ -1944,9 +1944,9 @@ async function knockOut(p,why){
   await note(p,'ダウン…',`${why}。${lost}Gを落として、城に運ばれた。2回休み。`,'bad');
 }
 async function fightMonster(p,m,o={}){
-  const A=fighter(p);
-  if(!p.human){toast(`${p.name} vs ${m.name}（Lv${m.lv}）`);setMsg(`<div><div class="who">${esc(p.name)}</div>${esc(m.name)}（Lv${m.lv}）と戦っている…</div>`);await sleep(600)}
-  const res=await battle(A,m,{canFlee:o.canFlee!==false,title:o.title||`${m.name}（Lv${m.lv}）が現れた！`,bg:bgOf(NODES[p.node])});
+  const A=fighter(p);if(o.auto)A.human=false;
+  if(!p.human&&!o.auto){toast(`${p.name} vs ${m.name}（Lv${m.lv}）`);setMsg(`<div><div class="who">${esc(p.name)}</div>${esc(m.name)}（Lv${m.lv}）と戦っている…</div>`);await sleep(600)}
+  const res=await battle(A,m,{auto:!!o.auto,canFlee:o.canFlee!==false,title:o.title||`${m.name}（Lv${m.lv}）が現れた！`,bg:bgOf(NODES[p.node])});
   render();
   if(res.fled){log(`${p.name}は${m.name}から逃げた`);return 'fled'}
   if(res.winner===A){
@@ -6438,6 +6438,28 @@ const _s2M=shop2;shop2=async function(p){
     const N=NODES[p.node];const r=await sneakShop(p,N.shopK||'W',N.tier||0);if(r==='out')return}
   return _s2M.apply(this,arguments)};
 globalThis.__MB={sneakShop:(...a)=>sneakShop(...a),sneakCh};
+
+// ===== レベル差がありすぎる魔物とのバトルは画面を出さずに自動で決着 =====
+{
+  function easyFight(p,m){
+    if(!p||!m||!m.monster||m.tier>=13)return false;
+    const gap=p.lv-(m.lv||0);
+    const myHit=Math.max(1,Math.max(AT(p),MG(p))-m.df),their=Math.max(1,Math.max(m.at,m.mg)-DF(p));
+    const crush=myHit*2>=m.hp&&their*3<=p.hp;   // 2発で倒せて、3発もらっても平気
+    return gap>=8&&their*4<p.hp||gap>=5&&crush;
+  }
+  const _fmAuto=fightMonster;
+  fightMonster=async function(p,m,o={}){
+    o=o||{};
+    if(o.auto||!easyFight(p,m))return _fmAuto(p,m,o);
+    const n=NODES[p.node];
+    if(p.human){floatText(n.x,n.y-12,'ひとひねり！','#FDE68A');log(`${p.name}（Lv${p.lv}）は ${m.name}（Lv${m.lv}）と戦った（レベル差が大きいので自動バトル）`)}
+    const r=await _fmAuto(p,m,Object.assign({},o,{auto:true}));
+    if(r==='win'){toast(`⚡ ${p.name}が ${m.name}（Lv${m.lv}）をあっという間にやっつけた！`);if(p.human)await sleep(500)}
+    return r;
+  };
+  globalThis.__AB={easyFight};
+}
 globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FSP,FTECH,cpuFM:(...a)=>cpuFM(...a),magFix:(...a)=>magFix(...a),resolve:(...a)=>resolve(...a),shopGoods:(...a)=>shopGoods(...a),mpOf,mpMax,mpCpuAtk:a=>mpCpuAtk(a),evilOpts:p=>evilOpts(p),magMP,fMP,mpOK},charSvg,monSvg,CLASSES,newQuest,shop2,jobOffice,darkBegin,lottery,land,render,battle,fighter,camAll,gameLoop,TOWN_DEF,NODES,newPlayer,initTokens,battle,fighter,monster,cam,camFit,useItem:typeof useItem!=="undefined"?useItem:null,ITEMS,EQUIP,PATH_EV,BRIDGE_EV,legendSpace,legendMon,AMAG,DMAG,assets,zukan,dropLoot,titlesHtml,doEvil,catchWanted,TR,showTr,kingBuy,woundF,guardM,bossMon,fightMonster:(...a)=>fightMonster(...a),jobL,jxp,jxFlush,skLearn,skillMenu,templeSpace,useSkill,hs,hc,cpuSkillSet,SKILLS,stkPrice,stkTrade,stkWorth,stockMenu,stkClose,cpuStock,pactMenu:typeof pactMenu!=="undefined"?pactMenu:null,say,allyMake,betray,allyMenu,hbBoard,hbPut,worldEvent,dayStart,EVENTS2,grudge,allyOf,rollWx,frozen,reach:(...a)=>reach(...a),wzNodes,wzBuy};
 /* 町・城・神殿・マスの絵（Geminiで作ったドット絵風の素材） */
 (function(){const U=window.MAPUI;if(!U)return;
