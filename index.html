@@ -5380,6 +5380,8 @@ const _deK=doEvil;doEvil=async function(p,v){if(v==='king')return kingDeep(p);re
 EQUIP.B={k:'df',n:'腕輪',l:[['ぽかぽか腕輪',1,260],['ちょろちょろ湧き水の腕輪',1,300],['ほっこり元気の腕輪',2,900],['ドクドク命の腕輪',3,1800],['キラキラ魔力の腕輪',3,2000],['不死鳥のブレスレット',6,5000],['永遠のいのちの腕輪',10,16000,1]]};
 // ステータスを上げる装備は高め（Kkk 2026-12-21：お金中心の経済に）。伝説の装備は除く
 for(const k in EQUIP)EQUIP[k].l.forEach(e=>{if(!e[3])e[2]=Math.round(e[2]*2/10)*10});
+// 値段に見合うよう上がり幅も約1.3倍（伝説も同じだけ上げて差を保つ）。★レア装備はおまけのエンチャントつき（PRE_EN）
+for(const k in EQUIP)EQUIP[k].l.forEach(e=>{e[1]=Math.max(e[1]+(e[1]>=3?1:0),Math.round(e[1]*1.3))});
 SHOP_SLOTS.S.push('B');
 const ENCH={
   pow:{n:'ちからの紋',c:'#ef4444',fx:{at:3},t:0,p:300},
@@ -5411,7 +5413,8 @@ const EN_SLOTS=['W','S','A','M','B'];
 // 最初からエンチャントがついている装備
 const PRE_EN={'B:0':['hpr'],'B:1':['mpr'],'B:2':['hpr','mpr'],'B:3':['hpr2'],'B:4':['mpr2'],'B:5':['hpr2','mpr2'],'B:6':['hpr3','mpr3'],
   'A:6':['hpr'],'A:7':['hpr2'],'A:8':['hpr3'],'S:6':['eva'],'S:7':['hpr'],'S:8':['aeg'],'W:5':['fire'],'W:7':['crit'],'W:8':['vamp'],'W:9':['dra'],
-  'M:4':['mpr'],'M:6':['mpr2'],'M:7':['sag'],'R:4':['gld'],'R:5':['swf'],'R:6':['gale']};
+  'M:4':['mpr'],'M:6':['mpr2'],'M:7':['sag'],'R:4':['gld'],'R:5':['swf'],'R:6':['gale'],
+  'W:3':['pow'],'W:4':['crit'],'W:6':['fire','pow'],'S:3':['grd'],'S:4':['eva'],'S:5':['grd','hpr'],'A:3':['grd'],'A:4':['hpr'],'A:5':['grd','hpr'],'M:3':['wis'],'M:5':['wis','mpr'],'R:3':['lck']};
 const preEn=(s,i)=>PRE_EN[s+':'+i]||[];
 const isLegEq=(s,i)=>!!(EQUIP[s]&&EQUIP[s].l[i]&&EQUIP[s].l[i][3]);
 const enCap=(s,i)=>!EN_SLOTS.includes(s)?0:isLegEq(s,i)?3:i>=5?2:1;
