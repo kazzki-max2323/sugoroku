@@ -3097,7 +3097,7 @@ function heroSvg(){
 }
 const HELP=`<p>魔王を倒し、最後の1人になって<b>次の王</b>をめざすすごろくRPG！</p>
   <p><b>① ためる</b>：好きな道でお金・装備・レベルを育てる<br><b>② 王様と魔王</b>：どちらも自分のターンで動く。王様に寄付すると<b>信頼度</b>が上がり、お城や店が強くなる。魔王は町をうばって育つ<br><b>③ 防衛戦</b>：魔王がお城に攻めてくる。王都平原にいる人が順番に戦う。<b>王様が倒されたら魔王の勝ち</b><br><b>④ 生き残り戦</b>：魔王が倒れたら、もう<b>復活なし</b>。最後の1人が優勝！</p>
-  <p><b>裏切りもあり！</b> ターンの初めの「<b>くわだて</b>」で、こっそり魔王に手を貸せる。やりすぎると<b>怪しさ</b>が上がり、王様に<b>追放</b>されるかも。マップの🔍はだれかの証拠。勝ち方は「王国・魔王の右腕・下克上・自分の国」の4つ（「うわさ」ボタンで見られる）</p>
+  <p class="kbHlp"><b>裏切りもあり！</b> ターンの初めの「<b>くわだて</b>」で、こっそり魔王に手を貸せる。やりすぎると<b>怪しさ</b>が上がり、王様に<b>追放</b>されるかも。マップの🔍はだれかの証拠。勝ち方は「王国・魔王の右腕・下克上・自分の国」の4つ（「うわさ」ボタンで見られる）</p>
   <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる</p>
   <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>
   <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・運だめし・ワープのマス<br>・闇市の悪さ<b>「破壊工作」</b>で町・店・お城に爆弾をしかけてこわせる！ こわれた所はお金で復興（町は10日直さないと手放すことに）</p>`;
@@ -8337,6 +8337,7 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
   for(const id in b.clue){const n=NODES[id];h+=`<div class="s3 kbCl" style="left:${n.x*SC}px;top:${(n.y-1)*SC}px"><b>🔍</b></div>`}
   if(h)$('spr').insertAdjacentHTML('beforeend',h)};
  {const s=document.createElement('style');s.textContent=`
+ #mBox:has(.kbHlp){width:min(100%,960px)}@media (max-height:700px){#mBox:has(.kbHlp) p{font-size:12.5px;line-height:1.4;margin:5px 0}}
  #btns button.kbB{grid-column:1/-1;background:#2e1065!important;color:#e9d5ff!important;border-color:#3A2628}#btns button.kbB:disabled{opacity:.45}
  #kbBt{display:flex;align-items:center;gap:6px;min-height:0;text-align:left;padding:1px 10px 1px 4px;box-shadow:none}#kbBt span{line-height:1.15}#kbBt small{display:block;font-size:10.5px;color:var(--mute)}#kbBt .kmH{width:32px;height:34px;background:center/contain no-repeat}#kbBt em{font-style:normal;background:#e11d48;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}#kbBt.hot{background:#fee2e2;border-color:#b91c1c}
  #mBox.kbInf{width:min(100%,820px)}#mBox.kbInf .kmRow{grid-template-columns:1fr 1fr}#mBox.kbInf .kmBox{margin:0}.kbRum p{margin:2px 0;font-size:12px;line-height:1.35}.kbRum i{font-style:normal;color:var(--mute);margin-right:6px}
