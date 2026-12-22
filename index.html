@@ -7574,7 +7574,7 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
  // ---- 画面：場面の絵
  const mImg=()=>'m'+mForm();
  const scene=(bg,inner,cls='')=>`<div class="kmSc ${cls}" style="background-image:url(${KBG[bg]||''})">${inner}</div>`;
- const wide=async(t,h,o,cls='kmT')=>{mCls=cls;const pr=ask(t,h,o);$('mBox').classList.add('kmW');try{return await pr}finally{$('mBox').classList.remove('kmW')}};
+ const wide=async(t,h,o,cls='kmT',box='kmSd')=>{mCls=cls;const pr=ask(t,h,o);$('mBox').classList.add('kmW',box);try{return await pr}finally{$('mBox').classList.remove('kmW',box)}};
  const bar=(l,v,mx,c)=>`<div class="kmB"><span>${l}</span><i><u style="width:${clamp(v/mx*100,0,100)}%;background:${c}"></u></i><b>${Math.max(0,Math.round(v))}/${Math.round(mx)}</b></div>`;
  const kingSay=(b,s)=>`<div class="king">${kingSvg('win')}<div class="kq"><small>${KNAME}（${KT[K().type].n}）</small><b>${b}</b>${s?`<span>${s}</span>`:''}</div></div>`;
  {const _ks=kingSvg;kingSvg=m=>IM.king?`<img class="kmKs" src="${IM.king[0]}" alt="">`:_ks(m)}
@@ -7968,7 +7968,9 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
  const mInfo=()=>{const m=M(),B=mMon(),T=MT[m.type];return `<div class="kmBox"><b>${MNAME} Lv${B.lv}（${T.n}）</b>${bar('HP',B.hp,B.maxHp,'#dc2626')}<small>${T.d}<br>${stTxt()}・支配した町${occ()}・弱点「${m.known?WK[m.weak][0]:'？？？（手下の城を落とすか、弱点をつくと分かる）'}」${m.st==='home'||m.st==='raid'?`<br>あと約${Math.max(1,m.march-S.day)}日でお城へ進軍しそう`:''}</small></div>`};
  globalThis.kmTop=()=>on()?`　${fin()?`<span style="color:#7c3aed">生き残り戦・のこり${S.players.length}人</span>`:`<span style="color:#b91c1c">魔王Lv${Math.round(M().lv)}</span>`}`:'';
  {const b=document.createElement('button');b.id='kmBt';b.className='badge';b.style.display='none';const h2=document.createElement('div');h2.id='hudL2';$('hudL').after(h2);h2.append(b,$('qB'));b.onclick=()=>{if(on()&&!$('modal').classList.contains('show'))kmInfoDlg()}}
- async function kmInfoDlg(){await wide('魔王と王様のようす',`${fin()?'':scene('siege',img(mImg(),'right:12%;height:90%')+img('king','left:14%;height:62%'),'sm')}<div class="kmRow">${fin()?'':mInfo()}${kmStat()}</div><div class="kmBox"><b>王様の信頼度</b>${tRank().map(p=>bar(esc(p.name),p.trust||0,100,p.col)).join('')}</div>`,[{t:'とじる',v:1,main:true}])}
+ // 絵の左右と説明の左右をそろえる（左＝王様とお城・まん中＝信頼度・右＝魔王）。開いている間はゲームを止める
+ async function kmInfoDlg(){if(stkHold)return;let done;stkHold=new Promise(r=>done=r);
+  try{await wide('魔王と王様のようす',`${fin()?'':scene('siege',img('king','left:12%;height:70%')+img(mImg(),'right:10%;height:92%'),'sm')}<div class="kmRow">${kmStat()}<div class="kmBox kmTr"><b>王様の信頼度</b>${tRank().map(p=>bar(esc(p.name),p.trust||0,100,p.col)).join('')}</div>${fin()?'':mInfo()}</div>`,[{t:'とじる',v:1,main:true}],'kmT','kmInf')}finally{stkHold=null;done()}}
  const _rtK=renderTop;renderTop=function(){_rtK.apply(this,arguments);const b=$('kmBt');if(!on()){b.style.display='none';return}b.style.display='';const m=M(),k=K();
   if(fin())b.innerHTML=`<i class="kmH" style="background-image:url(${(IM.crown||[''])[0]})"></i><span>のこり${S.players.length}人<small>${radius()<0?'全部が闇の中！':`闇：城から${radius()}マスの外`}</small></span>`;
   else{const B=mMon();b.innerHTML=`<i class="kmH" style="background-image:url(${(IM[mImg()]||[''])[0]})"></i><span>魔王Lv${Math.round(m.lv)}<small>${m.st==='siege'?`HP${Math.round(m.f*100)}%・城の守り${Math.round(k.wall)}`:m.st==='march'?`あと${distTo(CA)[m.node]}マス！`:`進軍まで約${Math.max(1,m.march-S.day)}日`}</small></span>`}
@@ -7995,6 +7997,11 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
  .kmCrown{animation:kmCr 1.4s cubic-bezier(.3,1.5,.5,1) both}@keyframes kmCr{0%{translate:0 -140%;rotate:-20deg}}
  .kmRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.kmBox{background:#fff;border:2.5px solid ${INK};border-radius:12px;padding:6px 10px;margin-bottom:6px}.kmBox small{display:block;color:var(--mute);line-height:1.4}
  .kmB{display:grid;grid-template-columns:minmax(38px,max-content) 1fr max-content;gap:6px;align-items:center;font-size:12px;font-weight:800;margin:2px 0}.kmB i{height:12px;background:#e7e5e4;border:2px solid ${INK};border-radius:8px;overflow:hidden}.kmB u{display:block;height:100%;transition:width .5s}
+ .kmTr .kmB{grid-template-columns:4.6em 1fr max-content}.kmTr .kmB span{overflow:hidden;white-space:nowrap}
+ #mBox.kmInf{width:min(100%,880px)}#mBox.kmInf .kmRow{grid-template-columns:1fr 1fr 1fr}#mBox.kmInf .kmBox{margin-bottom:0}#mBox.kmInf .kmSc{height:clamp(84px,100dvh - 390px,190px)}
+ /* 画面の高さが低いとき：絵を左、説明を右にならべてスクロールなしにする */
+ @media (max-height:700px) and (min-width:760px){#mBox.kmSd{width:min(100%,900px)}#mBox.kmSd #mB:has(.kmSc){display:grid;grid-template-columns:42% 1fr;column-gap:12px;align-content:center}#mBox.kmSd #mB>*{grid-column:2}#mBox.kmSd #mB>.kmSc{grid-column:1;grid-row:1/span 12;height:auto;min-height:210px;margin:0}#mBox.kmSd .kmRow{grid-template-columns:1fr;gap:0}#mBox.kmSd #mBtns{gap:5px;margin-top:6px}#mBox.kmSd #mBtns button{min-height:38px;padding-top:4px;padding-bottom:4px}#mBox.kmSd p{margin:3px 0}#mBox.kmSd h2{padding-top:5px;padding-bottom:5px}}
+ @media (max-height:700px) and (min-width:760px){#mBox.kmW.kmSd #mBtns{grid-template-columns:1fr 1fr 1fr}}
  .kmBars{background:#fff;border:2.5px solid ${INK};border-radius:12px;padding:4px 10px}
  .kmKs{width:96px;height:auto;align-self:flex-end;filter:drop-shadow(0 3px 2px #0005)}
  #hudL2{position:absolute;top:56px;left:6px;display:flex;gap:6px;z-index:2}
