@@ -163,7 +163,7 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .darkT{background:linear-gradient(90deg,#4c1d95,#7c3aed,#4c1d95)!important;color:#fff;animation:lvT .8s ease-out}
 .lotT{background:linear-gradient(90deg,#f472b6,#fbcfe8,#f472b6)!important}
 .shopT.shopW{background:#fdba74!important}.shopT.shopS{background:#93c5fd!important}.shopT.shopM{background:#d8b4fe!important}
-.shopH{display:flex;gap:8px;align-items:center}.shopH p{margin:0}
+.shopH{display:flex;gap:8px;align-items:center}.shopH p{margin:0}.shopH .cs{width:64px;height:64px;flex:none}
 .sign{width:72px;height:70px;flex:none}
 .swing{transform-box:view-box;transform-origin:50% 32%;animation:swing 2.2s ease-in-out infinite}
 @keyframes swing{50%{transform:rotate(4deg)}0%,100%{transform:rotate(-4deg)}}
@@ -206,6 +206,16 @@ em.evT{background:#7c3aed!important;color:#fff}em.hdT{background:#0f172a!importa
 .anvSpk2 circle{animation:anvS2 1.2s ease-out infinite}.anvSpk2 circle:nth-child(2){animation-delay:.3s}.anvSpk2 circle:nth-child(3){animation-delay:.6s}.anvSpk2 circle:nth-child(4){animation-delay:.9s}@keyframes anvS2{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,-16px)}}
 .enBox .bfArt{filter:drop-shadow(0 0 14px var(--ec)) drop-shadow(0 6px 0 #0005)}.enRing{position:absolute;top:0;left:50%;width:190px;height:190px;margin-left:-95px;border-radius:50%;border:4px dashed var(--ec);box-shadow:0 0 30px var(--ec),inset 0 0 30px var(--ec);animation:enR 2.4s linear infinite;opacity:.9}@keyframes enR{to{transform:rotate(360deg)}}
 @media (min-width:1000px){#mBox.wideM #mBtns{grid-template-columns:1fr 1fr 1fr!important}#mBox.wideM #mBtns button{padding:6px 8px}}
+/* お店：品物を3列にならべて、スクロールなしで全部見えるように */
+@media (min-width:1000px){#mBox:has(.shopH){width:min(100%,980px)}#mBox:has(.shopH) #mBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#mBox:has(.shopH) #mBtns button{padding:5px 9px;min-height:0}#mBox:has(.shopH) #mBtns button small{font-size:12px;line-height:1.3}#mBox:has(.shopH) #mBtns button.main{grid-column:1/-1;padding:8px}}
+@media (min-width:1000px){#mBox:has(.shopH):has(#mBtns button:nth-child(21)){width:min(100%,1250px)}#mBox:has(.shopH) #mBtns:has(button:nth-child(21)){grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#mBox:has(.shopH) #mBtns:has(button:nth-child(21)) button{padding:3px 8px;font-size:14px}#mBox:has(.shopH) #mBtns:has(button:nth-child(21)) small{font-size:11.5px;line-height:1.25}}
+@media (min-width:1000px) and (max-height:700px){#mBox:has(.shopH) #mBtns:has(button:nth-child(21)){grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#mBox:has(.shopH) #mBtns:has(button:nth-child(21)) button{font-size:12.5px;padding:2px 6px}#mBox:has(.shopH) #mBtns:has(button:nth-child(21)) small{font-size:11px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#mBox.wideM{width:min(100%,1180px)!important}#mBox.wideM #mBtns{grid-template-columns:repeat(4,1fr)!important}}
+/* マスえらび：説明は3行まで（とちゅうで切れないように「…」）。全部はマップのマスにマウスをのせると見られる */
+#side #btns.pick{max-height:none!important;flex:0 1 auto;min-height:120px;grid-auto-rows:max-content}#btns.pick button small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#btns.pick:has(button:nth-child(13)) button small{-webkit-line-clamp:2}#btns.pick:has(button:nth-child(17)) button small{-webkit-line-clamp:1}@media (max-height:700px){#btns.pick:has(button:nth-child(9)) button small{-webkit-line-clamp:2}#btns.pick:has(button:nth-child(13)) button small{-webkit-line-clamp:1}#btns.pick:has(button:nth-child(9)){gap:3px}#btns.pick:has(button:nth-child(9)) button{min-height:0;padding:1px 5px;line-height:1.25}#btns.pick:has(button:nth-child(9)) button small{line-height:1.15}#btns.pick:has(button:nth-child(13)) button small{-webkit-line-clamp:1}}#btns.pick~#log{min-height:44px}
+/* 株とプレイヤーの詳細：横に広げてスクロールなしに */
+@media (min-width:1000px){#stkM #stkBox{width:min(100%,1240px)}#stkM .stkL{display:grid;grid-template-columns:1fr 1fr;align-content:start}#stkM .stkR{grid-template-columns:minmax(0,1fr) 74px 58px 56px 178px;padding:3px 7px}#stkM .spk{width:74px}
+#pd #pdBox{width:min(100%,1160px)}#pd .pdB{columns:3;column-gap:22px}#pd .pdB>*{break-inside:avoid}#pd .pdB h4{break-after:avoid}}
+@media (min-width:1000px) and (max-height:700px){#stkM .stkA button{min-height:22px;padding:1px 2px}#stkM .stkR{padding:1px 7px}}
 </style>
 </head>
 <body>
@@ -960,6 +970,8 @@ const assets=p=>Math.round(p.gold+(p.cc||0)*10+townsOf(p).reduce((s,t)=>s+t.val+
 const power=c=>(c.at+c.df+c.mg*.6+(c.monster&&c.hp!==undefined?c.hp:c.maxHp)/4);
 const pPower=p=>power({at:AT(p),df:DF(p),mg:MG(p),maxHp:p.maxHp});
 const need=lv=>8+lv*10;
+// 出おくれた人の追いつき：先頭よりレベルが3つ以上低いと、1つごとに経験値+12%（最大2倍）
+const lateX=p=>{const g=Math.max(...S.players.map(o=>o.lv))-p.lv;return g<3?1:Math.min(2,1+g*.12)};
 const tName=n=>n.t==='shop'?TIER_N[n.tier]+SHOP_N[n.shopK]:TYPES[n.t].n;
 const spaceName=n=>n.t==='town'?S.towns[n.town].n:n.t==='castle'?'王様の城':(n.reg==='cave'?CAVE_N[n.cave]:REG[n.reg].n)+'の'+tName(n)+(n.t==='shop'?'':'マス');
 
@@ -2029,7 +2041,7 @@ async function fightMonster(p,m,o={}){
   if(res.fled){log(`${p.name}は${m.name}から逃げた`);return 'fled'}
   if(res.winner===A){
     const mg=Math.round(m.gold*(p.cls==='行商人'?1.25:p.cls==='ピロロン吟遊詩人'?1.2:1)*(p.neko>0?2:1)*(hs(p,'ninki')?1.25:1));
-    p.exp+=Math.round(m.exp*(hs(p,'gakushu')?1.25:1));p.gold+=mg;render();
+    p.exp+=Math.round(m.exp*(hs(p,'gakushu')?1.25:1)*lateX(p));p.gold+=mg;render();
     const n=NODES[p.node];floatText(n.x,n.y-5,`+${mg}G`,'#F59E0B');
     log(`${p.name}が${m.name}を倒した！ +${m.exp}EXP +${mg}G`);
     if(!p.human){toast(`${p.name}が${m.name}を倒した！`);await sleep(600)}
@@ -2909,7 +2921,7 @@ function cpuPick(p,paths){
       case 'boss':{const sl=S.boss&&S.boss[id]&&S.day-S.boss[id]<7;s+=sl?20:pw>power(bossMon(p,n))*1.0&&hr>.8?75:-30;break}
       case 'spring':s+=(hr<.6?30:3)+(mpOf(p)<mpMax(p)*.35?25:0);break;
       case 'legend':{const sl=S.legend&&S.legend[id]&&S.day-S.legend[id]<10;s+=sl?8:pw>power(legendMon(n))*1.05&&hr>.85?120:-40;break}
-      case 'battle':s+=hr>.6?20:1;break;
+      case 'battle':s+=globalThis.__blankPow&&__blankPow(p,n)*.9>pw*hr?-12:hr>.6?20:1;break;
       case 'gold':s+=16;break;
       case 'item':s+=p.items.length<6?17:5;break;
       case 'event':s+=12;break;
@@ -2920,10 +2932,10 @@ function cpuPick(p,paths){
       case 'unlucky':s+=({gametsui:22,akutou:16,ijiwaru:14,sentou:12,nonbiri:-10,seigi:4}[p.pers]??8)+(p.gold<200?10:0);break;
       case 'warp':s+=10;break;
       case 'town':{const t=S.towns[n.town],g=power(guardM(t));
-        if(t.owner===null)s+=pw>g*.8&&hr>.5?55:6;else if(t.owner===p.id)s+=(p.gold>400?14:2)+(t.bank||0)/8;else s+=(pw>g*.9&&hr>.6?48+t.val/40:5)+(pw>g*.9&&hr>.6||hasEvil(p,'suri')?(t.bank||0)/10:0);break}
+        if(t.owner===null)s+=pw*Math.min(1,hr+.15)>g*(p.lv<4?1.05:.85)&&hr>.5?55:-4;else if(t.owner===p.id)s+=(p.gold>400?14:2)+(t.bank||0)/8;else s+=(pw>g*.9&&hr>.6?48+t.val/40:5)+(pw>g*.9&&hr>.6||hasEvil(p,'suri')?(t.bank||0)/10:0);break}
     }
     s+=persPick(p,n,id,hr);
-    for(const o of S.players)if(o!==p&&o.node===id&&!o.ko&&pw>pPower(o)*1.05&&hr>.5)s+=25+assets(o)/200+(o.dark>0?40:0)+(o.wanted>0?30+bounty(o)/25:0);
+    for(const o of S.players)if(o!==p&&o.node===id&&!o.ko&&pw>pPower(o)*1.05&&hr>.5)s+=(p.lv-o.lv>=4&&!(o.wanted>0)?-15:25)+assets(o)/200+(o.dark>0?40:0)+(o.wanted>0?30+bounty(o)/25:0);
     for(const o of S.players)if(o!==p&&o.node===id&&o.dark>0&&pw<pPower(o))s-=40;
     if(S.cursed&&S.cursed[id]>=S.day&&!(p.dark>0))s-=35;
     const q=S.quest;if(q&&!q.done){if(q.t==='stamp'&&q.nodes.includes(id)&&!(q.v[p.id]||[]).includes(id))s+=35;if(q.t==='town'&&n.t==='town'&&n.town===q.town&&t_ok(p,n))s+=30;if(q.t==='hunt'&&n.t==='battle'&&n.reg===q.reg&&hr>.5)s+=18}
@@ -2952,9 +2964,11 @@ function spaceDesc(p,n){
   if(qNodes(S.quest).includes(n.id))ex.push('👑王様の依頼');
   return [d,...ex].filter(Boolean).join('／');
 }
+// えらぶボタンの短い説明（マスの名前はボタンに出ているので、くり返さない）
+const pickDesc=(n,d)=>n.t==='shop'?d.replace(/^[^（]*（(★\d)）：/,'$1　'):['battle','temple','dshrine','bshop','boss','legend'].includes(n.t)?d.replace(/^[^：／]*：/,''):d;
 async function pickNode(p,paths){
   HL.clear();for(const [id,path] of paths)HL.set(id,path);renderNodes();camFit([p.node,...paths.keys()]);
-  const qn=qNodes(S.quest);const opts=[...paths.keys()].map(id=>{const n=NODES[id];return {t:(qn.includes(id)?'👑':'')+(n.t==='town'?S.towns[n.town].n:tName(n)),s:spaceDesc(p,n),v:id,cls:'sub'+(qn.includes(id)?' qT':''),id}});$('btns').classList.add('pick');tipP=p;
+  const qn=qNodes(S.quest);const opts=[...paths.keys()].map(id=>{const n=NODES[id];return {t:(qn.includes(id)?'👑':'')+(n.t==='town'?S.towns[n.town].n:tName(n)),s:pickDesc(n,spaceDesc(p,n)),v:id,cls:'sub'+(qn.includes(id)?' qT':''),id}});$('btns').classList.add('pick');tipP=p;
   const v=await new Promise(res=>{
     pickRes=res;
     actAsk(`<div><div class="who">止まるマスを選んでね</div>光っているマスをタップ（下のボタンでもOK）</div>`,opts).then(res);
@@ -7297,12 +7311,15 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
  // ---------- 1) なにもないマス（元の戦闘マス） ----------
  TYPES.battle.n='なにもない';TYPES.battle.c='#e9dcb8';if(typeof TILE_SIDE!=='undefined')TILE_SIDE.battle='#b8a57a';ICON.battle='';if(window.MAPUI&&!window.BLANK_ART)delete window.MAPUI.t.battle;
  const monL=n=>Math.max(1,Math.round(1+DD(n)*.38+S.day/12+ri(-1,1)));
+ // 何もないマスの魔物は、その人のレベル+2（Lv1〜2は+1、遠い地方ほど上乗せ）まで。レベルが低いまま日数だけ進んでも、お城の近くなら育ち直せる
+ const lateCap=(p,n)=>p.lv+(p.lv<3?1:2)+Math.floor(DD(n)/10);
+ globalThis.__blankPow=(p,n)=>{const L=Math.max(1,Math.min(Math.round(1+DD(n)*.38+S.day/12),lateCap(p,n)));return power(monster(L))};
  globalThis.__blank=async(p,n)=>{
    const q=S.quest,hunt=q&&!q.done&&q.t==='hunt'&&q.reg===n.reg,D=DD(n);
    const pB=hunt?.75:.5,pE=.3,r=R();
    if(r<pB){
      sfx('click');floatText(n.x,n.y-9,'ガサガサッ…！','#fca5a5');if(!TEST)await sleep(fast?150:450);
-     const m=normalMon(monL(n),n);m.exp=Math.round(m.exp*1.5);const bk=globalThis.__bkc=globalThis.__bkc||{};bk.f=(bk.f||0)+1;
+     const m=normalMon(Math.min(monL(n),lateCap(p,n)),n);m.exp=Math.round(m.exp*1.5);const bk=globalThis.__bkc=globalThis.__bkc||{};bk.f=(bk.f||0)+1;
      const fr=await fightMonster(p,m,{title:`${pick(['草むらから','物かげから','とつぜん','背後から'])}${m.name}（Lv${m.lv}）があらわれた！`});bk[fr]=(bk[fr]||0)+1;bk['L'+(p.human?'h':'c')]=Math.max(bk['L'+(p.human?'h':'c')]||0,m.lv);return;
    }
    if(r<pB+pE){await fieldEv(p,n,D);return}
@@ -7496,8 +7513,8 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
 {
  // ---- 調整用の数字はぜんぶここ
  const KD={
-  len:{s:{march:20,lv:11,grow:.46},n:{march:35,lv:11,grow:.36},l:{march:55,lv:11,grow:.26}},
-  capLv:42,            // 魔王の育つ上限
+  len:{s:{march:20,lv:11,grow:.5},n:{march:35,lv:11,grow:.47},l:{march:55,lv:11,grow:.42}},
+  get capLv(){return S&&S.km&&S.km.len==='l'&&!S.km.me?49:42}, // 魔王の育つ上限（じっくりは勇者も育つので高め）
   townGrow:.06,        // 支配している町1つごとの育ちやすさ
   weakX:1.4,           // 弱点をついたときの倍率
   bout:3,              // 防衛戦の1回の対決で、おたがい何回攻撃するか
@@ -7505,6 +7522,7 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
   wall:230,wallLv:90,  // お城の守りの基本・城レベル1つごとの上乗せ
   siegeAt:34,          // 防衛戦で魔王が毎日お城の守りに与えるダメージの基本
   cannon:.16,          // 大砲：お金1Gあたりのダメージ
+  back:.45,backOk:.85, // うろついている魔王が、傷をいやしに城へ帰るHP・また動き出すHP
   finalBout:5,         // 生き残り戦の対決の攻撃回数
   dark:true,darkFrom:13,darkMin:2,darkDmg:.25, // 闇：最初の広さ・最後の広さ（城からのマス数）・くらうHPの割合
   helpHi:50,helpLo:25  // 王様の助け：大きい助け・小さい助けに必要な信頼度
@@ -7660,6 +7678,10 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
    await meet(false);render();return}
   if(S.day<6)return; // 最初の数日は準備中
   if(m.cd>0)m.cd--;
+  // 深手を負ったら、城へもどって傷をいやす（序盤に野外でそのまま倒されてしまわないように）
+  if(m.f<KD.back)m.rest=1;
+  if(m.rest){if(m.node===MC){m.st='home';if(m.f>=KD.backOk)m.rest=0;else return}
+   else{m.st='raid';m.tgt=null;await nBanner(m,'魔王は傷をいやしに城へ帰る…');await kFocus(m.node);await walk(m,route(m.node,MC,ri(5,9)));if(m.node===MC)m.st='home';log('魔王は深手を負って、城へ引きあげていく');render();return}}
   if(m.type==='majutsu'||m.type==='gundan'){if(m.cd<=0)await(m.type==='majutsu'?curse():minions())}
   else if(m.type==='shinryaku')await raid();
   else await hunt();
@@ -8373,7 +8395,7 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
    kill:{lv:.8,pw:6},townLv:.2,
    cost:{bat:6,meteo:5,curse:3,beast:5,guard:5,envoy:4,warp:4}},
   // 王様プレイ
-  K:{acts:2,gold:1500,grow:1.12,hard:{hp:1.25,at:1.08},                   // 1日の政務の回数・最初の国のお金・CPU魔王の育ちやすさと強さ
+  K:{acts:2,gold:1500,grow:{s:1.03,n:.86,l:.69},hard:{hp:1.25,at:1.08},                   // 1日の政務の回数・最初の国のお金・CPU魔王の育ちやすさと強さ
    tax:{0:[0,.5,-.01],1:[.01,-.1,0],2:[.03,-1.1,.02]}, // 税金：取る割合・信頼度・裏切りやすさ（1日ごと）
    gift:700,ord:200,spy:200,call:300,hunt:.6,   // ほうび・命令・調べる・呼びもどす・外出中に魔王がねらってくる確率
    big:500,bigX:1.7,rally:600}
@@ -8605,7 +8627,7 @@ ${Array.from({length:10},(_,i)=>`.bzSp:nth-of-type(${i+1}){--a:${i*36}deg}`).joi
    if(H.hp<=0){k.out=0;k.node=CA;k.cd=8;k.gold=Math.round(k.gold*.7);tokSync();placeTokens();await kNote('王様、にげ帰る…',kingSay('お金を落としてしもうた…','国のお金が3割へり、HPも大きくへった'),'おだいじに')}}}
  const vG=t=>Math.round(100+t.val*.15);
  // 王様プレイのCPU魔王：外出中の王様をねらう・少し育ちやすい
- const _mtC=maouTurn;maouTurn=async function(){if(rl()!=='K')return _mtC();const m=M(),k=K();if(m.st==='dead')return;m.lv=Math.min(KD.capLv,m.lv+KL(KD.len).grow*(cK.grow-1));
+ const _mtC=maouTurn;maouTurn=async function(){if(rl()!=='K')return _mtC();const m=M(),k=K();if(m.st==='dead')return;m.lv=Math.min(KD.capLv,m.lv+KL(KD.len).grow*(KL(cK.grow)-1));
   if(k.out&&S.day>5&&(m.st==='home'||m.st==='raid')&&distTo(m.node)[k.node]<=10&&R()<cK.hunt){m.st='raid';await nBanner(m,'魔王が王様をねらっている！');await kFocus(m.node);await walk(m,route(m.node,k.node,ri(3,6)));if(m.node===k.node)await meetKing();if(!stop())render();return}
   return _mtC()};
  // 命令された勇者・魔王を追う勇者
