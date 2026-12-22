@@ -3023,7 +3023,7 @@ function heroSvg(){
 const HELP=`<p>CPU3人と、王国一の大富豪を目指すすごろくRPG！</p>
   <p>・ルーレットを回して、止まるマスを自分で選ぶ<br>・魔物に占領された<b>町</b>を取り返して自分のものに<br>・ライバルと同じマスに止まったら<b>勝負</b>！ 勝てばお金や町を奪ったり、名前を変えたりできる<br>・<b>資産</b>（所持金＋町＋装備＋お宝）が目標に届いたら、<b>王様の城に一番乗り</b>した人の勝ち！（通りぬけでもOK）</p>
   <p><b>バトルは3すくみ</b><br>強攻撃 → 防御を打ち破る ／ カウンター → 強攻撃をはね返す ／ 魔法防御 → 魔法を軽減</p>
-  <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・運だめし・ワープのマス<br>・<b>冬になると最下位は大魔王に魔獣にされる！</b> 冬のあいだ全員の能力の合計・ルーレット5個で、町・店・お城をこわして大暴れ。王様の討伐命令で、魔獣を倒した人はお宝！ こわれた所はお金で復興</p>`;
+  <p><b>新しい遊び</b><br>・勝つほど職業レベルUP、城で<b>転職</b>。上級職4つ＆職業ごとの<b>必殺技</b><br>・<b>武器屋・防具屋・魔法屋</b>で装備と攻撃／防御／フィールド魔法<br>・毎週の<b>王様の依頼</b>で賞金 ／ くじ引き・運だめし・ワープのマス<br>・闇市の悪さ<b>「破壊工作」</b>で町・店・お城に爆弾をしかけてこわせる！ こわれた所はお金で復興（町は10日直さないと手放すことに）</p>`;
 async function title(){
   if(!TEST&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches){
     openModal('🖥️ PCで遊んでね','<p>ドタバタ王国すごろくは<b>PC専用</b>のゲームです。</p><p>パソコンのブラウザで同じURLを開いて遊んでね！</p><p><small>'+esc(location.href)+'</small></p>');return}
@@ -6826,6 +6826,7 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
  const RU=()=>{S.ruins=S.ruins||{};return S.ruins};
  const ruinOf=n=>n.t==='town'?S.towns[n.town].ruin||null:RU()[n.id]||null;
  const NEED={town:3,shop:3,castle:5};
+ const BEAST_ON=false; // 冬の魔獣はいったん無し（Kkk 2026-12-22）。true で復活
  const ABANDON=10; // こわれた町を持ち主がこの日数直さないと、だれの物でもなくなる（Kkk）
  const placeName=n=>n.t==='town'?S.towns[n.town].n:n.t==='castle'?'王様の城':tName(n);
  function canWreck(p,n){if(!n||!['town','shop','castle'].includes(n.t))return false;if(ruinOf(n))return false;if(n.t==='town'&&S.towns[n.town].owner===p.id)return false;return true}
@@ -7099,7 +7100,8 @@ globalThis.__G={get S(){return S},set S(v){S=v},mp:{fCast:(...a)=>fCast(...a),FS
   await _dsZ.apply(this,arguments);if(!S||S.over)return;
   if(S.sabo)for(const id in S.sabo)if(S.day-S.sabo[id].d>10)delete S.sabo[id];
   await autoRebuild();
-  if((S.day-1)%14===0&&seasonI(S.day)===3&&S.day>1&&!beastOf()){
+  if(!BEAST_ON&&beastOf()){const b=beastOf();await beastEnd(b,'winter')}
+  if(BEAST_ON&&(S.day-1)%14===0&&seasonI(S.day)===3&&S.day>1&&!beastOf()){
    const low=[...S.players].sort((a,b)=>assets(a)-assets(b))[0];if(low)await beastBegin(low)}
   render()};
  // ---- 悪さ「破壊工作」
